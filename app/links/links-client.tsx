@@ -48,7 +48,7 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
   const host = shortenUrl(link.url).split('/')[0]
   const title = bare ? shortenUrl(link.title) : link.title
   return (
-    <div className="link-row py-[10px] flex gap-3 items-start">
+    <div className="link-row py-[18px] flex gap-3 items-start">
       <div className="min-w-0 flex-1">
         <a
           href={link.url}
