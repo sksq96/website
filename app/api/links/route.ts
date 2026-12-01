@@ -1,4 +1,8 @@
+import titles from '../../links/titles.json'
+
 const CONVEX_URL = 'https://pleasant-bobcat-119.convex.cloud'
+// links saved with no title (the url stood in) get the page's real title, fetched once into titles.json
+const TITLES: Record<string, string> = titles
 
 export async function GET(request: Request) {
   try {
@@ -23,7 +27,7 @@ export async function GET(request: Request) {
     for (const l of page.links) {
       if (l.link && l.link.startsWith('http')) {
         links.push({
-          title: l.title || l.link,
+          title: (!l.title || l.title.startsWith('http')) && TITLES[l.link] ? TITLES[l.link] : l.title || l.link,
           date: l.ogdate || '',
           url: l.link,
           description: l.description || '',
