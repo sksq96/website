@@ -25,11 +25,22 @@ const ping = () => window.dispatchEvent(new Event('listen:index'))
 const loadIndex = () => fetch('/api/listen', { cache: 'no-store' }).then((r) => r.json()).then((x: Record<string, string>) => { ready = new Map(Object.entries(x)); ping() }).catch(() => {})
 const idOf = async (url: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(url)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
 
-export function ListenButton({ url, title }: { url: string; title: string }) {
+function useListen(url: string) {
   const [, re] = useState(0)
   const [id, setId] = useState('') // empty until mounted: the server never renders it
   useEffect(() => { const f = () => re((x) => x + 1); idOf(url).then(setId); window.addEventListener('listen:index', f); return () => window.removeEventListener('listen:index', f) }, [url])
-  const has = ready.has(id)
+  return { id, path: ready.get(id) }
+}
+
+// "19 min listen" next to a narrated link
+export function ListenTime({ url }: { url: string }) {
+  const m = useListen(url).path?.match(/-(\d+)m$/)
+  return m ? <span>{m[1]} min listen</span> : null
+}
+
+export function ListenButton({ url, title }: { url: string; title: string }) {
+  const { id, path } = useListen(url)
+  const has = !!path
   if (!id || (!has && !store('listen:key'))) return null
   return (
     <button onClick={() => window.dispatchEvent(new CustomEvent('listen:play', { detail: { url, title, id } }))}

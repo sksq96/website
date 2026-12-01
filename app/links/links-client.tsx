@@ -1,5 +1,5 @@
 'use client'
-import { ListenButton } from './listen'
+import { ListenButton, ListenTime } from './listen'
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -63,6 +63,7 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
       <div className="flex gap-3 mt-1.5 text-[13px] text-neutral-500 flex-wrap">
         <span className="truncate max-w-[60%]">{shortenUrl(link.url)}</span>
         {date && <span>{date}</span>}
+        <ListenTime url={link.url} />
       </div>
       </div>
       <ListenButton url={link.url} title={title} />

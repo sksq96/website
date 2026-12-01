@@ -1,4 +1,5 @@
-// GET: {id: blob path} for every narrated link (id = 16 hex of sha1(url); files are <path>.mp3 + <path>.json).
+// GET: {id: blob path} for every narrated link (id = 16 hex of sha1(url); files are <path>.mp3 + <path>.json,
+// path = listen/<id>-<voice>-<minutes>m).
 // POST {url, title, voice?}: narrate one saved link and cache it in Vercel Blob, so anyone can play it after.
 // Only the owner can make audio (x-listen-key = LISTEN_KEY), max DAILY per 24h; playback is plain public blob reads.
 // Pipeline: r.jina.ai page → Claude Haiku keeps just the article (and the author's stated pronouns) → Grok voice per
@@ -104,7 +105,7 @@ export async function POST(req: Request) {
   let t = 0
   const timed = kept.map((text, i) => { const d = seconds(audio[i]); const p = { t: +t.toFixed(2), d: +d.toFixed(2), text }; t += d; return p })
 
-  const path = `listen/${id}-${voice}`
+  const path = `listen/${id}-${voice}-${Math.max(1, Math.round(t / 60))}m` // minutes in the name: the links list shows it without opening the file
   const mp3 = await put(`${path}.mp3`, Buffer.concat(audio), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'audio/mpeg' })
   const ep = { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed }
   await put(`${path}.json`, JSON.stringify(ep), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' })
