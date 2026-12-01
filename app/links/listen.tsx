@@ -75,6 +75,7 @@ export function ListenBar() {
   const [playing, setPlaying] = useState(false)
   const [rate, setRate] = useState(1)
   const [sleep, setSleep] = useState(0)
+  const [toc, setToc] = useState(true)
   const sleepAt = useRef(0)
   const curUrl = useRef('')
   const narrate = useRef((url: string, title: string, id: string, voice?: string) => {})
@@ -271,7 +272,7 @@ export function ListenBar() {
                 for (let j = 0; j < spans.length;) { const x = at.get(j); if (x) { kids.push(<a key={`a${j}`} href={x.href} target="_blank" rel="noopener noreferrer">{spans.slice(j, x.end)}</a>); j = x.end } else kids.push(spans[j++]) }
                 const words = <H key={i}>{kids}</H>
                 return [
-                  sec && <div key={`n${i}`} className="ln">{s + 1}</div>,
+                  sec && <div key={`n${i}`} id={`s${s + 1}`} className="ln">{s + 1}</div>,
                   sec && H === 'p' && <h3 key={`h${i}`} className="ls">{sec.title}</h3>,
                   H === 'h3' && words,
                   sec?.tldr && <p key={`t${i}`} className="lt">{sec.tldr}</p>,
@@ -283,21 +284,35 @@ export function ListenBar() {
           </div>
         </div>
       )}
+      {open && ep?.sections?.length ? (
+        // laptop: the essay's sections on the right; the one being read is underlined, a click jumps voice and page there
+        <nav className="hidden xl:block fixed top-24 right-8 w-56 z-20 text-[15px] leading-snug">
+          {toc ? <>
+            <button onClick={() => setToc(false)} aria-label="hide contents" className="text-[20px] leading-none text-neutral-500 hover:text-[var(--fg)] cursor-pointer mb-6">×</button>
+            <p className="font-bold mb-4">Contents</p>
+            {ep.sections.map((x, s) => {
+              const on = s === ep.sections!.findLastIndex((y) => ep.paras[y.at].t <= t)
+              return <button key={s} onClick={() => { seek(ep.paras[x.at].t); document.getElementById(`s${s + 1}`)?.scrollIntoView({ behavior: 'smooth' }) }}
+                className={`block text-left mb-3 cursor-pointer hover:text-[var(--fg)] ${on ? 'underline underline-offset-4' : 'text-neutral-500'}`}>{x.title}</button>
+            })}
+          </> : <button onClick={() => setToc(true)} className="text-neutral-500 hover:text-[var(--fg)] cursor-pointer">Contents</button>}
+        </nav>
+      ) : null}
       {cur && (
         // hidden = also invisible and see-through: Safari tints its toolbar from a fixed bar even when it's slid off screen
-        <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] transition-[translate,visibility,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? 'translate-y-full invisible bg-transparent border-transparent' : 'bg-[var(--bg)] border-neutral-200 dark:border-neutral-800'}`}>
+        <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 md:pt-2 pb-[max(14px,env(safe-area-inset-bottom))] md:pb-2 transition-[translate,visibility,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? 'translate-y-full invisible bg-transparent border-transparent' : 'bg-[var(--bg)] border-neutral-200 dark:border-neutral-800'}`}>
           <div className="max-w-[46rem] mx-auto">
-            <button onClick={() => !open && show(curId.current)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
+            <button onClick={() => !open && show(curId.current)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 md:mb-1 cursor-pointer">
               <span className="truncate">{cur.title}</span>
               {busy && <span className="shrink-0 text-[13px] font-normal text-neutral-500">{busy}</span>}
             </button>
             <input type="range" min={0} max={dur || 1} step={1} value={t} onChange={(e) => seek(+e.target.value)} aria-label="position"
               className="listen-range w-full cursor-pointer" style={{ background: `linear-gradient(to right, var(--fg) ${dur ? (t / dur) * 100 : 0}%, color-mix(in srgb, var(--fg) 15%, transparent) 0)` }} />
             <div className="flex justify-between text-[13px] text-neutral-500 tabular-nums"><span>{clock(t)}</span><span>-{clock(Math.max(0, dur - t))}</span></div>
-            <div className="flex items-center justify-between text-[16px] font-bold mt-1 select-none">
+            <div className="flex items-center justify-between text-[16px] md:text-[14px] font-bold mt-1 md:-mt-1 select-none">
               <button onClick={nextSleep} className="w-16 text-left cursor-pointer" aria-label="sleep timer">{sleep ? `${sleep}m` : 'sleep'}</button>
               <button onClick={() => seek(t - 15)} className="cursor-pointer" aria-label="back 15 seconds">−15</button>
-              <button onClick={toggle} aria-label={playing ? 'pause' : 'play'} className="w-14 h-14 rounded-full bg-[var(--fg)] text-[var(--bg)] grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-105 active:scale-90">
+              <button onClick={toggle} aria-label={playing ? 'pause' : 'play'} className="w-14 h-14 md:w-10 md:h-10 rounded-full bg-[var(--fg)] text-[var(--bg)] grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-105 active:scale-90">
                 <Icon playing={playing} />
               </button>
               <button onClick={() => seek(t + 30)} className="cursor-pointer" aria-label="forward 30 seconds">+30</button>
