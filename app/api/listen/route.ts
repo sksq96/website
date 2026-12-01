@@ -45,7 +45,8 @@ const KBPS = [[0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], [0
 const seconds = (b: Buffer) => { if (!b.length) return 0; const i = b.indexOf(0xff); const v1 = (b[i + 1] >> 3) & 1; return (b.length * 8) / (KBPS[v1][b[i + 2] >> 4] * 1000) }
 
 // the reader rate-limits bursts: retry
-async function reader(url: string, raw = false): Promise<string> {
+// html: the page as a browser rendered it (the skill's fallback for pages the reader can't load)
+async function reader(url: string, raw = false, html = ''): Promise<string> {
   // arXiv: the full paper (its html version, or the pdf when it has none), not the abstract page
   const ax = !raw && url.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d+\.\d+)/)
   if (ax) { const md = await reader(`https://arxiv.org/html/${ax[1]}`, true); return /returned error 4\d\d/.test(md) ? reader(`https://arxiv.org/pdf/${ax[1]}`, true) : md }
@@ -55,7 +56,8 @@ async function reader(url: string, raw = false): Promise<string> {
   let md = ''
   for (let tries = 0; tries < 4 && !md; tries++) {
     // WeChat shows the reader a captcha: fetch the page as WeChat's in-app browser and hand the reader the html
-    const r = /^https:\/\/mp\.weixin\.qq\.com\//.test(url)
+    const r = html ? await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, html }) })
+      : /^https:\/\/mp\.weixin\.qq\.com\//.test(url)
       ? await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, html: await (await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47' } })).text() }) })
       : await fetch('https://r.jina.ai/' + url)
     // 451: the publisher asked the reader not to fetch its pages; respect that rather than work around it
@@ -78,9 +80,9 @@ function linksIn(md: string, paras: string[]) {
   return out
 }
 
-async function article(url: string, title0?: string) {
+async function article(url: string, title0?: string, html = '') {
   // a failed model call is an error, not "no article"
-  const md = await reader(url)
+  const md = await reader(url, false, html)
   const title = title0 || md.match(/^Title: (.*)/m)?.[1].trim() || url
   // long pages get cut short when cleaned in one go, so clean ~12k-character chunks in parallel and join them
   const body = md.split(/\nMarkdown Content:\n/)[1] || md, chunks: string[] = ['']
@@ -213,7 +215,7 @@ export async function POST(req: Request) {
   if (all.filter((b) => Date.now() - +new Date(b.at) < 864e5).length >= DAILY) return Response.json({ error: `daily cap of ${DAILY} reached` }, { status: 429 })
 
   let art
-  try { art = old && !body.redo ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
+  try { art = old && !body.redo ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0, body.html) }
   catch (e) { return Response.json({ error: String(e) }, { status: /opted out/.test(String(e)) ? 422 : 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
   const { title, kept } = art
