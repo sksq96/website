@@ -257,7 +257,7 @@ export function ListenBar() {
                 // a section opens with a fine rule, its number, title and tl;dr; each idea-sized block gets a side label
                 const s = ep.sections?.findIndex((x) => x.at === i) ?? -1, sec = ep.sections?.[s], label = ep.blocks?.find((x) => x.at === i)?.label
                 const spans = ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={(e) => { if ((e.target as Element).closest('a')) return; seek(w.start); a().play() }}>{w.text} </span> })
-                const at = linkRanges(ws, ep.links?.filter((l) => l.p === i) || []), kids = []
+                const at = linkRanges(ws, ep.links?.filter((l) => l.p === i) || []), kids: React.ReactNode[] = []
                 for (let j = 0; j < spans.length;) { const x = at.get(j); if (x) { kids.push(<a key={`a${j}`} href={x.href} target="_blank" rel="noopener noreferrer">{spans.slice(j, x.end)}</a>); j = x.end } else kids.push(spans[j++]) }
                 const words = <H key={i}>{kids}</H>
                 return [
