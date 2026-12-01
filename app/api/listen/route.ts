@@ -45,7 +45,10 @@ async function article(url: string, title0?: string) {
   // the reader rate-limits bursts: retry, and a failed model call is an error, not "no article"
   let md = ''
   for (let tries = 0; tries < 4 && !md; tries++) {
-    const r = await fetch('https://r.jina.ai/' + url)
+    // WeChat shows the reader a captcha: fetch the page as WeChat's in-app browser and hand the reader the html
+    const r = /^https:\/\/mp\.weixin\.qq\.com\//.test(url)
+      ? await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, html: await (await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47' } })).text() }) })
+      : await fetch('https://r.jina.ai/' + url)
     if (r.ok) md = await r.text(); else await new Promise((s) => setTimeout(s, 4000 * (tries + 1)))
   }
   if (!md) throw new Error('reader failed')
@@ -57,6 +60,7 @@ async function article(url: string, title0?: string) {
     chunks[chunks.length - 1] += block + '\n\n'
   }
   const rules = `- Keep the author's words exactly; never summarize, shorten, reword or add anything. Return every paragraph of the article text you are given.
+- If the article isn't in English, translate it faithfully into natural English instead: every paragraph, nothing summarized or left out.
 - Drop navigation, menus, bylines/dates repeated from the header, share/subscribe prompts, comments, related posts, footers, footnote markers like [1], and URLs outside images.
 - Keep the article's images, plots, charts and figures where they appear, each as its own block: ![its caption or alt text](image url). Drop decorative ones (logos, avatars, icons, buttons).
 - Remove markdown syntax (links become their text, no ** or _). Code blocks and tables: drop them. Footnotes at the end: drop them.
@@ -66,6 +70,7 @@ async function article(url: string, title0?: string) {
       model: 'anthropic/claude-haiku-5.5', max_tokens: 32000, messages: [{ role: 'user', content: i === 0
         ? `Below is the start of a web page converted to markdown. Return only the article body, ready to be read aloud and shown as text.
 - Start with one line: AUTHOR: <name or unknown> | <she, he, they or unknown>. The pronoun must come from the page itself (the author's bio, an "about" line, or pronouns other text uses for the author). Never infer it from the name; if the page doesn't say, write unknown.
+- If the article isn't in English, the next line is: TITLE: <its title in English>
 ${rules}
 - If there is no readable article (a login wall, an app, a video page), return just the AUTHOR line and then NONE.
 
@@ -79,11 +84,12 @@ ${chunk}` }] }) })).json()
   }))
   const out = parts.join('\n\n').trim() || 'NONE'
   const head = out.match(/^AUTHOR: *(.*?) *\| *(\w+)/)
-  const text = out.replace(/^AUTHOR:.*\n?/, '').trim()
+  const english = out.match(/^TITLE: *(.+)/m)?.[1].trim()
+  const text = out.replace(/^AUTHOR:.*\n?/, '').replace(/^\s*TITLE:.*\n?/, '').trim()
   if (!text || /^NONE\b/.test(text)) return null
   let total = 0
   const kept = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => /[a-z]{2}/i.test(p) || IMG.test(p)).filter((p) => (total += IMG.test(p) ? 0 : p.length) <= MAX_CHARS)
-  return { title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
+  return { title: english || title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
 }
 
 // short answers: reasoning off, or it spends a small token budget thinking and returns nothing

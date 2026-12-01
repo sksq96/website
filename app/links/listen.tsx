@@ -241,7 +241,7 @@ export function ListenBar() {
               {ep && words.map((ws, i) => {
                 const img = ep.paras[i].text.match(/^!\[([^\]]*)\]\((\S+)\)$/)
                 // eslint-disable-next-line @next/next/no-img-element
-                if (img) return <figure key={i} className="my-6"><img src={img[2]} alt={img[1]} loading="lazy" className="w-full rounded" />{img[1] && <figcaption>{img[1]}</figcaption>}</figure>
+                if (img) return <figure key={i} className="my-6"><img src={img[2]} alt={img[1]} loading="lazy" referrerPolicy="no-referrer" className="w-full rounded" />{img[1] && <figcaption>{img[1]}</figcaption>}</figure>
                 const H = ep.paras[i].text.startsWith('# ') ? 'h3' : 'p'
                 return <H key={i}>{ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={() => { seek(w.start); a().play() }}>{w.text} </span> })}</H>
               })}
