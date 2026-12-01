@@ -75,7 +75,6 @@ export function ListenBar() {
   const [playing, setPlaying] = useState(false)
   const [rate, setRate] = useState(1)
   const [sleep, setSleep] = useState(0)
-  const [toc, setToc] = useState(true)
   const sleepAt = useRef(0)
   const curUrl = useRef('')
   const narrate = useRef((url: string, title: string, id: string, voice?: string) => {})
@@ -287,15 +286,12 @@ export function ListenBar() {
       {open && ep?.sections?.length ? (
         // laptop: the essay's sections on the right; the one being read is underlined, a click jumps voice and page there
         <nav className="hidden xl:block fixed top-24 right-8 w-56 z-20 text-[15px] leading-snug">
-          {toc ? <>
-            <button onClick={() => setToc(false)} aria-label="hide contents" className="text-[20px] leading-none text-neutral-500 hover:text-[var(--fg)] cursor-pointer mb-6">×</button>
-            <p className="font-bold mb-4">Contents</p>
+          <p className="font-bold mb-4">Contents</p>
             {ep.sections.map((x, s) => {
               const on = s === ep.sections!.findLastIndex((y) => ep.paras[y.at].t <= t)
               return <button key={s} onClick={() => { seek(ep.paras[x.at].t); document.getElementById(`s${s + 1}`)?.scrollIntoView({ behavior: 'smooth' }) }}
                 className={`block text-left mb-3 cursor-pointer hover:text-[var(--fg)] ${on ? 'underline underline-offset-4' : 'text-neutral-500'}`}>{x.title}</button>
             })}
-          </> : <button onClick={() => setToc(true)} className="text-neutral-500 hover:text-[var(--fg)] cursor-pointer">Contents</button>}
         </nav>
       ) : null}
       {cur && (
