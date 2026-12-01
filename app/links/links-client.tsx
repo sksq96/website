@@ -1,5 +1,5 @@
 'use client'
-import { ListenButton, ListenTime } from './listen'
+import { ListenButton } from './listen'
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -71,7 +71,7 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
           <div className="text-[15px] text-neutral-500 leading-snug line-clamp-1 break-words">{link.description.slice(0, 200)}</div>
         )}
         <div className="text-[15px] text-neutral-500 leading-snug truncate">
-          {host}{date && ` · ${date}`}<ListenTime url={link.url} />
+          {date && `${date} · `}{host}
         </div>
       </div>
       <ListenButton url={link.url} title={title} />

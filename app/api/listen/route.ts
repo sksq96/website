@@ -5,7 +5,7 @@
 // Pipeline: r.jina.ai page → Claude Haiku keeps just the article (and the author's stated pronouns) → Grok voice per
 // paragraph (OpenRouter) → one mp3. `voice` re-voices an existing link, reusing its text; `recheck` looks up a
 // neutral-voiced link's author (Wikipedia, their site's about page) and re-voices it if a bio states pronouns;
-// `outline` adds numbered sections with a tl;dr and side labels for each idea-sized block to an existing link.
+// `outline` adds (refreshes) the hyperlinks, and numbered sections with a tl;dr and side labels for each idea-sized block to an existing link.
 import { copy, del, list, put } from '@vercel/blob'
 import { createHash } from 'node:crypto'
 
@@ -42,17 +42,35 @@ export async function GET() {
 const KBPS = [[0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]]
 const seconds = (b: Buffer) => { if (!b.length) return 0; const i = b.indexOf(0xff); const v1 = (b[i + 1] >> 3) & 1; return (b.length * 8) / (KBPS[v1][b[i + 2] >> 4] * 1000) }
 
-async function article(url: string, title0?: string) {
-  // the reader rate-limits bursts: retry, and a failed model call is an error, not "no article"
+// the reader rate-limits bursts: retry
+async function reader(url: string) {
   let md = ''
   for (let tries = 0; tries < 4 && !md; tries++) {
     // WeChat shows the reader a captcha: fetch the page as WeChat's in-app browser and hand the reader the html
     const r = /^https:\/\/mp\.weixin\.qq\.com\//.test(url)
       ? await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, html: await (await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47' } })).text() }) })
-      : await fetch('https://r.jina.ai/' + url)
+      : await fetch('https://r.jina.ai/' + url.replace(/arxiv\.org\/(abs|pdf)\//, 'arxiv.org/html/')) // arXiv: the full paper, not the abstract page
     if (r.ok) md = await r.text(); else await new Promise((s) => setTimeout(s, 4000 * (tries + 1)))
   }
   if (!md) throw new Error('reader failed')
+  return md
+}
+
+// the article's hyperlinks, found again in the cleaned paragraphs: [{p: paragraph, text, href}], in reading order
+function linksIn(md: string, paras: string[]) {
+  const out: { p: number; text: string; href: string }[] = []
+  let p = 0
+  for (const [, text, href] of md.matchAll(/(?<!!)\[([^\]\n]{2,120})\]\((https?:\/\/[^)\s]+)/g)) {
+    const t = text.replace(/[*_`]/g, '').trim()
+    if (t.split(' ').length > 15 || /^(image|link|here|this)\b/i.test(t)) continue
+    for (let q = p; q < paras.length && q < p + 25; q++) if (!IMG.test(paras[q]) && paras[q].includes(t)) { out.push({ p: q, text: t, href }); p = q; break }
+  }
+  return out
+}
+
+async function article(url: string, title0?: string) {
+  // a failed model call is an error, not "no article"
+  const md = await reader(url)
   const title = title0 || md.match(/^Title: (.*)/m)?.[1].trim() || url
   // long pages get cut short when cleaned in one go, so clean ~12k-character chunks in parallel and join them
   const body = md.split(/\nMarkdown Content:\n/)[1] || md, chunks: string[] = ['']
@@ -90,7 +108,7 @@ ${chunk}` }] }) })).json()
   if (!text || /^NONE\b/.test(text)) return null
   let total = 0
   const kept = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => /[a-z]{2}/i.test(p) || IMG.test(p)).filter((p) => (total += IMG.test(p) ? 0 : p.length) <= MAX_CHARS)
-  return { title: english || title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
+  return { md, title: english || title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
 }
 
 // short answers: reasoning off, or it spends a small token budget thinking and returns nothing
@@ -167,10 +185,11 @@ export async function POST(req: Request) {
   const stamp = Date.now().toString(36)
   if (body.outline && old && !pick) {
     try {
-      const o = await outline(old.paras.map((p: { text: string }) => p.text))
+      const paras = old.paras.map((p: { text: string }) => p.text)
+      const [o, links] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => linksIn(md, paras)).catch(() => old.links || [])])
       const path = `listen/${id}-${old.voice}-${stamp}-${Math.max(1, Math.round(old.duration / 60))}m`
       const mp3 = await copy(old.audio, `${path}.mp3`, { access: 'public', addRandomSuffix: false, contentType: 'audio/mpeg' })
-      return await save(path, { ...old, ...o, audio: mp3.url })
+      return await save(path, { ...old, ...o, links, audio: mp3.url })
     } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   }
   if (have && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
@@ -181,6 +200,7 @@ export async function POST(req: Request) {
   catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
   const { title, kept } = art
+  const links = 'md' in art ? linksIn(art.md, kept) : old?.links || []
   let author = who || art.author, pronoun = found || art.pronoun
   if (!old && pronoun === 'unknown') {
     if (!author) author = await authorOf(url)
@@ -212,5 +232,5 @@ export async function POST(req: Request) {
 
   const path = `listen/${id}-${voice}-${stamp}-${Math.max(1, Math.round(t / 60))}m` // minutes in the name: the links list shows it without opening the file
   const mp3 = await put(`${path}.mp3`, Buffer.concat(audio), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'audio/mpeg' })
-  return save(path, { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed, ...o })
+  return save(path, { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed, links, ...o })
 }

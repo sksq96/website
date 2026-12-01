@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ListenButton, ListenTime } from './listen'
+import { ListenButton } from './listen'
 import clusters from './curated.json'
 
 type Item = { author: string; title: string; url: string; note: string; saved: string }
@@ -74,7 +74,7 @@ export default function Curated() {
                   >
                     {i.title}
                   </a>
-                  <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.author}<ListenTime url={i.url} /></div>
+                  <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.author}</div>
                   {i.note && (
                     <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.note}</div>
                   )}

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
-type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[] }
+type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -32,22 +32,33 @@ function useListen(url: string) {
   return { id, path: ready.get(id) }
 }
 
-// "19 min listen" next to a narrated link
-export function ListenTime({ url }: { url: string }) {
-  const m = useListen(url).path?.match(/-(\d+)m$/)
-  return m ? <span> · {m[1]} min listen</span> : null
+// the essay's hyperlinks go back on the words they were on: word index → where the link ends and its url
+const norm = (w: string) => w.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()
+function linkRanges(ws: { text: string }[], links: { text: string; href: string }[]) {
+  const at = new Map<number, { end: number; href: string }>()
+  for (const l of links) {
+    const lw = l.text.split(' ').map(norm)
+    for (let j = 0; j + lw.length <= ws.length; j++)
+      if (lw.every((w, k) => norm(ws[j + k].text) === w) && ![...at].some(([s, x]) => j < x.end && j + lw.length > s)) { at.set(j, { end: j + lw.length, href: l.href }); break }
+  }
+  return at
 }
 
 export function ListenButton({ url, title }: { url: string; title: string }) {
   const { id, path } = useListen(url)
   const has = !!path
   if (!id || (!has && !store('listen:key'))) return null
+  // the listening time sits under the button, read from the path (…-40m) without opening the file
+  const min = path?.match(/-(\d+)m$/)?.[1]
   return (
+    <div className="shrink-0 mt-0.5 flex flex-col items-center gap-1">
     <button onClick={() => window.dispatchEvent(new CustomEvent('listen:play', { detail: { url, title, id } }))}
       aria-label={`listen to ${title}`} title={has ? 'listen' : 'narrate and listen'}
-      className={`shrink-0 mt-0.5 w-8 h-8 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 ${has ? 'bg-[var(--fg)] text-[var(--bg)]' : 'border border-neutral-400 dark:border-neutral-600 text-neutral-500'}`}>
+      className={`w-8 h-8 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 ${has ? 'bg-[var(--fg)] text-[var(--bg)]' : 'border border-neutral-400 dark:border-neutral-600 text-neutral-500'}`}>
       <Icon playing={now.url === url && now.playing} size={12} />
     </button>
+    {min && <span className="text-[11px] leading-none text-neutral-500 tabular-nums whitespace-nowrap">{min} min</span>}
+    </div>
   )
 }
 
@@ -198,7 +209,7 @@ export function ListenBar() {
       document.querySelector('.lw')?.classList.remove('lw')
       const el = document.querySelector(`[data-w="${lo}"]`)
       el?.classList.add('lw')
-      const p = el?.parentElement
+      const p = el?.closest('.listen-text > *')
       if (p && !p.classList.contains('lp')) { document.querySelector('.lp')?.classList.remove('lp'); p.classList.add('lp') }
       const r = el?.getBoundingClientRect()
       if (r && (at < 0 || (!a().paused && Date.now() - userAt.current > 4000 && (r.top < 60 || r.bottom > innerHeight - 200)))) { autoUntil.current = Date.now() + 900; el!.scrollIntoView({ block: 'center', behavior: at < 0 ? 'auto' : 'smooth' }) }
@@ -245,7 +256,10 @@ export function ListenBar() {
                 const H = ep.paras[i].text.startsWith('# ') ? 'h3' : 'p'
                 // a section opens with a fine rule, its number, title and tl;dr; each idea-sized block gets a side label
                 const s = ep.sections?.findIndex((x) => x.at === i) ?? -1, sec = ep.sections?.[s], label = ep.blocks?.find((x) => x.at === i)?.label
-                const words = <H key={i}>{ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={() => { seek(w.start); a().play() }}>{w.text} </span> })}</H>
+                const spans = ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={(e) => { if ((e.target as Element).closest('a')) return; seek(w.start); a().play() }}>{w.text} </span> })
+                const at = linkRanges(ws, ep.links?.filter((l) => l.p === i) || []), kids = []
+                for (let j = 0; j < spans.length;) { const x = at.get(j); if (x) { kids.push(<a key={`a${j}`} href={x.href} target="_blank" rel="noopener noreferrer">{spans.slice(j, x.end)}</a>); j = x.end } else kids.push(spans[j++]) }
+                const words = <H key={i}>{kids}</H>
                 return [
                   sec && <div key={`n${i}`} className="ln">{s + 1}</div>,
                   sec && H === 'p' && <h3 key={`h${i}`} className="ls">{sec.title}</h3>,
