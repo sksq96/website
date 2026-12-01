@@ -236,7 +236,7 @@ export function ListenBar() {
                 ))}
               </p>
             )}
-            <div className="writing-body listen-text">
+            <div className={`writing-body listen-text${playing ? "" : " paused"}`}>
               {!ep && <p>{busy || 'loading…'}</p>}
               {ep && words.map((ws, i) => {
                 const img = ep.paras[i].text.match(/^!\[([^\]]*)\]\((\S+)\)$/)
