@@ -1,7 +1,7 @@
 'use client'
 import { ListenButton } from './listen'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 type Link = {
   title: string
@@ -85,6 +85,14 @@ export default function LinksClient() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [shuffled, setShuffled] = useState(false)
+  // draw the rows near the screen, and more as you scroll: thousands of rows at once is what made the page slow
+  const [shown, setShown] = useState(120)
+  const more = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const io = new IntersectionObserver((e) => e[0].isIntersecting && setShown((n) => n + 300), { rootMargin: '1500px' })
+    if (more.current) io.observe(more.current)
+    return () => io.disconnect()
+  }, [!query.trim()]) // the list (and its end marker) comes back after a search
 
   const shuffle = () => {
     setAllLinks(prev => {
@@ -187,7 +195,7 @@ export default function LinksClient() {
               </button>
             </div>
           )}
-          {allLinks.map((l, i) => {
+          {allLinks.slice(0, shown).map((l, i) => {
             const m = monthLabel(l.date), w = weekLabel(l.date)
             const prev = i > 0 ? monthLabel(allLinks[i - 1].date) : null
             const prevW = i > 0 ? prev + weekLabel(allLinks[i - 1].date) : null
@@ -207,6 +215,7 @@ export default function LinksClient() {
               </div>
             )
           })}
+          <div ref={more} />
           {loading && allLinks.length === 0 && (
             <div className="text-[15px] text-neutral-500 py-8">Loading...</div>
           )}
