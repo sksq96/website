@@ -68,8 +68,33 @@ async function reader(url: string, raw = false, html = ''): Promise<string> {
   return md
 }
 
-// the article's hyperlinks, found again in the cleaned paragraphs: [{p: paragraph, text, href}], in reading order
-function linksIn(md: string, paras: string[]) {
+// the page's own shape, found again in the cleaned (and narrated) paragraphs, so the read-along can show it without
+// touching the audio: hyperlinks [{p: paragraph, text, href}], and fmt [{p, c: character offset, n?: length, k, m?}] for
+// where each of its paragraphs (k p), bullets (li), numbered items (ol, number m), quotes (q) and bold/italic runs (b, i) fall
+function shape(md: string, paras: string[]) {
+  const fmt: { p: number; c: number; n?: number; k: string; m?: string }[] = []
+  const plain = (t: string) => t.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim()
+  const find = (t: string, from: number) => { for (let q = from; q < paras.length && q < from + 25; q++) { const c = IMG.test(paras[q]) ? -1 : paras[q].indexOf(t); if (c >= 0) return [q, c] } }
+  let q0 = 0, blank = true
+  for (const line of md.split('\n')) {
+    const m = line.match(/^\s*(?:([-*+•])|(\d+)[.)]|(>))\s+(.*)/), t = plain(m ? m[4] : line), was = blank
+    blank = !line.trim()
+    if (/^\s*#/.test(line) || t.split(' ').length < 3 || (!m && !was)) continue
+    const hit = find(t.split(' ').slice(0, 6).join(' '), q0)
+    if (!hit) continue
+    let [q, c] = hit, k = m?.[1] ? 'li' : m?.[2] ? 'ol' : m?.[3] ? 'q' : 'p'
+    q0 = q
+    if (!/[\p{L}\p{N}]/u.test(paras[q].slice(0, c))) c = 0 // only ** or a quote mark before it: it starts the paragraph
+    const num = paras[q].slice(0, c).match(/\d+[.)]\s*$/) // the cleanup kept the "3." in the text
+    if (num) { c -= num[0].length; k = 'p' }
+    if (k === 'p' && c === 0) continue
+    fmt.push({ p: q, c, k, ...(k === 'ol' && { m: m![2] }) })
+  }
+  q0 = 0
+  for (const [, , b, i] of md.matchAll(/(\*\*|__)(?!\s)([^\n]{2,200}?)\1|(?<![*\w])[*_](?![\s*_])([^*_\n]{2,100}?)[*_](?![*\w])/g)) {
+    const t = plain(b || i), hit = t.length > 2 && find(t, q0)
+    if (hit) { q0 = hit[0]; fmt.push({ p: hit[0], c: hit[1], n: t.length, k: b ? 'b' : 'i' }) }
+  }
   const out: { p: number; text: string; href: string }[] = []
   let p = 0
   for (const [, text, href] of md.matchAll(/(?<!!)\[([^\]\n]{2,120})\]\((https?:\/\/[^)\s]+)/g)) {
@@ -77,7 +102,7 @@ function linksIn(md: string, paras: string[]) {
     if (t.split(' ').length > 15 || /^(image|link|here|this)\b/i.test(t)) continue
     for (let q = p; q < paras.length && q < p + 25; q++) if (!IMG.test(paras[q]) && paras[q].includes(t)) { out.push({ p: q, text: t, href }); p = q; break }
   }
-  return out
+  return { links: out, fmt }
 }
 
 async function article(url: string, title0?: string, html = '') {
@@ -203,10 +228,10 @@ export async function POST(req: Request) {
   if (body.outline && old && !pick) {
     try {
       const paras = old.paras.map((p: { text: string }) => p.text)
-      const [o, links] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => linksIn(md, paras)).catch(() => old.links || [])])
+      const [o, look] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] }))])
       const path = `listen/${id}-${old.voice}-${stamp}-${Math.max(1, Math.round(old.duration / 60))}m`
       const mp3 = await copy(old.audio, `${path}.mp3`, { access: 'public', addRandomSuffix: false, contentType: 'audio/mpeg' })
-      return await save(path, { ...old, ...o, links, audio: mp3.url })
+      return await save(path, { ...old, ...o, ...look, audio: mp3.url })
     } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   }
   // redo: make it again from the page (new cleanup rules), keeping its voice
@@ -219,7 +244,7 @@ export async function POST(req: Request) {
   catch (e) { return Response.json({ error: String(e) }, { status: /opted out/.test(String(e)) ? 422 : 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
   const { title, kept } = art
-  const links = 'md' in art ? linksIn(art.md, kept) : old?.links || []
+  const look = 'md' in art ? shape(art.md, kept) : { links: old?.links || [], fmt: old?.fmt || [] }
   let author = who || art.author, pronoun = found || art.pronoun
   if (!old && pronoun === 'unknown') {
     if (!author) author = await authorOf(url)
@@ -253,5 +278,5 @@ export async function POST(req: Request) {
 
   const path = `listen/${id}-${voice}-${stamp}-${Math.max(1, Math.round(t / 60))}m` // minutes in the name: the links list shows it without opening the file
   const mp3 = await put(`${path}.mp3`, Buffer.concat(audio), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'audio/mpeg' })
-  return save(path, { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed, links, ...o })
+  return save(path, { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed, ...look, ...o })
 }

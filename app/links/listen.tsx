@@ -7,7 +7,7 @@ import 'katex/dist/katex.min.css'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
-type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[] }
+type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -182,11 +182,12 @@ export function ListenBar() {
   }, [])
 
   // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
-  const words = useMemo(() => (ep?.paras || []).map((p) => {
+  const words = useMemo(() => (ep?.paras || []).map((p, pi) => {
     if (/^!\[/.test(p.text) && !p.d) return []
     // a piece of math ($...$, $$...$$; "$5" is money) is one word; markdown emphasis (**bold**, _italic_) becomes a style on
     // the words it covers, and a list item's short lead-in ("1. Testing and Auditing.") is bold, as the author set it
-    const raw = p.text.replace(/^# /, '').match(/\$\$[\s\S]+?\$\$\S*|\S*?\$(?![\d\s])[^$]+?\$\S*|\$\d\S*|[^\s$]+|\$/g) || []
+    const h = p.text.startsWith('# ') ? 2 : 0, all = [...p.text.slice(h).matchAll(/\$\$[\s\S]+?\$\$\S*|\S*?\$(?![\d\s])[^$]+?\$\S*|\$\d\S*|[^\s$]+|\$/g)]
+    const raw = all.map((x) => x[0])
     const lead = p.text.match(/^\d+\.\s+[^.!?:]{3,80}[.:](?=\s)/)?.[0].split(/\s+/).length || 0
     let b = false, it = false
     const ws = raw.map((x, j) => {
@@ -195,11 +196,17 @@ export function ListenBar() {
       const st = { b: b || j < lead, i: it }
       if (/(\*\*|__)[.,;:!?)"”’]*$/.test(x)) b = false; else if (/[_*][.,;:!?)"”’]*$/.test(x)) it = false
       return { text: x.replace(/^[_*]+|[_*]+(?=[.,;:!?)"”’]*$)/g, ''), ...st }
-    }).filter((x) => x.text)
-    const w = ws.map(({ text: x }) => Math.min(x.length, 14) + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
+    }).map((x, j) => ({ ...x, o: all[j].index! + h, e: all[j].index! + h + all[j][0].length, k: '', m: '' }))
+    // the page's own shape (see shape() in the api): bold/italic runs, and where a paragraph, bullet, numbered item or quote starts
+    for (const f of ep!.fmt || []) if (f.p === pi) {
+      if (f.n) { for (const x of ws) if (x.e > f.c && x.o < f.c + f.n) x[f.k === 'b' ? 'b' : 'i'] = true }
+      else { const x = ws.find((x) => x.e > f.c); if (x) { x.k = f.k; x.m = f.m || '' } }
+    }
+    const ws2 = ws.filter((x) => x.text)
+    const w = ws2.map(({ text: x }) => Math.min(x.length, 14) + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
     const sum = w.reduce((x, y) => x + y, 0)
     let c = 0
-    return ws.map((x, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { ...x, start } })
+    return ws2.map((x, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { ...x, start } })
   }), [ep])
 
   // KaTeX loads only for an essay with math in it
@@ -277,15 +284,20 @@ export function ListenBar() {
                 const s = ep.sections?.findIndex((x) => x.at === i) ?? -1, sec = ep.sections?.[s], label = ep.blocks?.find((x) => x.at === i)?.label
                 const spans = ws.map((w) => { const k = n++; const go = (e: React.MouseEvent) => { if ((e.target as Element).closest('a')) return; seek(w.start); a().play() }
                   return katex && w.text.includes('$') ? <span key={k} data-w={k} onClick={go} dangerouslySetInnerHTML={{ __html: tex(w.text) + ' ' }} /> : <span key={k} data-w={k} onClick={go}>{w.b ? <strong>{w.text}</strong> : w.i ? <em>{w.text}</em> : w.text} </span> })
-                const at = linkRanges(ws, ep.links?.filter((l) => l.p === i) || []), kids: React.ReactNode[] = []
-                for (let j = 0; j < spans.length;) { const x = at.get(j); if (x) { kids.push(<a key={`a${j}`} href={x.href} target="_blank" rel="noopener noreferrer">{spans.slice(j, x.end)}</a>); j = x.end } else kids.push(spans[j++]) }
-                const words = <H key={i} className={/^\d+\.\s/.test(ep.paras[i].text) ? "li" : undefined}>{kids}</H>
+                const at = linkRanges(ws, ep.links?.filter((l) => l.p === i) || []), cuts = [0, ...ws.flatMap((w, j) => (j && w.k ? [j] : [])), ws.length]
+                // one element per piece: the page's paragraphs, bullets, numbered items and quotes, each on its own
+                const words = cuts.slice(0, -1).map((c0, ci) => {
+                  const end = cuts[ci + 1], w0 = ws[c0], kids: React.ReactNode[] = []
+                  for (let j = c0; j < end;) { const x = at.get(j); if (x) { kids.push(<a key={`a${j}`} href={x.href} target="_blank" rel="noopener noreferrer">{spans.slice(j, Math.min(x.end, end))}</a>); j = Math.min(x.end, end) } else kids.push(spans[j++]) }
+                  const cls = w0?.k === 'li' ? 'lul' : w0?.k === 'q' ? 'lq' : w0?.k === 'ol' || /^\d+[.)]$/.test(w0?.text || '') ? 'li' : undefined
+                  return <H key={`${i}.${c0}`} className={cls}>{w0?.k === 'ol' && w0.m && <span className="lm">{w0.m}. </span>}{kids}</H>
+                })
                 return [
                   sec && <div key={`n${i}`} id={`s${s + 1}`} className="ln">{s + 1}</div>,
                   sec && H === 'p' && <h3 key={`h${i}`} className="ls">{sec.title}</h3>,
                   H === 'h3' && words,
                   sec?.tldr && <p key={`t${i}`} className="lt">{sec.tldr}</p>,
-                  label && !sec && !(ws[0]?.b && !ws[8]?.b) && <div key={`b${i}`} className="lb"><span>{label}</span></div>,
+                  label && !sec && !(ws[0]?.b && !ws[8]?.b) && ws[0]?.k !== "li" && <div key={`b${i}`} className="lb"><span>{label}</span></div>,
                   H === 'p' && words,
                 ]
               })}
