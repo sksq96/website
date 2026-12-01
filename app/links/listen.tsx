@@ -53,6 +53,8 @@ export function ListenBar() {
   const [sleep, setSleep] = useState(0)
   const sleepAt = useRef(0)
   const curUrl = useRef('')
+  const autoUntil = useRef(0) // our own scrollIntoView shouldn't hide the bar
+  const userAt = useRef(0) // and when you scroll yourself, following the voice pauses for a few seconds
   const a = () => audio.current!
 
   useEffect(() => {
@@ -78,6 +80,9 @@ export function ListenBar() {
     }
     const onPlay = (ev: Event) => {
       const { url, title, id } = (ev as CustomEvent).detail
+      // ▶ always goes straight into the read-along; the browser's back gesture leaves it
+      if (!history.state?.listen) history.pushState({ listen: 1 }, '')
+      setOpen(true)
       if (curUrl.current === url && a().src) { a().paused ? a().play() : a().pause(); return }
       if (start(url, title, id, true)) return
       setBusy('narrating… about a minute')
@@ -103,11 +108,19 @@ export function ListenBar() {
       if (sleepAt.current && Date.now() > sleepAt.current) { a().pause(); sleepAt.current = 0; setSleep(0) }
     }
     a().addEventListener('timeupdate', time)
-    // the bar slides away while scrolling down and comes back on the way up
-    let lastY = scrollY
-    const scroll = () => { const y = scrollY; if (Math.abs(y - lastY) > 8) { setHidden(y > lastY && y > 80); lastY = y } }
-    addEventListener('scroll', scroll, { passive: true })
-    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll) }
+    // the bar slides away while you scroll down (page or read-along) and comes back on the way up
+    let lastY = 0, lastEl: EventTarget | null = null
+    const scroll = (e: Event) => {
+      const el = e.target === document ? null : (e.target as HTMLElement), y = el ? el.scrollTop : scrollY
+      if (el !== lastEl) { lastEl = el; lastY = y; return }
+      if (Math.abs(y - lastY) < 8) return
+      if (Date.now() > autoUntil.current) { setHidden(y > lastY && y > 80); userAt.current = Date.now() }
+      lastY = y
+    }
+    const pop = () => setOpen(!!history.state?.listen)
+    addEventListener('scroll', scroll, { passive: true, capture: true })
+    addEventListener('popstate', pop)
+    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop) }
   }, [])
 
   // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
@@ -134,7 +147,7 @@ export function ListenBar() {
       const p = el?.parentElement
       if (p && !p.classList.contains('lp')) { document.querySelector('.lp')?.classList.remove('lp'); p.classList.add('lp') }
       const r = el?.getBoundingClientRect()
-      if (r && (at < 0 || (!a().paused && (r.top < 90 || r.bottom > innerHeight - 200)))) el!.scrollIntoView({ block: 'center', behavior: at < 0 ? 'auto' : 'smooth' })
+      if (r && (at < 0 || (!a().paused && Date.now() - userAt.current > 4000 && (r.top < 60 || r.bottom > innerHeight - 200)))) { autoUntil.current = Date.now() + 900; el!.scrollIntoView({ block: 'center', behavior: at < 0 ? 'auto' : 'smooth' }) }
       at = lo
     }
     tick()
@@ -155,10 +168,9 @@ export function ListenBar() {
         onPause={() => { setPlaying(false); now = { url: curUrl.current, playing: false }; ping() }}
         onLoadedMetadata={() => setDur(a().duration)} onEnded={() => store('listen:' + curUrl.current, '0')} />
       {open && cur && (
-        <div className="listen-sheet fixed inset-0 z-20 overflow-y-auto bg-[var(--bg)] px-5 md:px-6 pt-5 md:pt-6 pb-56">
-          <button onClick={() => setOpen(false)} className="text-[12px] md:text-[17px] font-bold underline cursor-pointer">← back</button>
+        <div className="listen-sheet fixed inset-0 z-20 overflow-y-auto bg-[var(--bg)] px-5 md:px-6 pt-10 md:pt-14 pb-56">
           <div className="max-w-[46rem] mx-auto">
-            <h2 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] mt-6 md:mt-4 pb-[.12em] text-balance">{cur.title}</h2>
+            <h2 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] pb-[.12em] text-balance">{cur.title}</h2>
             <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
               <a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
             </p>
@@ -173,11 +185,11 @@ export function ListenBar() {
         </div>
       )}
       {cur && (
-        <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 bg-[var(--bg)] border-t border-neutral-200 dark:border-neutral-800 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden && !open ? 'translate-y-full' : ''}`}>
+        <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 bg-[var(--bg)] border-t border-neutral-200 dark:border-neutral-800 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? 'translate-y-full' : ''}`}>
           <div className="max-w-[46rem] mx-auto">
-            <button onClick={() => setOpen(!open)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
+            <button onClick={() => { if (!open) { history.pushState({ listen: 1 }, ''); setOpen(true) } }} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
               <span className="truncate">{cur.title}</span>
-              <span className="shrink-0 text-[13px] font-normal text-neutral-500 underline">{busy || (open ? 'hide text' : 'read along')}</span>
+              {busy && <span className="shrink-0 text-[13px] font-normal text-neutral-500">{busy}</span>}
             </button>
             <input type="range" min={0} max={dur || 1} step={1} value={t} onChange={(e) => seek(+e.target.value)} aria-label="position"
               className="listen-range w-full cursor-pointer" style={{ background: `linear-gradient(to right, var(--fg) ${dur ? (t / dur) * 100 : 0}%, color-mix(in srgb, var(--fg) 15%, transparent) 0)` }} />
