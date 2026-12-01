@@ -31,6 +31,15 @@ function monthLabel(raw: string) {
   return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
 
+// ISO week (Monday start), so each month splits into weeks: "week 48"
+function weekLabel(raw: string) {
+  const d = new Date(raw)
+  if (!raw || isNaN(d.getTime())) return ''
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7))
+  return `week ${Math.ceil(((+t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7)}`
+}
+
 function shortenUrl(url: string) {
   try {
     const u = new URL(url)
@@ -142,10 +151,11 @@ export default function LinksClient() {
     </div>
   )
 
-  const monthCounts: Record<string, number> = {}
+  const monthCounts: Record<string, number> = {}, weekCounts: Record<string, number> = {}
   for (const l of allLinks) {
-    const m = monthLabel(l.date)
+    const m = monthLabel(l.date), w = m + weekLabel(l.date)
     if (m) monthCounts[m] = (monthCounts[m] || 0) + 1
+    if (m) weekCounts[w] = (weekCounts[w] || 0) + 1
   }
 
   return (
@@ -180,13 +190,19 @@ export default function LinksClient() {
             </div>
           )}
           {allLinks.map((l, i) => {
-            const m = monthLabel(l.date)
+            const m = monthLabel(l.date), w = weekLabel(l.date)
             const prev = i > 0 ? monthLabel(allLinks[i - 1].date) : null
+            const prevW = i > 0 ? prev + weekLabel(allLinks[i - 1].date) : null
             return (
               <div key={l.url + i}>
                 {!shuffled && i > 0 && m && m !== prev && (
                   <div className="text-[15px] text-neutral-500 pb-1 pt-8">
                     {m} <span className="text-[13px]">· {monthCounts[m]}</span>
+                  </div>
+                )}
+                {!shuffled && w && m + w !== prevW && (
+                  <div className="text-[13px] text-neutral-400 dark:text-neutral-600 pt-3">
+                    {w} · {weekCounts[m + w]}
                   </div>
                 )}
                 <LinkItem link={l} showDesc />

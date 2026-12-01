@@ -4,7 +4,7 @@
 // Only the owner can make audio (x-listen-key = LISTEN_KEY), max DAILY per 24h; playback is plain public blob reads.
 // Pipeline: r.jina.ai page → Claude Haiku keeps just the article (and the author's stated pronouns) → Grok voice per
 // paragraph (OpenRouter) → one mp3. `voice` re-voices an existing link, reusing its text; `recheck` looks up a
-// neutral-voiced link's author on their site's about page.
+// neutral-voiced link's author (Wikipedia, their site's about page) and re-voices it if a bio states pronouns.
 import { del, list, put } from '@vercel/blob'
 import { createHash } from 'node:crypto'
 
@@ -50,36 +50,73 @@ async function article(url: string, title0?: string) {
   }
   if (!md) throw new Error('reader failed')
   const title = title0 || md.match(/^Title: (.*)/m)?.[1].trim() || url
-  const clean = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({
-    model: 'anthropic/claude-haiku-5.5', max_tokens: 64000, messages: [{ role: 'user', content: `Below is a web page converted to markdown. Return only the article body, ready to be read aloud and shown as text.
-- Start with one line: AUTHOR: <name or unknown> | <she, he, they or unknown>. The pronoun must come from the page itself (the author's bio, an "about" line, or pronouns other text uses for the author). Never infer it from the name; if the page doesn't say, write unknown.
-- Keep the author's words exactly; never summarize, reword or add anything.
+  // long pages get cut short when cleaned in one go, so clean ~12k-character chunks in parallel and join them
+  const body = md.split(/\nMarkdown Content:\n/)[1] || md, chunks: string[] = ['']
+  for (const block of body.split(/\n\s*\n/)) {
+    if (chunks[chunks.length - 1].length > 12000) chunks.push('')
+    chunks[chunks.length - 1] += block + '\n\n'
+  }
+  const rules = `- Keep the author's words exactly; never summarize, shorten, reword or add anything. Return every paragraph of the article text you are given.
 - Drop navigation, menus, bylines/dates repeated from the header, share/subscribe prompts, comments, related posts, footers, footnote markers like [1], and URLs outside images.
 - Keep the article's images, plots, charts and figures where they appear, each as its own block: ![its caption or alt text](image url). Drop decorative ones (logos, avatars, icons, buttons).
 - Remove markdown syntax (links become their text, no ** or _). Code blocks and tables: drop them. Footnotes at the end: drop them.
-- One paragraph per block, blocks separated by one blank line. Section headings go on their own line starting with "# ".
+- One paragraph per block, blocks separated by one blank line. Section headings go on their own line starting with "# ".`
+  const parts = await Promise.all(chunks.map(async (chunk, i) => {
+    const clean = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({
+      model: 'anthropic/claude-haiku-5.5', max_tokens: 32000, messages: [{ role: 'user', content: i === 0
+        ? `Below is the start of a web page converted to markdown. Return only the article body, ready to be read aloud and shown as text.
+- Start with one line: AUTHOR: <name or unknown> | <she, he, they or unknown>. The pronoun must come from the page itself (the author's bio, an "about" line, or pronouns other text uses for the author). Never infer it from the name; if the page doesn't say, write unknown.
+${rules}
 - If there is no readable article (a login wall, an app, a video page), return just the AUTHOR line and then NONE.
 
-${md.split(/\nMarkdown Content:\n/)[1] || md}` }] }) })).json()
-  if (!clean.choices) throw new Error('cleanup failed: ' + JSON.stringify(clean.error || clean).slice(0, 120))
-  const out: string = clean.choices[0].message?.content?.trim() || 'NONE'
+${chunk}`
+        : `Below is part ${i + 1} of an article's web page converted to markdown, continuing from the previous part. Return only the article text in it, ready to be read aloud and shown as text (return nothing if this part is only page furniture).
+${rules}
+
+${chunk}` }] }) })).json()
+    if (!clean.choices) throw new Error('cleanup failed: ' + JSON.stringify(clean.error || clean).slice(0, 120))
+    return clean.choices[0].message?.content?.trim() || ''
+  }))
+  const out = parts.join('\n\n').trim() || 'NONE'
   const head = out.match(/^AUTHOR: *(.*?) *\| *(\w+)/)
   const text = out.replace(/^AUTHOR:.*\n?/, '').trim()
-  if (!text || text === 'NONE') return null
+  if (!text || /^NONE\b/.test(text)) return null
   let total = 0
   const kept = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => /[a-z]{2}/i.test(p) || IMG.test(p)).filter((p) => (total += IMG.test(p) ? 0 : p.length) <= MAX_CHARS)
   return { title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
 }
 
-// not stated in the article: the author's own "about" page on the same site may say (explicit text only)
-async function aboutPronoun(url: string, author: string) {
-  try {
-    const r = await fetch('https://r.jina.ai/' + new URL(url).origin + '/about')
-    if (!r.ok) return 'unknown'
-    const page = (await r.text()).slice(0, 30000)
-    const a = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: 5, messages: [{ role: 'user', content: `This is the "about" page of the site where ${author || 'an author'} wrote an essay. Which pronouns does this page itself use for that author? Only explicit text counts ("she writes", "his work", "pronouns: she/her"); never infer from a name or photo. If it's not about that author or doesn't say, answer unknown. Reply with one word: she, he, they or unknown.\n\n${page}` }] }) })).json()
-    return /^(she|he|they)\b/i.exec(a.choices?.[0]?.message?.content?.trim() || '')?.[1].toLowerCase() || 'unknown'
-  } catch { return 'unknown' }
+// short answers: reasoning off, or it spends a small token budget thinking and returns nothing
+const ask = async (content: string) => (await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: 1000, reasoning: { enabled: false }, messages: [{ role: 'user', content }] }) })).json()).choices?.[0]?.message?.content?.trim() || ''
+
+// who wrote it, for links narrated before the author was recorded
+async function authorOf(url: string) {
+  const md = await fetch('https://r.jina.ai/' + url).then((r) => (r.ok ? r.text() : '')).catch(() => '')
+  if (!md) return ''
+  // the reader's header lines (title, source url) help name a personal site's owner
+  const a = await ask(`Who wrote this essay? Use the byline, the site it's on (a personal site's owner), or how the author describes themself. Reply with the author's full name only (comma-separated if several), or unknown.\n\n${md.slice(0, 6000)}\n…\n${md.slice(-3000)}`)
+  return /^unknown/i.test(a) ? '' : a.replace(/^by\s+/i, '')
+}
+
+// not stated in the essay: the author's public bio (Wikipedia, their site's about page) may say. Explicit text only,
+// never a guess from the name. One answer per author, kept in Blob as authors/<name>-<pronoun> so it's asked once.
+async function authorPronoun(author: string, url: string) {
+  if (!author || /,| and /.test(author)) return 'unknown' // several authors: no single voice
+  const key = `authors/${author.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60)}-`
+  const hit = (await list({ prefix: key, limit: 1 })).blobs[0]
+  if (hit) return hit.pathname.slice(key.length)
+  const host = new URL(url).hostname, src: string[] = []
+  const wiki = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(author)}`, { headers: { 'user-agent': 'shubham.lol-listen/1.0' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  const page = Object.values(wiki?.query?.pages || {})[0] as { title?: string; extract?: string } | undefined
+  if (page?.extract) src.push(`Wikipedia, "${page.title}": ${page.extract.slice(0, 5000)}`)
+  const about = await fetch(`https://r.jina.ai/https://${host}/about`).then((r) => (r.ok ? r.text() : '')).catch(() => '')
+  if (about && !/returned error 4\d\d/.test(about)) src.push(`About page of ${host}: ${about.slice(0, 15000)}`)
+  if (!src.length) return 'unknown'
+  const a = await ask(`${author} wrote an essay on ${host}. Which pronoun do these sources use when they refer to that person? For example "In 1998 he received his PhD" → he; "she writes about" → she; "pronouns: they/them" → they. Go only by the pronouns written in the text, never by the name or a photo. Ignore a source about a different person with the same name, and pages that are errors. Answer unknown only if the text never refers to the person with a pronoun. Reply with one word: she, he, they or unknown.\n\n${src.join('\n\n')}`)
+  const p = /^(she|he|they)\b/i.exec(a)?.[1].toLowerCase() || 'unknown'
+  if (p === 'unknown') return p // only a stated answer is remembered; unknown is asked again next time
+  await put(key + p, p, { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' })
+  return p
 }
 
 export async function POST(req: Request) {
@@ -91,9 +128,10 @@ export async function POST(req: Request) {
   const id = idOf(url), { all, latest } = await narrated(), have = latest.get(id)
   const old = have && (await (await fetch(have.url)).json())
   // recheck: an existing link on the neutral voice gets its author's about page checked, and re-voiced if it says
-  let found = ''
+  let found = '', who = ''
   if (recheck && old && !pick && (old.pronoun || 'unknown') === 'unknown') {
-    found = await aboutPronoun(url, old.author || '')
+    who = old.author || (await authorOf(url))
+    found = await authorPronoun(who, url)
     if (found === 'she' || found === 'he') pick = VOICE[found]
   }
   if (have && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
@@ -103,9 +141,12 @@ export async function POST(req: Request) {
   try { art = old ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
   catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
-  const { title, author, kept } = art
-  let pronoun = found || art.pronoun
-  if (!old && pronoun === 'unknown') pronoun = await aboutPronoun(url, author)
+  const { title, kept } = art
+  let author = who || art.author, pronoun = found || art.pronoun
+  if (!old && pronoun === 'unknown') {
+    if (!author) author = await authorOf(url)
+    pronoun = await authorPronoun(author, url)
+  }
   const voice: string = pick || VOICE[pronoun as keyof typeof VOICE] || VOICE.unknown
 
   // one call per paragraph (6 at a time) so each paragraph's start time is exact
