@@ -10,7 +10,7 @@ export const maxDuration = 300
 const DAILY = 25, MAX_CHARS = 80000
 const OR = 'https://openrouter.ai/api/v1'
 // Grok voices: the author's own pronouns pick one, never a guess from the name; not stated → neutral
-const VOICE = { she: 'ara', he: 'rex', unknown: 'sal' }
+const VOICE = { she: 'eve', he: 'rex', unknown: 'sal' }
 const VOICES = ['ara', 'eve', 'rex', 'leo', 'sal']
 const auth = () => ({ authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' })
 const idOf = (url: string) => createHash('sha1').update(url).digest('hex').slice(0, 16)

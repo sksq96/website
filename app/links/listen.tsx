@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
-const VOICES = ['ara', 'eve', 'rex', 'leo', 'sal'] // grok: ara/eve female, rex/leo male, sal neutral
+const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
 type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
