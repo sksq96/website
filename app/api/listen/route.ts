@@ -13,7 +13,9 @@ export const maxDuration = 300
 const DAILY = +(process.env.LISTEN_DAILY || 25), MAX_CHARS = 80000 // LISTEN_DAILY lifts the cap for a one-off backfill
 const OR = 'https://openrouter.ai/api/v1'
 // Grok voices: the author's own pronouns pick one, never a guess from the name; not stated → neutral
-const VOICE = { she: 'eve', he: 'rex', unknown: 'sal' }
+const POOL: Record<string, string[]> = { she: ['eve', 'ara'], he: ['rex', 'leo'], unknown: ['sal'] }
+// a fixed pick from the pool per link, so essays by the same kind of author don't all sound alike
+const voiceFor = (pronoun: string, id: string) => { const p = POOL[pronoun] || POOL.unknown; return p[parseInt(id.slice(0, 6), 16) % p.length] }
 const VOICES = ['ara', 'eve', 'rex', 'leo', 'sal']
 const IMG = /^!\[[^\]]*\]\(\S+\)$/ // an image block: shown in the read-along, never spoken
 const auth = () => ({ authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' })
@@ -43,13 +45,16 @@ const KBPS = [[0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], [0
 const seconds = (b: Buffer) => { if (!b.length) return 0; const i = b.indexOf(0xff); const v1 = (b[i + 1] >> 3) & 1; return (b.length * 8) / (KBPS[v1][b[i + 2] >> 4] * 1000) }
 
 // the reader rate-limits bursts: retry
-async function reader(url: string) {
+async function reader(url: string, raw = false): Promise<string> {
+  // arXiv: the full paper (its html version, or the pdf when it has none), not the abstract page
+  const ax = !raw && url.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d+\.\d+)/)
+  if (ax) { const md = await reader(`https://arxiv.org/html/${ax[1]}`, true); return /returned error 4\d\d/.test(md) ? reader(`https://arxiv.org/pdf/${ax[1]}`, true) : md }
   let md = ''
   for (let tries = 0; tries < 4 && !md; tries++) {
     // WeChat shows the reader a captcha: fetch the page as WeChat's in-app browser and hand the reader the html
     const r = /^https:\/\/mp\.weixin\.qq\.com\//.test(url)
       ? await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, html: await (await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47' } })).text() }) })
-      : await fetch('https://r.jina.ai/' + url.replace(/arxiv\.org\/(abs|pdf)\//, 'arxiv.org/html/')) // arXiv: the full paper, not the abstract page
+      : await fetch('https://r.jina.ai/' + url)
     if (r.ok) md = await r.text(); else await new Promise((s) => setTimeout(s, 4000 * (tries + 1)))
   }
   if (!md) throw new Error('reader failed')
@@ -104,15 +109,19 @@ ${chunk}` }] }) })).json()
   const out = parts.join('\n\n').trim() || 'NONE'
   const head = out.match(/^AUTHOR: *(.*?) *\| *(\w+)/)
   const english = out.match(/^TITLE: *(.+)/m)?.[1].trim()
-  const text = out.replace(/^AUTHOR:.*\n?/, '').replace(/^\s*TITLE:.*\n?/, '').trim()
-  if (!text || /^NONE\b/.test(text)) return null
+  // a first part that's all front matter says NONE; the parts after it still hold the article
+  const text = out.replace(/^AUTHOR:.*\n?/, '').replace(/^\s*TITLE:.*\n?/, '').replace(/^\s*NONE\b/, '').trim()
+  if (!text) return null
   let total = 0
   const kept = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => /[a-z]{2}/i.test(p) || IMG.test(p)).filter((p) => (total += IMG.test(p) ? 0 : p.length) <= MAX_CHARS)
   return { md, title: english || title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
 }
 
 // short answers: reasoning off, or it spends a small token budget thinking and returns nothing
-const ask = async (content: string) => (await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: 1000, reasoning: { enabled: false }, messages: [{ role: 'user', content }] }) })).json()).choices?.[0]?.message?.content?.trim() || ''
+// web: let it search first (OpenRouter's web plugin)
+const ask = async (content: string, web = false) => (await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: web ? 4000 : 1000, reasoning: { enabled: false }, ...(web && { plugins: [{ id: 'web', max_results: 5 }] }), messages: [{ role: 'user', content }] }) })).json()).choices?.[0]?.message?.content?.trim() || ''
+// the answer's last word: it sometimes explains first
+const lastPronoun = (a: string) => /\b(she|he|they|unknown)\W*$/i.exec(a)?.[1].toLowerCase() || 'unknown'
 
 // who wrote it, for links narrated before the author was recorded
 async function authorOf(url: string) {
@@ -123,7 +132,7 @@ async function authorOf(url: string) {
   return /^unknown/i.test(a) ? '' : a.replace(/^by\s+/i, '')
 }
 
-// not stated in the essay: the author's public bio (Wikipedia, their site's about page) may say. Explicit text only,
+// not stated in the essay: the author's public bio (Wikipedia, their site's about page, else a web search) may say. Explicit text only,
 // never a guess from the name. One answer per author, kept in Blob as authors/<name>-<pronoun> so it's asked once.
 async function authorPronoun(author: string, url: string) {
   if (!author || /,| and /.test(author)) return 'unknown' // several authors: no single voice
@@ -136,9 +145,9 @@ async function authorPronoun(author: string, url: string) {
   if (page?.extract) src.push(`Wikipedia, "${page.title}": ${page.extract.slice(0, 5000)}`)
   const about = await fetch(`https://r.jina.ai/https://${host}/about`).then((r) => (r.ok ? r.text() : '')).catch(() => '')
   if (about && !/returned error 4\d\d/.test(about)) src.push(`About page of ${host}: ${about.slice(0, 15000)}`)
-  if (!src.length) return 'unknown'
-  const a = await ask(`${author} wrote an essay on ${host}. Which pronoun do these sources use when they refer to that person? For example "In 1998 he received his PhD" → he; "she writes about" → she; "pronouns: they/them" → they. Go only by the pronouns written in the text, never by the name or a photo. Ignore a source about a different person with the same name, and pages that are errors. Answer unknown only if the text never refers to the person with a pronoun. Reply with one word: she, he, they or unknown.\n\n${src.join('\n\n')}`)
-  const p = /^(she|he|they)\b/i.exec(a)?.[1].toLowerCase() || 'unknown'
+  let p = !src.length ? 'unknown' : lastPronoun(await ask(`${author} wrote an essay on ${host}. Which pronoun do these sources use when they refer to that person? For example "In 1998 he received his PhD" → he; "she writes about" → she; "pronouns: they/them" → they. Go only by the pronouns written in the text, never by the name or a photo. Ignore a source about a different person with the same name, and pages that are errors. Answer unknown only if the text never refers to the person with a pronoun. The sources are quoted below, so there is nothing to open. Reply with one word: she, he, they or unknown.\n\n${src.join('\n\n')}`))
+  // still nothing: a bio, profile or interview elsewhere on the web may say
+  if (p === 'unknown') p = lastPronoun(await ask(`Search the web for a bio, profile, interview or article about ${author}, who writes at ${host}. Make sure it is that same person. Keep your reply short: quote one sentence from it that refers to them with a pronoun, then end your reply with one word: she, he, they or unknown. Go only by pronouns written in what you find, never by the name or a photo; if nothing you find uses a pronoun for them, end with unknown.`, true))
   if (p === 'unknown') return p // only a stated answer is remembered; unknown is asked again next time
   await put(key + p, p, { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' })
   return p
@@ -174,7 +183,7 @@ export async function POST(req: Request) {
   if (recheck && old && !pick && (old.pronoun || 'unknown') === 'unknown') {
     who = old.author || (await authorOf(url))
     found = await authorPronoun(who, url)
-    if (found === 'she' || found === 'he') pick = VOICE[found]
+    if (found === 'she' || found === 'he') pick = voiceFor(found, id)
   }
   // every save gets a new path (a stamp in it): overwritten blobs are served stale from the CDN
   const save = async (path: string, ep: object) => {
@@ -206,7 +215,7 @@ export async function POST(req: Request) {
     if (!author) author = await authorOf(url)
     pronoun = await authorPronoun(author, url)
   }
-  const voice: string = pick || VOICE[pronoun as keyof typeof VOICE] || VOICE.unknown
+  const voice: string = pick || voiceFor(pronoun, id)
 
   // one call per paragraph (6 at a time) so each paragraph's start time is exact
   const audio: Buffer[] = []
