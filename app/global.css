@@ -275,10 +275,5 @@ input[type='email'] {
 .listen-text > .lt { font-style: italic; text-align: left; color: color-mix(in srgb, var(--fg) 62%, transparent); margin-top: .5em; margin-bottom: 1.6em; }
 .listen-text > .lb { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--fg) 45%, transparent); margin-top: 2em; }
 .listen-text > .lb + * { margin-top: .3em; text-indent: 0; }
-@media (min-width: 1280px) {
-  .listen-text > .lb { position: relative; height: 0; margin-top: 0; }
-  .listen-text > .lb > span { position: absolute; right: calc(100% + 2.5rem); width: 11rem; text-align: right; top: calc(1.6em + 7px); line-height: 1.4; }
-  .listen-text > .lb + * { margin-top: 1.1em; }
-}
 .listen-text > .lt + p { text-indent: 0; }
 .listen-text.paused > :not(.ln, .lt, .lb) { color: var(--fg); } /* paused: plain black text to read on your own */

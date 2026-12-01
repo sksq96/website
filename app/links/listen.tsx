@@ -284,8 +284,8 @@ export function ListenBar() {
         </div>
       )}
       {open && ep?.sections?.length ? (
-        // laptop: the essay's sections on the right; the one being read is underlined, a click jumps voice and page there
-        <nav className="hidden xl:block fixed top-24 right-8 w-56 z-20 text-[15px] leading-snug">
+        // laptop: the essay's sections on the left; the one being read is underlined, a click jumps voice and page there
+        <nav className="hidden xl:block fixed top-24 left-8 w-56 z-20 text-[15px] leading-snug">
           <p className="font-bold mb-4">Contents</p>
             {ep.sections.map((x, s) => {
               const on = s === ep.sections!.findLastIndex((y) => ep.paras[y.at].t <= t)
