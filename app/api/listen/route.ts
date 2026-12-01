@@ -7,7 +7,7 @@ import { del, list, put } from '@vercel/blob'
 import { createHash } from 'node:crypto'
 
 export const maxDuration = 300
-const DAILY = 25, MAX_CHARS = 80000
+const DAILY = +(process.env.LISTEN_DAILY || 25), MAX_CHARS = 80000 // LISTEN_DAILY lifts the cap for a one-off backfill
 const OR = 'https://openrouter.ai/api/v1'
 // Grok voices: the author's own pronouns pick one, never a guess from the name; not stated → neutral
 const VOICE = { she: 'eve', he: 'rex', unknown: 'sal' }
