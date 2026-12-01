@@ -171,7 +171,8 @@ export function ListenBar() {
   // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
   const words = useMemo(() => (ep?.paras || []).map((p) => {
     if (/^!\[/.test(p.text) && !p.d) return []
-    const ws = p.text.replace(/^# /, '').split(' '), w = ws.map((x) => x.length + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
+    // leftover markdown emphasis (_word_, *word*) is dropped from the display
+    const ws = p.text.replace(/^# /, '').replace(/(^|\s)[_*]+|[_*]+(?=\s|[.,;:!?)]|$)/g, '$1').split(' '), w = ws.map((x) => x.length + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
     const sum = w.reduce((x, y) => x + y, 0)
     let c = 0
     return ws.map((text, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { text, start } })
