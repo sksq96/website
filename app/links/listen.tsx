@@ -83,8 +83,9 @@ export function ListenBar() {
   const userAt = useRef(0) // and when you scroll yourself, following the voice pauses for a few seconds
   const a = () => audio.current!
   const show = (id: string) => {
-    const u = new URL(location.href)
-    if (u.searchParams.get('play') !== id) { u.searchParams.set('play', id); history.pushState({ listen: 1 }, '', u) }
+    const u = new URL('/links', location.origin)
+    u.searchParams.set('play', id)
+    if (location.pathname !== '/links' || new URLSearchParams(location.search).get('play') !== id) history.pushState({ listen: 1 }, '', u)
     setOpen(true)
   }
 

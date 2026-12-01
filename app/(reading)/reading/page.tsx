@@ -4,6 +4,13 @@ import Link from 'next/link'
 export const metadata = {
   title: 'reading',
   description: 'Long texts worth reading closely, set for the web with highlights.',
+  openGraph: {
+    title: 'reading — shubham',
+    description: 'Long texts worth reading closely, set for the web with highlights.',
+    url: 'https://shubham.lol/reading',
+    images: [{ url: '/og?kicker=SHUBHAM.LOL&title=reading&sub=long+texts+with+highlights', width: 1200, height: 630 }],
+  },
+  twitter: { card: 'summary_large_image' as const, images: ['/og?kicker=SHUBHAM.LOL&title=reading&sub=long+texts+with+highlights'] },
 }
 
 // one entry per piece; each keeps its own url

@@ -6,6 +6,13 @@ import Projects from './projects'
 export const metadata = {
   title: 'work',
   description: 'things i\'ve made.',
+  openGraph: {
+    title: 'work — shubham',
+    description: "things i've made.",
+    url: 'https://shubham.lol/work',
+    images: [{ url: '/og?kicker=SHUBHAM.LOL&title=work&sub=things+i%27ve+made', width: 1200, height: 630 }],
+  },
+  twitter: { card: 'summary_large_image' as const, images: ['/og?kicker=SHUBHAM.LOL&title=work&sub=things+i%27ve+made'] },
 }
 
 type Item = { year: string; name: string; href?: string; desc: string }
