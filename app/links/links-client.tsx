@@ -108,15 +108,13 @@ export default function LinksClient() {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      let c: string | null = null
-      do {
-        const r = await fetch('/api/links' + (c ? '?cursor=' + encodeURIComponent(c) : ''))
-        if (!r.ok) throw new Error('fetch failed')
-        const data = await r.json()
-        if (cancelled) return
-        setAllLinks(prev => [...prev, ...data.links])
-        c = data.cursor
-      } while (c)
+      // the first page paints at once; then every link arrives in one cached response and the list is drawn once more
+      const get = async (q: string) => { const r = await fetch('/api/links' + q); if (!r.ok) throw new Error('fetch failed'); return (await r.json()).links }
+      const rest = get('?all=1')
+      const first = await get('')
+      if (!cancelled) setAllLinks(prev => (prev.length ? prev : first))
+      const all = await rest
+      if (!cancelled) setAllLinks(all)
     })()
       .catch(() => setError('Failed to load links'))
       .finally(() => setLoading(false))

@@ -260,7 +260,7 @@ input[type='email'] {
 /* the vibes page's motion, shared: things rise into place on the same ease */
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
 @keyframes sheet { from { opacity: 0; transform: translateY(60px); } }
-.link-row { animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+.link-row { animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards; content-visibility: auto; contain-intrinsic-size: auto 80px; } /* off-screen rows skip layout */
 /* while reading, the page is just the text */
 .listen-open body > header, .listen-open main { display: none; }
 .listen-sheet { animation: sheet .6s cubic-bezier(.2,.8,.2,1); }
