@@ -39,7 +39,13 @@ const KBPS = [[0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], [0
 const seconds = (b: Buffer) => { const i = b.indexOf(0xff); const v1 = (b[i + 1] >> 3) & 1; return (b.length * 8) / (KBPS[v1][b[i + 2] >> 4] * 1000) }
 
 async function article(url: string, title0?: string) {
-  const md = await (await fetch('https://r.jina.ai/' + url)).text()
+  // the reader rate-limits bursts: retry, and a failed model call is an error, not "no article"
+  let md = ''
+  for (let tries = 0; tries < 4 && !md; tries++) {
+    const r = await fetch('https://r.jina.ai/' + url)
+    if (r.ok) md = await r.text(); else await new Promise((s) => setTimeout(s, 4000 * (tries + 1)))
+  }
+  if (!md) throw new Error('reader failed')
   const title = title0 || md.match(/^Title: (.*)/m)?.[1].trim() || url
   const clean = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({
     model: 'anthropic/claude-haiku-5.5', max_tokens: 64000, messages: [{ role: 'user', content: `Below is a web page converted to markdown. Return only the article body, ready to be read aloud and shown as text.
@@ -51,7 +57,8 @@ async function article(url: string, title0?: string) {
 - If there is no readable article (a login wall, an app, a video page), return just the AUTHOR line and then NONE.
 
 ${md.split(/\nMarkdown Content:\n/)[1] || md}` }] }) })).json()
-  const out: string = clean.choices?.[0]?.message?.content?.trim() || 'NONE'
+  if (!clean.choices) throw new Error('cleanup failed: ' + JSON.stringify(clean.error || clean).slice(0, 120))
+  const out: string = clean.choices[0].message?.content?.trim() || 'NONE'
   const head = out.match(/^AUTHOR: *(.*?) *\| *(\w+)/)
   const text = out.replace(/^AUTHOR:.*\n?/, '').trim()
   if (!text || text === 'NONE') return null
@@ -69,7 +76,9 @@ export async function POST(req: Request) {
   if (have && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
   if (all.filter((b) => Date.now() - +new Date(b.at) < 864e5).length >= DAILY) return Response.json({ error: `daily cap of ${DAILY} reached` }, { status: 429 })
 
-  const art = old ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0)
+  let art
+  try { art = old ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
+  catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
   const { title, author, pronoun, kept } = art
   const voice: string = pick || VOICE[pronoun as keyof typeof VOICE] || VOICE.unknown
