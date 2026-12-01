@@ -4,8 +4,9 @@
 // Owner unlock: open /links#listen=<LISTEN_KEY> once; then ▶ shows on every link and makes audio for new ones.
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-const BASE = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com/listen'
-type Ep = { url: string; title: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[] }
+const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
+const VOICES = ['ara', 'eve', 'rex', 'leo', 'sal'] // grok: ara/eve female, rex/leo male, sal neutral
+type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -17,11 +18,11 @@ const Icon = ({ playing, size = 22 }: { playing: boolean; size?: number }) => (
 )
 
 // shared between every button and the bar
-// a link's audio lives at BASE/<id>.mp3 and its text at BASE/<id>.json, id = first 16 hex of sha1(url)
-let ready = new Set<string>()
+// a link's audio lives at BLOB/<path>.mp3 and its text at BLOB/<path>.json; ready maps id (16 hex of sha1(url)) → path
+let ready = new Map<string, string>()
 let now = { url: '', playing: false }
 const ping = () => window.dispatchEvent(new Event('listen:index'))
-const loadIndex = () => fetch('/api/listen').then((r) => r.json()).then((ids: string[]) => { ready = new Set(ids); ping() }).catch(() => {})
+const loadIndex = () => fetch('/api/listen', { cache: 'no-store' }).then((r) => r.json()).then((x: Record<string, string>) => { ready = new Map(Object.entries(x)); ping() }).catch(() => {})
 const idOf = async (url: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(url)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
 
 export function ListenButton({ url, title }: { url: string; title: string }) {
@@ -53,27 +54,41 @@ export function ListenBar() {
   const [sleep, setSleep] = useState(0)
   const sleepAt = useRef(0)
   const curUrl = useRef('')
+  const narrate = useRef((url: string, title: string, id: string, voice?: string) => {})
+  const curId = useRef('')
   const autoUntil = useRef(0) // our own scrollIntoView shouldn't hide the bar
   const userAt = useRef(0) // and when you scroll yourself, following the voice pauses for a few seconds
   const a = () => audio.current!
+  const show = (id: string) => {
+    const u = new URL(location.href)
+    if (u.searchParams.get('play') !== id) { u.searchParams.set('play', id); history.pushState({ listen: 1 }, '', u) }
+    setOpen(true)
+  }
 
   useEffect(() => {
     const k = location.hash.match(/listen=([\w-]+)/)?.[1]
     if (k) { store('listen:key', k); history.replaceState(null, '', location.pathname + location.search) }
     setRate(+(store('listen:rate') || 1))
-    loadIndex()
+    // ?play=<id> is the read-along's permalink: a refresh comes back to it at the saved spot
+    const permalink = new URLSearchParams(location.search).get('play')
+    loadIndex().then(() => {
+      const path = permalink && ready.get(permalink)
+      if (path) fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => { start(x.url, x.title, permalink!, false); history.replaceState({ listen: 1 }, ''); setOpen(true) })
+    })
 
     // play must start inside the tap, so a cached link sets src and plays synchronously
     const start = (url: string, title: string, id: string, play: boolean) => {
+      curId.current = id
       if (curUrl.current && curUrl.current !== url) store('listen:' + curUrl.current, String(a().currentTime))
       curUrl.current = url
       setCur({ url, title }); setEp(null); setHidden(false); setDur(0)
-      if (!ready.has(id)) return false
-      a().src = `${BASE}/${id}.mp3`
+      const path = ready.get(id)
+      if (!path) return false
+      a().src = `${BLOB}/${path}.mp3`
       a().currentTime = +(store('listen:' + url) || 0)
       a().playbackRate = +(store('listen:rate') || 1)
       if (play) a().play()
-      fetch(`${BASE}/${id}.json`).then((r) => r.json()).then((x) => curUrl.current === url && setEp(x))
+      fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => curUrl.current === url && setEp(x))
       const ms = navigator.mediaSession
       if (ms) ms.metadata = new MediaMetadata({ title, artist: host(url), album: 'shubham.lol/links' })
       return true
@@ -81,13 +96,22 @@ export function ListenBar() {
     const onPlay = (ev: Event) => {
       const { url, title, id } = (ev as CustomEvent).detail
       // ▶ always goes straight into the read-along; the browser's back gesture leaves it
-      if (!history.state?.listen) history.pushState({ listen: 1 }, '')
-      setOpen(true)
+      show(id)
       if (curUrl.current === url && a().src) { a().paused ? a().play() : a().pause(); return }
-      if (start(url, title, id, true)) return
-      setBusy('narrating… about a minute')
-      fetch('/api/listen', { method: 'POST', headers: { 'content-type': 'application/json', 'x-listen-key': store('listen:key') || '' }, body: JSON.stringify({ url, title }) })
-        .then(async (r) => { const x = await r.json(); if (!r.ok) throw new Error(x.error); ready.add(id); ping(); setBusy(''); if (curUrl.current === url) start(url, title, id, true) })
+      if (!start(url, title, id, true)) narrate.current(url, title, id)
+    }
+    // make (or re-voice) the audio, then play it from where you were
+    narrate.current = (url: string, title: string, id: string, voice?: string) => {
+      const at = a().currentTime
+      setBusy(voice ? `switching to ${voice}…` : 'narrating… about a minute')
+      fetch('/api/listen', { method: 'POST', headers: { 'content-type': 'application/json', 'x-listen-key': store('listen:key') || '' }, body: JSON.stringify({ url, title, voice }) })
+        .then(async (r) => {
+          const x = await r.json(); if (!r.ok) throw new Error(x.error)
+          ready.set(id, x.path); ping(); setBusy('')
+          if (curUrl.current !== url) return
+          if (voice) { curUrl.current = ''; store('listen:' + url, String(at)) }
+          start(url, title, id, true)
+        })
         .catch((e) => setBusy(String(e.message || e)))
     }
     window.addEventListener('listen:play', onPlay)
@@ -108,6 +132,8 @@ export function ListenBar() {
       if (sleepAt.current && Date.now() > sleepAt.current) { a().pause(); sleepAt.current = 0; setSleep(0) }
     }
     a().addEventListener('timeupdate', time)
+    const keep = () => curUrl.current && store('listen:' + curUrl.current, String(a().currentTime))
+    addEventListener('pagehide', keep)
     // the bar slides away while you scroll down (page or read-along) and comes back on the way up
     let lastY = 0, lastEl: EventTarget | null = null
     const scroll = (e: Event) => {
@@ -117,10 +143,10 @@ export function ListenBar() {
       if (Date.now() > autoUntil.current) { setHidden(y > lastY && y > 80); userAt.current = Date.now() }
       lastY = y
     }
-    const pop = () => setOpen(!!history.state?.listen)
+    const pop = () => setOpen(!!history.state?.listen && !!new URLSearchParams(location.search).get('play'))
     addEventListener('scroll', scroll, { passive: true, capture: true })
     addEventListener('popstate', pop)
-    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop) }
+    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop); removeEventListener('pagehide', keep) }
   }, [])
 
   // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
@@ -130,6 +156,13 @@ export function ListenBar() {
     let c = 0
     return ws.map((text, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { text, start } })
   }), [ep])
+
+  const pageY = useRef(0)
+  useEffect(() => {
+    if (open) pageY.current = scrollY
+    document.documentElement.classList.toggle('listen-open', open)
+    scrollTo(0, open ? 0 : pageY.current)
+  }, [open])
 
   // highlight the spoken word and dim the other paragraphs; plain DOM so thousands of words don't re-render
   useEffect(() => {
@@ -168,12 +201,20 @@ export function ListenBar() {
         onPause={() => { setPlaying(false); now = { url: curUrl.current, playing: false }; ping() }}
         onLoadedMetadata={() => setDur(a().duration)} onEnded={() => store('listen:' + curUrl.current, '0')} />
       {open && cur && (
-        <div className="listen-sheet fixed inset-0 z-20 overflow-y-auto bg-[var(--bg)] px-5 md:px-6 pt-10 md:pt-14 pb-56">
+        <div className="listen-sheet px-5 md:px-6 pt-10 md:pt-14 pb-56">
           <div className="max-w-[46rem] mx-auto">
             <h2 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] pb-[.12em] text-balance">{cur.title}</h2>
             <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
-              <a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
+              {ep?.author && <>by {ep.author} · </>}<a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
             </p>
+            {ep && store('listen:key') && (
+              <p className="text-center text-[14px] text-neutral-500 -mt-7 mb-10 space-x-3">
+                {VOICES.map((v) => (
+                  <button key={v} onClick={() => v !== ep.voice && narrate.current(cur.url, cur.title, curId.current, v)}
+                    className={`cursor-pointer ${v === (ep.voice || 'rex') ? 'text-[var(--fg)] font-bold' : 'underline'}`}>{v}</button>
+                ))}
+              </p>
+            )}
             <div className="writing-body listen-text">
               {!ep && <p>{busy || 'loading…'}</p>}
               {ep && words.map((ws, i) => {
@@ -187,7 +228,7 @@ export function ListenBar() {
       {cur && (
         <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 bg-[var(--bg)] border-t border-neutral-200 dark:border-neutral-800 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? 'translate-y-full' : ''}`}>
           <div className="max-w-[46rem] mx-auto">
-            <button onClick={() => { if (!open) { history.pushState({ listen: 1 }, ''); setOpen(true) } }} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
+            <button onClick={() => !open && show(curId.current)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
               <span className="truncate">{cur.title}</span>
               {busy && <span className="shrink-0 text-[13px] font-normal text-neutral-500">{busy}</span>}
             </button>

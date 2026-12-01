@@ -261,6 +261,8 @@ input[type='email'] {
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
 @keyframes sheet { from { opacity: 0; transform: translateY(60px); } }
 .link-row { animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+/* while reading, the page is just the text */
+.listen-open body > header, .listen-open main { display: none; }
 .listen-sheet { animation: sheet .6s cubic-bezier(.2,.8,.2,1); }
 .listen-bar { animation: sheet .6s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .link-row, .listen-sheet, .listen-bar { animation: none; } }
