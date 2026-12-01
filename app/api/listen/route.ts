@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto'
 export const maxDuration = 300
 const DAILY = +(process.env.LISTEN_DAILY || 25), MAX_CHARS = 80000 // LISTEN_DAILY lifts the cap for a one-off backfill
 const OR = 'https://openrouter.ai/api/v1'
-// Grok voices: the author's own pronouns pick one, never a guess from the name; not stated → neutral
+// Grok voices: stated pronouns/bio when present, else standard male/female from a clear author name; unknown/ambiguous → neutral
 const POOL: Record<string, string[]> = { she: ['eve', 'ara'], he: ['rex', 'leo'], unknown: ['sal'] }
 // a fixed pick from the pool per link, so essays by the same kind of author don't all sound alike
 const voiceFor = (pronoun: string, id: string) => { const p = POOL[pronoun] || POOL.unknown; return p[parseInt(id.slice(0, 6), 16) % p.length] }
@@ -101,7 +101,7 @@ async function article(url: string, title0?: string, html = '') {
     const clean = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({
       model: 'anthropic/claude-haiku-5.5', max_tokens: 32000, messages: [{ role: 'user', content: i === 0
         ? `Below is the start of a web page converted to markdown. Return only the article body, ready to be read aloud and shown as text.
-- Start with one line: AUTHOR: <name or unknown> | <she, he, they or unknown>. The pronoun must come from the page itself (the author's bio, an "about" line, or pronouns other text uses for the author). Never infer it from the name; if the page doesn't say, write unknown.
+- Start with one line: AUTHOR: <name or unknown> | <she, he, they or unknown>. Use pronouns stated in the page/bio when present; otherwise, if the author has a clearly female or male name, output she or he. Output unknown only if the author is unknown, pseudonymous, genuinely ambiguous, or multiple authors.
 - If the article isn't in English, the next line is: TITLE: <its title in English>
 ${rules}
 - If there is no readable article (a login wall, an app, a video page), return just the AUTHOR line and then NONE.
@@ -140,8 +140,8 @@ async function authorOf(url: string) {
   return /^unknown/i.test(a) ? '' : a.replace(/^by\s+/i, '')
 }
 
-// not stated in the essay: the author's public bio (Wikipedia, their site's about page, else a web search) may say. Explicit text only,
-// never a guess from the name. One answer per author, kept in Blob as authors/<name>-<pronoun> so it's asked once.
+// not stated in the essay: check Wikipedia, their site's about page, or a web bio; if still not stated, infer he/she from a clearly gendered name (unknown only if ambiguous/pseudonymous).
+// One answer per author, kept in Blob as authors/<name>-<pronoun> so it's asked once.
 async function authorPronoun(author: string, url: string) {
   if (!author || /,| and /.test(author)) return 'unknown' // several authors: no single voice
   const key = `authors/${author.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60)}-`
@@ -153,9 +153,9 @@ async function authorPronoun(author: string, url: string) {
   if (page?.extract) src.push(`Wikipedia, "${page.title}": ${page.extract.slice(0, 5000)}`)
   const about = await fetch(`https://r.jina.ai/https://${host}/about`).then((r) => (r.ok ? r.text() : '')).catch(() => '')
   if (about && !/returned error 4\d\d/.test(about)) src.push(`About page of ${host}: ${about.slice(0, 15000)}`)
-  let p = !src.length ? 'unknown' : lastPronoun(await ask(`${author} wrote an essay on ${host}. Which pronoun do these sources use when they refer to that person? For example "In 1998 he received his PhD" → he; "she writes about" → she; "pronouns: they/them" → they. Go only by the pronouns written in the text, never by the name or a photo. Ignore a source about a different person with the same name, and pages that are errors. Answer unknown only if the text never refers to the person with a pronoun. The sources are quoted below, so there is nothing to open. Reply with one word: she, he, they or unknown.\n\n${src.join('\n\n')}`))
-  // still nothing: a bio, profile or interview elsewhere on the web may say
-  if (p === 'unknown') p = lastPronoun(await ask(`Search the web for a bio, profile, interview or article about ${author}, who writes at ${host}. Make sure it is that same person. Keep your reply short: quote one sentence from it that refers to them with a pronoun, then end your reply with one word: she, he, they or unknown. Go only by pronouns written in what you find, never by the name or a photo; if nothing you find uses a pronoun for them, end with unknown.`, true))
+  let p = !src.length ? 'unknown' : lastPronoun(await ask(`${author} wrote an essay on ${host}. Which pronoun applies to this author (she, he, they, or unknown)? Prefer explicit pronouns in the sources; if none are stated, use the author's name if clearly male or female. Reply with one word: she, he, they or unknown.\n\n${src.join('\n\n')}`))
+  // fallback: clearly gendered name or quick bio lookup
+  if (p === 'unknown') p = lastPronoun(await ask(`For the author "${author}" (writing at ${host}), what voice gender should be used: she, he, they, or unknown? Use any known public bio or standard first-name gender if clearly male or female; reply unknown only for pseudonyms or genuinely gender-neutral/ambiguous names. Reply with one word: she, he, they or unknown.`))
   if (p === 'unknown') return p // only a stated answer is remembered; unknown is asked again next time
   await put(key + p, p, { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' })
   return p
