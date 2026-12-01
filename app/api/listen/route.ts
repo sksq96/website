@@ -88,6 +88,7 @@ async function article(url: string, title0?: string) {
 - Drop navigation, menus, bylines/dates repeated from the header, share/subscribe prompts, comments, related posts, footers, footnote markers like [1], and URLs outside images.
 - Keep the article's images, plots, charts and figures where they appear, each as its own block: ![its caption or alt text](image url). Drop decorative ones (logos, avatars, icons, buttons).
 - Remove markdown syntax (links become their text, no ** or _). Code blocks and tables: drop them. Footnotes at the end: drop them.
+- Math stays math: inline as $...$, and a displayed equation as its own block $$...$$. Write it as clean, standard LaTeX, fixing converter debris such as \\left(\\right. or doubled symbols.
 - One paragraph per block, blocks separated by one blank line. Section headings go on their own line starting with "# ".`
   const parts = await Promise.all(chunks.map(async (chunk, i) => {
     const clean = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({
@@ -201,11 +202,13 @@ export async function POST(req: Request) {
       return await save(path, { ...old, ...o, links, audio: mp3.url })
     } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   }
-  if (have && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
+  // redo: make it again from the page (new cleanup rules), keeping its voice
+  if (body.redo && old) pick = pick || old.voice
+  if (have && !body.redo && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
   if (all.filter((b) => Date.now() - +new Date(b.at) < 864e5).length >= DAILY) return Response.json({ error: `daily cap of ${DAILY} reached` }, { status: 429 })
 
   let art
-  try { art = old ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
+  try { art = old && !body.redo ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
   catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
   const { title, kept } = art
@@ -227,8 +230,10 @@ export async function POST(req: Request) {
       while (next < kept.length) {
         const i = next++
         if (IMG.test(kept[i])) { audio[i] = Buffer.alloc(0); continue }
+        // math is shown as LaTeX but said in words
+        const said = /\$(?![\d\s])[^$]+?\$/.test(kept[i]) ? (await ask(`Rewrite this paragraph exactly as a person would read it aloud: keep every word, but say each piece of math in plain spoken words (e.g. $p_\\theta(x_t \\mid x_{<t})$ → "p theta of x t given the x's before t"). Reply with only the paragraph.\n\n${kept[i]}`)) || kept[i] : kept[i]
         for (let tries = 0; ; tries++) {
-          const r = await fetch(`${OR}/audio/speech`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'x-ai/grok-voice-tts-1.0', voice, input: kept[i].replace(/^# /, ''), response_format: 'mp3' }) })
+          const r = await fetch(`${OR}/audio/speech`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'x-ai/grok-voice-tts-1.0', voice, input: said.replace(/^# /, ''), response_format: 'mp3' }) })
           if (r.ok) { audio[i] = Buffer.from(await r.arrayBuffer()); break }
           if (tries === 2) throw new Error(`voice failed: ${r.status}`)
         }

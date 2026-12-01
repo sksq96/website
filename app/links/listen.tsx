@@ -3,6 +3,7 @@
 // The bar lives in the root layout, so playback keeps going across the Next pages.
 // Owner unlock: open /links#listen=<LISTEN_KEY> once; then ▶ shows on every link and makes audio for new ones.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import 'katex/dist/katex.min.css'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
@@ -182,12 +183,19 @@ export function ListenBar() {
   // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
   const words = useMemo(() => (ep?.paras || []).map((p) => {
     if (/^!\[/.test(p.text) && !p.d) return []
-    // leftover markdown emphasis (_word_, *word*) is dropped from the display
-    const ws = p.text.replace(/^# /, '').replace(/(^|\s)[_*]+|[_*]+(?=\s|[.,;:!?)]|$)/g, '$1').split(' '), w = ws.map((x) => x.length + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
+    // a piece of math ($...$, $$...$$; "$5" is money) is one word; leftover markdown emphasis (_word_, *word*) is dropped outside it
+    const ws = (p.text.replace(/^# /, '').match(/\$\$[\s\S]+?\$\$\S*|\S*?\$(?![\d\s])[^$]+?\$\S*|\$\d\S*|[^\s$]+|\$/g) || []).map((x) => (x.includes('$') ? x : x.replace(/^[_*]+|[_*]+(?=[.,;:!?)]*$)/g, ''))).filter(Boolean)
+    const w = ws.map((x) => Math.min(x.length, 14) + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
     const sum = w.reduce((x, y) => x + y, 0)
     let c = 0
     return ws.map((text, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { text, start } })
   }), [ep])
+
+  // KaTeX loads only for an essay with math in it
+  const [katex, setKatex] = useState<typeof import('katex').default | null>(null)
+  useEffect(() => { if (!katex && ep?.paras.some((p) => /\$(?![\d\s])[^$]+?\$/.test(p.text))) import('katex').then((m) => setKatex(() => m.default)) }, [ep, katex])
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const tex = (t: string) => esc(t).replace(/\$\$([\s\S]+?)\$\$|\$(?![\d\s])([^$]+?)\$/g, (_, d, i) => katex!.renderToString((d || i).replace(/&lt;/g, '<').replace(/&amp;/g, '&'), { displayMode: !!d, throwOnError: false }))
 
   const pageY = useRef(0)
   useEffect(() => {
@@ -256,7 +264,8 @@ export function ListenBar() {
                 const H = ep.paras[i].text.startsWith('# ') ? 'h3' : 'p'
                 // a section opens with a fine rule, its number, title and tl;dr; each idea-sized block gets a side label
                 const s = ep.sections?.findIndex((x) => x.at === i) ?? -1, sec = ep.sections?.[s], label = ep.blocks?.find((x) => x.at === i)?.label
-                const spans = ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={(e) => { if ((e.target as Element).closest('a')) return; seek(w.start); a().play() }}>{w.text} </span> })
+                const spans = ws.map((w) => { const k = n++; const go = (e: React.MouseEvent) => { if ((e.target as Element).closest('a')) return; seek(w.start); a().play() }
+                  return katex && w.text.includes('$') ? <span key={k} data-w={k} onClick={go} dangerouslySetInnerHTML={{ __html: tex(w.text) + ' ' }} /> : <span key={k} data-w={k} onClick={go}>{w.text} </span> })
                 const at = linkRanges(ws, ep.links?.filter((l) => l.p === i) || []), kids: React.ReactNode[] = []
                 for (let j = 0; j < spans.length;) { const x = at.get(j); if (x) { kids.push(<a key={`a${j}`} href={x.href} target="_blank" rel="noopener noreferrer">{spans.slice(j, x.end)}</a>); j = x.end } else kids.push(spans[j++]) }
                 const words = <H key={i}>{kids}</H>
