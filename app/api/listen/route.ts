@@ -152,7 +152,7 @@ ${chunk}` }] }) })).json()
 
 // short answers: reasoning off, or it spends a small token budget thinking and returns nothing
 // web: let it search first (OpenRouter's web plugin)
-const ask = async (content: string, web = false) => (await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: web ? 4000 : 1000, reasoning: { enabled: false }, ...(web && { plugins: [{ id: 'web', max_results: 5 }] }), messages: [{ role: 'user', content }] }) })).json()).choices?.[0]?.message?.content?.trim() || ''
+const ask = async (content: string, web = false) => (await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: web ? 4000 : 1000, reasoning: { effort: 'low' }, ...(web && { plugins: [{ id: 'web', max_results: 5 }] }), messages: [{ role: 'user', content }] }) })).json()).choices?.[0]?.message?.content?.trim() || ''
 // the answer's last word: it sometimes explains first
 const lastPronoun = (a: string) => /\b(she|he|they|unknown)\W*$/i.exec(a)?.[1].toLowerCase() || 'unknown'
 
@@ -207,11 +207,13 @@ ${numbered}` }] }) })).json()
 async function breaks(paras: string[]) {
   const long = paras.map((p, i) => [i, p] as const).filter(([, p]) => !IMG.test(p) && p.split(' ').length > 100)
   if (!long.length) return []
-  const r = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-sonnet-5.5', max_tokens: 8000, messages: [{ role: 'user', content: `These numbered paragraphs from an essay are too dense to read on a screen. Split each into shorter paragraphs of roughly 40-90 words, breaking only between sentences, where the thought turns. Reply with JSON only: {"<number>": ["the first five words of each sentence that should start a new paragraph", ...]}, copying those words exactly.
+  const r = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-sonnet-5.5', max_tokens: 16000, reasoning: { effort: 'low' }, messages: [{ role: 'user', content: `These numbered paragraphs from an essay are too dense to read on a screen. Split each into shorter paragraphs of roughly 40-90 words, breaking only between sentences, where the thought turns. Reply with JSON only: {"<number>": ["the first five words of each sentence that should start a new paragraph", ...]}, copying those words exactly.
 
 ${long.map(([i, p]) => `[${i}] ${p}`).join('\n\n')}` }] }) })).json()
   const o: Record<string, string[]> = JSON.parse(r.choices?.[0]?.message?.content?.match(/\{[\s\S]*\}/)?.[0] || '{}')
-  return Object.entries(o).flatMap(([i, starts]) => (Array.isArray(starts) ? starts : []).map((t) => ({ p: +i, c: paras[+i]?.indexOf(t) ?? -1, k: 'p' })).filter((x) => x.c > 0))
+  // the model writes straight quotes and dashes where the essay has curly ones: compare with those evened out (same length)
+  const even = (t = '') => t.replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-')
+  return Object.entries(o).flatMap(([i, starts]) => { const q = +i.replace(/\D/g, ''); return (Array.isArray(starts) ? starts : []).map((t) => ({ p: q, c: even(paras[q]).indexOf(even(t).trim()), k: 'p' })) }).filter((x) => x.c > 0)
 }
 
 export async function POST(req: Request) {
@@ -239,7 +241,7 @@ export async function POST(req: Request) {
   if (body.outline && old && !pick) {
     try {
       const paras = old.paras.map((p: { text: string }) => p.text)
-      const [o, look, cuts] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] })), old.cuts || breaks(paras).catch(() => [])])
+      const [o, look, cuts] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] })), old.cuts?.length ? old.cuts : breaks(paras).catch((e) => (console.error("breaks", e), []))])
       const path = `listen/${id}-${old.voice}-${stamp}-${Math.max(1, Math.round(old.duration / 60))}m`
       const mp3 = await copy(old.audio, `${path}.mp3`, { access: 'public', addRandomSuffix: false, contentType: 'audio/mpeg' })
       return await save(path, { ...old, ...o, ...look, cuts, audio: mp3.url })
@@ -282,7 +284,7 @@ export async function POST(req: Request) {
         }
       }
     }))
-    o = { ...(await making), cuts: old?.cuts || (await breaks(kept).catch(() => [])) }
+    o = { ...(await making), cuts: old?.cuts?.length ? old.cuts : await breaks(kept).catch(() => []) }
   } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   let t = 0
   const timed = kept.map((text, i) => { const d = seconds(audio[i]); const p = { t: +t.toFixed(2), d: +d.toFixed(2), text }; t += d; return p })
