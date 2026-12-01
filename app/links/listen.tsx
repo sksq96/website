@@ -132,6 +132,14 @@ export function ListenBar() {
       if (sleepAt.current && Date.now() > sleepAt.current) { a().pause(); sleepAt.current = 0; setSleep(0) }
     }
     a().addEventListener('timeupdate', time)
+    // laptop: space plays/pauses, ←/→ jump 15s/30s (not while typing)
+    const key = (e: KeyboardEvent) => {
+      if (!curUrl.current || e.metaKey || e.ctrlKey || /input|textarea|select/i.test((e.target as HTMLElement).tagName)) return
+      if (e.code === 'Space') { e.preventDefault(); a().paused ? a().play() : a().pause() }
+      else if (e.code === 'ArrowLeft') a().currentTime -= 15
+      else if (e.code === 'ArrowRight') a().currentTime += 30
+    }
+    addEventListener('keydown', key)
     const keep = () => curUrl.current && store('listen:' + curUrl.current, String(a().currentTime))
     addEventListener('pagehide', keep)
     // the bar slides away while you scroll down (page or read-along) and comes back on the way up
@@ -146,11 +154,12 @@ export function ListenBar() {
     const pop = () => setOpen(!!history.state?.listen && !!new URLSearchParams(location.search).get('play'))
     addEventListener('scroll', scroll, { passive: true, capture: true })
     addEventListener('popstate', pop)
-    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop); removeEventListener('pagehide', keep) }
+    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop); removeEventListener('pagehide', keep); removeEventListener('keydown', key) }
   }, [])
 
   // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
   const words = useMemo(() => (ep?.paras || []).map((p) => {
+    if (/^!\[/.test(p.text) && !p.d) return []
     const ws = p.text.replace(/^# /, '').split(' '), w = ws.map((x) => x.length + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
     const sum = w.reduce((x, y) => x + y, 0)
     let c = 0
@@ -218,6 +227,9 @@ export function ListenBar() {
             <div className="writing-body listen-text">
               {!ep && <p>{busy || 'loading…'}</p>}
               {ep && words.map((ws, i) => {
+                const img = ep.paras[i].text.match(/^!\[([^\]]*)\]\((\S+)\)$/)
+                // eslint-disable-next-line @next/next/no-img-element
+                if (img) return <figure key={i} className="my-6"><img src={img[2]} alt={img[1]} loading="lazy" className="w-full rounded" />{img[1] && <figcaption>{img[1]}</figcaption>}</figure>
                 const H = ep.paras[i].text.startsWith('# ') ? 'h3' : 'p'
                 return <H key={i}>{ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={() => { seek(w.start); a().play() }}>{w.text} </span> })}</H>
               })}

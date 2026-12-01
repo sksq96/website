@@ -12,6 +12,7 @@ const OR = 'https://openrouter.ai/api/v1'
 // Grok voices: the author's own pronouns pick one, never a guess from the name; not stated → neutral
 const VOICE = { she: 'eve', he: 'rex', unknown: 'sal' }
 const VOICES = ['ara', 'eve', 'rex', 'leo', 'sal']
+const IMG = /^!\[[^\]]*\]\(\S+\)$/ // an image block: shown in the read-along, never spoken
 const auth = () => ({ authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' })
 const idOf = (url: string) => createHash('sha1').update(url).digest('hex').slice(0, 16)
 
@@ -36,7 +37,7 @@ export async function GET() {
 
 // grok returns constant-bitrate mp3: duration is bytes over the bitrate in the first frame header
 const KBPS = [[0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]]
-const seconds = (b: Buffer) => { const i = b.indexOf(0xff); const v1 = (b[i + 1] >> 3) & 1; return (b.length * 8) / (KBPS[v1][b[i + 2] >> 4] * 1000) }
+const seconds = (b: Buffer) => { if (!b.length) return 0; const i = b.indexOf(0xff); const v1 = (b[i + 1] >> 3) & 1; return (b.length * 8) / (KBPS[v1][b[i + 2] >> 4] * 1000) }
 
 async function article(url: string, title0?: string) {
   // the reader rate-limits bursts: retry, and a failed model call is an error, not "no article"
@@ -51,7 +52,8 @@ async function article(url: string, title0?: string) {
     model: 'anthropic/claude-haiku-5.5', max_tokens: 64000, messages: [{ role: 'user', content: `Below is a web page converted to markdown. Return only the article body, ready to be read aloud and shown as text.
 - Start with one line: AUTHOR: <name or unknown> | <she, he, they or unknown>. The pronoun must come from the page itself (the author's bio, an "about" line, or pronouns other text uses for the author). Never infer it from the name; if the page doesn't say, write unknown.
 - Keep the author's words exactly; never summarize, reword or add anything.
-- Drop navigation, menus, bylines/dates repeated from the header, share/subscribe prompts, comments, related posts, footers, image and figure captions, footnote markers like [1], and URLs.
+- Drop navigation, menus, bylines/dates repeated from the header, share/subscribe prompts, comments, related posts, footers, footnote markers like [1], and URLs outside images.
+- Keep the article's images, plots, charts and figures where they appear, each as its own block: ![its caption or alt text](image url). Drop decorative ones (logos, avatars, icons, buttons).
 - Remove markdown syntax (links become their text, no ** or _). Code blocks and tables: drop them. Footnotes at the end: drop them.
 - One paragraph per block, blocks separated by one blank line. Section headings go on their own line starting with "# ".
 - If there is no readable article (a login wall, an app, a video page), return just the AUTHOR line and then NONE.
@@ -63,7 +65,7 @@ ${md.split(/\nMarkdown Content:\n/)[1] || md}` }] }) })).json()
   const text = out.replace(/^AUTHOR:.*\n?/, '').trim()
   if (!text || text === 'NONE') return null
   let total = 0
-  const kept = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => /[a-z]{2}/i.test(p)).filter((p) => (total += p.length) <= MAX_CHARS)
+  const kept = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => /[a-z]{2}/i.test(p) || IMG.test(p)).filter((p) => (total += IMG.test(p) ? 0 : p.length) <= MAX_CHARS)
   return { title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
 }
 
@@ -90,6 +92,7 @@ export async function POST(req: Request) {
     await Promise.all(Array.from({ length: 6 }, async () => {
       while (next < kept.length) {
         const i = next++
+        if (IMG.test(kept[i])) { audio[i] = Buffer.alloc(0); continue }
         for (let tries = 0; ; tries++) {
           const r = await fetch(`${OR}/audio/speech`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'x-ai/grok-voice-tts-1.0', voice, input: kept[i].replace(/^# /, ''), response_format: 'mp3' }) })
           if (r.ok) { audio[i] = Buffer.from(await r.arrayBuffer()); break }
