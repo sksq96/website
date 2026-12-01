@@ -276,4 +276,6 @@ input[type='email'] {
 .listen-text > .lb { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--fg) 45%, transparent); margin-top: 2em; }
 .listen-text > .lb + * { margin-top: .3em; text-indent: 0; }
 .listen-text > .lt + p { text-indent: 0; }
+.listen-text > .li { text-indent: 0; margin-top: .8em; } /* numbered points stand apart */
+.listen-text { text-align: left; hyphens: manual; text-wrap: pretty; } /* ragged right, whole words: no split links or "evalua-tors" */
 .listen-text.paused > :not(.ln, .lt, .lb) { color: var(--fg); } /* paused: plain black text to read on your own */
