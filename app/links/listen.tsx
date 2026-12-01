@@ -7,7 +7,7 @@ import 'katex/dist/katex.min.css'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
-type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[] }
+type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[]; cuts?: { p: number; c: number; k: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -198,7 +198,7 @@ export function ListenBar() {
       return { text: x.replace(/^[_*]+|[_*]+(?=[.,;:!?)"”’]*$)/g, ''), ...st }
     }).map((x, j) => ({ ...x, o: all[j].index! + h, e: all[j].index! + h + all[j][0].length, k: '', m: '' }))
     // the page's own shape (see shape() in the api): bold/italic runs, and where a paragraph, bullet, numbered item or quote starts
-    for (const f of ep!.fmt || []) if (f.p === pi) {
+    for (const f of [...(ep!.fmt || []), ...(ep!.cuts || [])] as { p: number; c: number; n?: number; k: string; m?: string }[]) if (f.p === pi) {
       if (f.n) { for (const x of ws) if (x.e > f.c && x.o < f.c + f.n) x[f.k === 'b' ? 'b' : 'i'] = true }
       else { const x = ws.find((x) => x.e > f.c); if (x) { x.k = f.k; x.m = f.m || '' } }
     }
@@ -260,7 +260,7 @@ export function ListenBar() {
         onLoadedMetadata={() => setDur(a().duration)} onEnded={() => store('listen:' + curUrl.current, '0')} />
       {open && cur && (
         <div className="listen-sheet px-5 md:px-6 pt-10 md:pt-14 pb-56">
-          <div className="max-w-[46rem] mx-auto">
+          <div className="max-w-[40rem] mx-auto">
             <h2 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] pb-[.12em] text-balance">{cur.title}</h2>
             <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
               {ep?.author && <>by {ep.author} · </>}<a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}

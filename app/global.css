@@ -281,5 +281,6 @@ input[type='email'] {
 .listen-text > .lul::before { content: "•"; position: absolute; left: .25em; }
 .listen-text > .lq { font-style: italic; border-left: 2px solid color-mix(in srgb, var(--fg) 18%, transparent); padding-left: 1em; }
 .listen-text > :is(.lul, .li, .lq) + p { text-indent: 0; margin-top: .8em; }
-.listen-text { text-align: left; hyphens: manual; text-wrap: pretty; } /* ragged right, whole words: no split links or "evalua-tors" */
+.listen-text { text-align: left; hyphens: manual; text-wrap: pretty; font-size: 19px; line-height: 1.55; }
+.listen-text > p + p { text-indent: 0; margin-top: .9em; } /* spaced paragraphs, not book indents: easier on a screen */ /* ragged right, whole words: no split links or "evalua-tors" */
 .listen-text.paused > :not(.ln, .lt, .lb) { color: var(--fg); } /* paused: plain black text to read on your own */
