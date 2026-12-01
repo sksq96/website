@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ListenButton } from './listen'
 import clusters from './curated.json'
 
 type Item = { author: string; title: string; url: string; note: string; saved: string }
@@ -60,7 +61,8 @@ export default function Curated() {
               const month = monthLabel(i.saved)
               const newMonth = n === 0 || month !== monthLabel(c.items[n - 1].saved)
               return (
-                <li key={i.url} className={newMonth && n > 0 ? 'pt-3' : undefined}>
+                <li key={i.url} className={`link-row flex gap-3 items-start ${newMonth && n > 0 ? 'pt-3' : ''}`}>
+                  <div className="min-w-0 flex-1">
                   {newMonth && (
                     <div className="text-[13px] text-neutral-500 mb-1.5">{month}</div>
                   )}
@@ -76,6 +78,8 @@ export default function Curated() {
                   {i.note && (
                     <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.note}</div>
                   )}
+                  </div>
+                  <ListenButton url={i.url} title={i.title} />
                 </li>
               )
             })}

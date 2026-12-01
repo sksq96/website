@@ -1,4 +1,5 @@
 'use client'
+import { ListenButton } from './listen'
 
 import { useEffect, useMemo, useState } from 'react'
 
@@ -44,7 +45,8 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
   const date = formatDate(link.date)
   const title = link.title.startsWith('http') ? shortenUrl(link.title) : link.title
   return (
-    <div className="py-4 border-b border-neutral-300 dark:border-neutral-700">
+    <div className="link-row py-4 border-b border-neutral-300 dark:border-neutral-700 flex gap-3 items-start">
+      <div className="min-w-0 flex-1">
       <a
         href={link.url}
         target="_blank"
@@ -62,6 +64,8 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
         <span className="truncate max-w-[60%]">{shortenUrl(link.url)}</span>
         {date && <span>{date}</span>}
       </div>
+      </div>
+      <ListenButton url={link.url} title={title} />
     </div>
   )
 }

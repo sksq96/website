@@ -1,0 +1,199 @@
+'use client'
+// ▶ next to a link plays it read aloud (cached in Vercel Blob by /api/listen; anyone can play what's cached).
+// The bar lives in the root layout, so playback keeps going across the Next pages.
+// Owner unlock: open /links#listen=<LISTEN_KEY> once; then ▶ shows on every link and makes audio for new ones.
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+const BASE = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com/listen'
+type Ep = { url: string; title: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[] }
+
+const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
+const SLEEPS = [0, 15, 30, 45, 60]
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return u } }
+const store = (k: string, v?: string) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v) } catch {} return null }
+const Icon = ({ playing, size = 22 }: { playing: boolean; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">{playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4l13 8-13 8z" />}</svg>
+)
+
+// shared between every button and the bar
+// a link's audio lives at BASE/<id>.mp3 and its text at BASE/<id>.json, id = first 16 hex of sha1(url)
+let ready = new Set<string>()
+let now = { url: '', playing: false }
+const ping = () => window.dispatchEvent(new Event('listen:index'))
+const loadIndex = () => fetch('/api/listen').then((r) => r.json()).then((ids: string[]) => { ready = new Set(ids); ping() }).catch(() => {})
+const idOf = async (url: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(url)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
+
+export function ListenButton({ url, title }: { url: string; title: string }) {
+  const [, re] = useState(0)
+  const [id, setId] = useState('') // empty until mounted: the server never renders it
+  useEffect(() => { const f = () => re((x) => x + 1); idOf(url).then(setId); window.addEventListener('listen:index', f); return () => window.removeEventListener('listen:index', f) }, [url])
+  const has = ready.has(id)
+  if (!id || (!has && !store('listen:key'))) return null
+  return (
+    <button onClick={() => window.dispatchEvent(new CustomEvent('listen:play', { detail: { url, title, id } }))}
+      aria-label={`listen to ${title}`} title={has ? 'listen' : 'narrate and listen'}
+      className={`shrink-0 w-9 h-9 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 ${has ? 'bg-[var(--fg)] text-[var(--bg)]' : 'border border-neutral-400 dark:border-neutral-600 text-neutral-500'}`}>
+      <Icon playing={now.url === url && now.playing} size={14} />
+    </button>
+  )
+}
+
+export function ListenBar() {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [cur, setCur] = useState<{ url: string; title: string } | null>(null)
+  const [ep, setEp] = useState<Ep | null>(null)
+  const [busy, setBusy] = useState('')
+  const [dur0, setDur] = useState(0)
+  const [open, setOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const [t, setT] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [rate, setRate] = useState(1)
+  const [sleep, setSleep] = useState(0)
+  const sleepAt = useRef(0)
+  const curUrl = useRef('')
+  const a = () => audio.current!
+
+  useEffect(() => {
+    const k = location.hash.match(/listen=([\w-]+)/)?.[1]
+    if (k) { store('listen:key', k); history.replaceState(null, '', location.pathname + location.search) }
+    setRate(+(store('listen:rate') || 1))
+    loadIndex()
+
+    // play must start inside the tap, so a cached link sets src and plays synchronously
+    const start = (url: string, title: string, id: string, play: boolean) => {
+      if (curUrl.current && curUrl.current !== url) store('listen:' + curUrl.current, String(a().currentTime))
+      curUrl.current = url
+      setCur({ url, title }); setEp(null); setHidden(false); setDur(0)
+      if (!ready.has(id)) return false
+      a().src = `${BASE}/${id}.mp3`
+      a().currentTime = +(store('listen:' + url) || 0)
+      a().playbackRate = +(store('listen:rate') || 1)
+      if (play) a().play()
+      fetch(`${BASE}/${id}.json`).then((r) => r.json()).then((x) => curUrl.current === url && setEp(x))
+      const ms = navigator.mediaSession
+      if (ms) ms.metadata = new MediaMetadata({ title, artist: host(url), album: 'shubham.lol/links' })
+      return true
+    }
+    const onPlay = (ev: Event) => {
+      const { url, title, id } = (ev as CustomEvent).detail
+      if (curUrl.current === url && a().src) { a().paused ? a().play() : a().pause(); return }
+      if (start(url, title, id, true)) return
+      setBusy('narrating… about a minute')
+      fetch('/api/listen', { method: 'POST', headers: { 'content-type': 'application/json', 'x-listen-key': store('listen:key') || '' }, body: JSON.stringify({ url, title }) })
+        .then(async (r) => { const x = await r.json(); if (!r.ok) throw new Error(x.error); ready.add(id); ping(); setBusy(''); if (curUrl.current === url) start(url, title, id, true) })
+        .catch((e) => setBusy(String(e.message || e)))
+    }
+    window.addEventListener('listen:play', onPlay)
+
+    const ms = navigator.mediaSession
+    if (ms) {
+      ms.setActionHandler('play', () => a().play())
+      ms.setActionHandler('pause', () => a().pause())
+      ms.setActionHandler('seekbackward', () => (a().currentTime -= 15))
+      ms.setActionHandler('seekforward', () => (a().currentTime += 30))
+      ms.setActionHandler('seekto', (d) => (a().currentTime = d.seekTime!))
+    }
+    let saved = 0
+    const time = () => {
+      const x = a().currentTime
+      setT(x)
+      if (curUrl.current && Math.abs(x - saved) > 5) { saved = x; store('listen:' + curUrl.current, String(x)) }
+      if (sleepAt.current && Date.now() > sleepAt.current) { a().pause(); sleepAt.current = 0; setSleep(0) }
+    }
+    a().addEventListener('timeupdate', time)
+    // the bar slides away while scrolling down and comes back on the way up
+    let lastY = scrollY
+    const scroll = () => { const y = scrollY; if (Math.abs(y - lastY) > 8) { setHidden(y > lastY && y > 80); lastY = y } }
+    addEventListener('scroll', scroll, { passive: true })
+    return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll) }
+  }, [])
+
+  // words inside a paragraph are timed by their length, with a little extra for the pause after punctuation
+  const words = useMemo(() => (ep?.paras || []).map((p) => {
+    const ws = p.text.replace(/^# /, '').split(' '), w = ws.map((x) => x.length + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
+    const sum = w.reduce((x, y) => x + y, 0)
+    let c = 0
+    return ws.map((text, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { text, start } })
+  }), [ep])
+
+  // highlight the spoken word and dim the other paragraphs; plain DOM so thousands of words don't re-render
+  useEffect(() => {
+    if (!open || !ep) return
+    const starts = words.flat().map((w) => w.start)
+    let at = -1, raf = 0
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      let lo = 0, hi = starts.length - 1
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= a().currentTime) lo = m; else hi = m - 1 }
+      if (lo === at) return
+      document.querySelector('.lw')?.classList.remove('lw')
+      const el = document.querySelector(`[data-w="${lo}"]`)
+      el?.classList.add('lw')
+      const p = el?.parentElement
+      if (p && !p.classList.contains('lp')) { document.querySelector('.lp')?.classList.remove('lp'); p.classList.add('lp') }
+      const r = el?.getBoundingClientRect()
+      if (r && (at < 0 || (!a().paused && (r.top < 90 || r.bottom > innerHeight - 200)))) el!.scrollIntoView({ block: 'center', behavior: at < 0 ? 'auto' : 'smooth' })
+      at = lo
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [open, ep, words])
+
+  const dur = ep?.duration || dur0
+  const seek = (s: number) => { a().currentTime = Math.max(0, Math.min(dur, s)); setT(a().currentTime) }
+  const nextRate = () => { const r = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; a().playbackRate = r; setRate(r); store('listen:rate', String(r)) }
+  const nextSleep = () => { const s = SLEEPS[(SLEEPS.indexOf(sleep) + 1) % SLEEPS.length]; setSleep(s); sleepAt.current = s ? Date.now() + s * 60000 : 0 }
+  const toggle = () => (playing ? a().pause() : a().play())
+  let n = 0
+
+  return (
+    <>
+      <audio ref={audio} preload="metadata"
+        onPlay={() => { setPlaying(true); now = { url: curUrl.current, playing: true }; ping() }}
+        onPause={() => { setPlaying(false); now = { url: curUrl.current, playing: false }; ping() }}
+        onLoadedMetadata={() => setDur(a().duration)} onEnded={() => store('listen:' + curUrl.current, '0')} />
+      {open && cur && (
+        <div className="listen-sheet fixed inset-0 z-20 overflow-y-auto bg-[var(--bg)] px-5 md:px-6 pt-5 md:pt-6 pb-56">
+          <button onClick={() => setOpen(false)} className="text-[12px] md:text-[17px] font-bold underline cursor-pointer">← back</button>
+          <div className="max-w-[46rem] mx-auto">
+            <h2 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] mt-6 md:mt-4 pb-[.12em] text-balance">{cur.title}</h2>
+            <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
+              <a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
+            </p>
+            <div className="writing-body listen-text">
+              {!ep && <p>{busy || 'loading…'}</p>}
+              {ep && words.map((ws, i) => {
+                const H = ep.paras[i].text.startsWith('# ') ? 'h3' : 'p'
+                return <H key={i}>{ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={() => { seek(w.start); a().play() }}>{w.text} </span> })}</H>
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+      {cur && (
+        <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 bg-[var(--bg)] border-t border-neutral-200 dark:border-neutral-800 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden && !open ? 'translate-y-full' : ''}`}>
+          <div className="max-w-[46rem] mx-auto">
+            <button onClick={() => setOpen(!open)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
+              <span className="truncate">{cur.title}</span>
+              <span className="shrink-0 text-[13px] font-normal text-neutral-500 underline">{busy || (open ? 'hide text' : 'read along')}</span>
+            </button>
+            <input type="range" min={0} max={dur || 1} step={1} value={t} onChange={(e) => seek(+e.target.value)} aria-label="position"
+              className="listen-range w-full cursor-pointer" style={{ background: `linear-gradient(to right, var(--fg) ${dur ? (t / dur) * 100 : 0}%, color-mix(in srgb, var(--fg) 15%, transparent) 0)` }} />
+            <div className="flex justify-between text-[13px] text-neutral-500 tabular-nums"><span>{clock(t)}</span><span>-{clock(Math.max(0, dur - t))}</span></div>
+            <div className="flex items-center justify-between text-[16px] font-bold mt-1 select-none">
+              <button onClick={nextSleep} className="w-16 text-left cursor-pointer" aria-label="sleep timer">{sleep ? `${sleep}m` : 'sleep'}</button>
+              <button onClick={() => seek(t - 15)} className="cursor-pointer" aria-label="back 15 seconds">−15</button>
+              <button onClick={toggle} aria-label={playing ? 'pause' : 'play'} className="w-14 h-14 rounded-full bg-[var(--fg)] text-[var(--bg)] grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-105 active:scale-90">
+                <Icon playing={playing} />
+              </button>
+              <button onClick={() => seek(t + 30)} className="cursor-pointer" aria-label="forward 30 seconds">+30</button>
+              <button onClick={nextRate} className="w-16 text-right cursor-pointer tabular-nums" aria-label="speed">{rate}×</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}

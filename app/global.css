@@ -250,6 +250,17 @@ input[type='email'] {
 .dark .writing-comic img { filter: invert(1); }
 
 /* /listen: the paragraph being read is full ink, the rest dimmed; the spoken word gets the highlighter */
-.listen-text p { color: color-mix(in srgb, var(--fg) 42%, transparent); transition: color .3s; cursor: pointer; }
-.listen-text p.lp { color: var(--fg); }
+.listen-text > * { color: color-mix(in srgb, var(--fg) 42%, transparent); transition: color .3s; cursor: pointer; }
+.listen-text > .lp { color: var(--fg); }
 .listen-text .lw { background: color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 3px; }
+.listen-range { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; }
+.listen-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--fg); }
+.listen-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--fg); }
+
+/* the vibes page's motion, shared: things rise into place on the same ease */
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes sheet { from { opacity: 0; transform: translateY(60px); } }
+.link-row { animation: rise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+.listen-sheet { animation: sheet .6s cubic-bezier(.2,.8,.2,1); }
+.listen-bar { animation: sheet .6s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .link-row, .listen-sheet, .listen-bar { animation: none; } }

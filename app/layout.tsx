@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { baseUrl } from './sitemap'
 import Header from './components/header'
+import { ListenBar } from './links/listen'
 import PostHog from './components/analytics'
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default function RootLayout({
         <main className="p-5 pt-2 md:p-6 md:pt-3 pb-20">
           {children}
         </main>
+        <ListenBar />
         <PostHog />
         <Analytics />
         <SpeedInsights />
