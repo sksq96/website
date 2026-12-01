@@ -281,3 +281,4 @@ input[type='email'] {
   .listen-text > .lb + * { margin-top: 1.1em; }
 }
 .listen-text > .lt + p { text-indent: 0; }
+.listen-text.paused > :not(.ln, .lt, .lb) { color: var(--fg); } /* paused: plain black text to read on your own */
