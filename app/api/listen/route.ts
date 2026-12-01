@@ -1,11 +1,12 @@
 // GET: {id: blob path} for every narrated link (id = 16 hex of sha1(url); files are <path>.mp3 + <path>.json,
-// path = listen/<id>-<voice>-<minutes>m).
+// path = listen/<id>-<voice>-<stamp>-<minutes>m).
 // POST {url, title, voice?}: narrate one saved link and cache it in Vercel Blob, so anyone can play it after.
 // Only the owner can make audio (x-listen-key = LISTEN_KEY), max DAILY per 24h; playback is plain public blob reads.
 // Pipeline: r.jina.ai page → Claude Haiku keeps just the article (and the author's stated pronouns) → Grok voice per
 // paragraph (OpenRouter) → one mp3. `voice` re-voices an existing link, reusing its text; `recheck` looks up a
-// neutral-voiced link's author (Wikipedia, their site's about page) and re-voices it if a bio states pronouns.
-import { del, list, put } from '@vercel/blob'
+// neutral-voiced link's author (Wikipedia, their site's about page) and re-voices it if a bio states pronouns;
+// `outline` adds numbered sections with a tl;dr and side labels for each idea-sized block to an existing link.
+import { copy, del, list, put } from '@vercel/blob'
 import { createHash } from 'node:crypto'
 
 export const maxDuration = 300
@@ -125,6 +126,23 @@ async function authorPronoun(author: string, url: string) {
   return p
 }
 
+// the read-along's map of the essay: sections (the author's own headings when there are any) each with a tl;dr up front,
+// and every run of paragraphs about one idea under a short side label. Indices point into paras.
+type Outline = { sections: { at: number; title: string; tldr: string }[]; blocks: { at: number; label: string }[] }
+async function outline(paras: string[]): Promise<Outline> {
+  const numbered = paras.map((p, i) => `[${i}] ${IMG.test(p) ? '(image)' : p}`).join('\n\n')
+  const r = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-sonnet-5.5', max_tokens: 16000, messages: [{ role: 'user', content: `Here is an essay as numbered paragraphs ("# " starts a heading). Map its structure for a reader.
+- sections: if the essay has its own headings, each heading starts a section (at = the heading's index, title = the heading's text). If it has none, split it into 3-8 sections where the argument turns, with short titles in the essay's own terms. The first section starts at 0. tldr: one or two plain sentences saying what the section argues or shows, so the reader knows what's coming. No "the author" or "this section"; just say it.
+- blocks: split the whole essay into blocks of consecutive paragraphs that each develop one idea (usually 1-5 paragraphs). label: 2-5 words naming that idea, lowercase. Every section start is also a block start; the first block starts at 0.
+Reply with JSON only: {"sections":[{"at":0,"title":"","tldr":""}],"blocks":[{"at":0,"label":""}]}
+
+${numbered}` }] }) })).json()
+  const o = JSON.parse(r.choices?.[0]?.message?.content?.match(/\{[\s\S]*\}/)?.[0] || 'null')
+  if (!o?.sections?.length || !o?.blocks?.length) throw new Error('outline failed: ' + JSON.stringify(r.error || r).slice(0, 120))
+  const ok = (x: { at: number }) => Number.isInteger(x.at) && x.at >= 0 && x.at < paras.length
+  return { sections: o.sections.filter(ok), blocks: o.blocks.filter(ok) }
+}
+
 export async function POST(req: Request) {
   if (!process.env.LISTEN_KEY || req.headers.get('x-listen-key') !== process.env.LISTEN_KEY) return Response.json({ error: 'only shubham can narrate new links' }, { status: 403 })
   const body = await req.json()
@@ -139,6 +157,21 @@ export async function POST(req: Request) {
     who = old.author || (await authorOf(url))
     found = await authorPronoun(who, url)
     if (found === 'she' || found === 'he') pick = VOICE[found]
+  }
+  // every save gets a new path (a stamp in it): overwritten blobs are served stale from the CDN
+  const save = async (path: string, ep: object) => {
+    await put(`${path}.json`, JSON.stringify(ep), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' })
+    if (have && have.path !== path) await del([have.url, have.url.replace(/\.json$/, '.mp3')])
+    return Response.json({ id, path })
+  }
+  const stamp = Date.now().toString(36)
+  if (body.outline && old && !pick) {
+    try {
+      const o = await outline(old.paras.map((p: { text: string }) => p.text))
+      const path = `listen/${id}-${old.voice}-${stamp}-${Math.max(1, Math.round(old.duration / 60))}m`
+      const mp3 = await copy(old.audio, `${path}.mp3`, { access: 'public', addRandomSuffix: false, contentType: 'audio/mpeg' })
+      return await save(path, { ...old, ...o, audio: mp3.url })
+    } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   }
   if (have && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
   if (all.filter((b) => Date.now() - +new Date(b.at) < 864e5).length >= DAILY) return Response.json({ error: `daily cap of ${DAILY} reached` }, { status: 429 })
@@ -157,8 +190,10 @@ export async function POST(req: Request) {
 
   // one call per paragraph (6 at a time) so each paragraph's start time is exact
   const audio: Buffer[] = []
-  let next = 0
+  let next = 0, o: Outline | object = {}
   try {
+    // a re-voice keeps its outline; a new link gets one while the voice is made
+    const making = old ? Promise.resolve(old.sections ? { sections: old.sections, blocks: old.blocks } : {}) : outline(kept).catch(() => ({}))
     await Promise.all(Array.from({ length: 6 }, async () => {
       while (next < kept.length) {
         const i = next++
@@ -170,14 +205,12 @@ export async function POST(req: Request) {
         }
       }
     }))
+    o = await making
   } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   let t = 0
   const timed = kept.map((text, i) => { const d = seconds(audio[i]); const p = { t: +t.toFixed(2), d: +d.toFixed(2), text }; t += d; return p })
 
-  const path = `listen/${id}-${voice}-${Math.max(1, Math.round(t / 60))}m` // minutes in the name: the links list shows it without opening the file
+  const path = `listen/${id}-${voice}-${stamp}-${Math.max(1, Math.round(t / 60))}m` // minutes in the name: the links list shows it without opening the file
   const mp3 = await put(`${path}.mp3`, Buffer.concat(audio), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'audio/mpeg' })
-  const ep = { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed }
-  await put(`${path}.json`, JSON.stringify(ep), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' })
-  if (have && have.path !== path) await del([have.url, have.url.replace(/\.json$/, '.mp3')])
-  return Response.json({ id, path })
+  return save(path, { url, title, author, pronoun, voice, audio: mp3.url, duration: Math.round(t), paras: timed, ...o })
 }

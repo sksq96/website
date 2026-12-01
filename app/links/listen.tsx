@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
-type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[] }
+type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -243,7 +243,17 @@ export function ListenBar() {
                 // eslint-disable-next-line @next/next/no-img-element
                 if (img) return <figure key={i} className="my-6"><img src={img[2]} alt={img[1]} loading="lazy" referrerPolicy="no-referrer" className="w-full rounded" />{img[1] && <figcaption>{img[1]}</figcaption>}</figure>
                 const H = ep.paras[i].text.startsWith('# ') ? 'h3' : 'p'
-                return <H key={i}>{ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={() => { seek(w.start); a().play() }}>{w.text} </span> })}</H>
+                // a section opens with a fine rule, its number, title and tl;dr; each idea-sized block gets a side label
+                const s = ep.sections?.findIndex((x) => x.at === i) ?? -1, sec = ep.sections?.[s], label = ep.blocks?.find((x) => x.at === i)?.label
+                const words = <H key={i}>{ws.map((w) => { const k = n++; return <span key={k} data-w={k} onClick={() => { seek(w.start); a().play() }}>{w.text} </span> })}</H>
+                return [
+                  sec && <div key={`n${i}`} className="ln">{s + 1}</div>,
+                  sec && H === 'p' && <h3 key={`h${i}`} className="ls">{sec.title}</h3>,
+                  H === 'h3' && words,
+                  sec?.tldr && <p key={`t${i}`} className="lt">{sec.tldr}</p>,
+                  label && !sec && <div key={`b${i}`} className="lb"><span>{label}</span></div>,
+                  H === 'p' && words,
+                ]
               })}
             </div>
           </div>
