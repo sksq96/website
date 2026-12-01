@@ -49,12 +49,17 @@ async function reader(url: string, raw = false): Promise<string> {
   // arXiv: the full paper (its html version, or the pdf when it has none), not the abstract page
   const ax = !raw && url.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d+\.\d+)/)
   if (ax) { const md = await reader(`https://arxiv.org/html/${ax[1]}`, true); return /returned error 4\d\d/.test(md) ? reader(`https://arxiv.org/pdf/${ax[1]}`, true) : md }
+  const u = new URL(url) // tracking params only get in the reader's way
+  for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|ref_src)/.test(k)) u.searchParams.delete(k)
+  url = u.toString()
   let md = ''
   for (let tries = 0; tries < 4 && !md; tries++) {
     // WeChat shows the reader a captcha: fetch the page as WeChat's in-app browser and hand the reader the html
     const r = /^https:\/\/mp\.weixin\.qq\.com\//.test(url)
       ? await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, html: await (await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47' } })).text() }) })
       : await fetch('https://r.jina.ai/' + url)
+    // 451: the publisher asked the reader not to fetch its pages; respect that rather than work around it
+    if (r.status === 451) throw new Error('opted out: this publisher blocks automated reading')
     if (r.ok) md = await r.text(); else await new Promise((s) => setTimeout(s, 4000 * (tries + 1)))
   }
   if (!md) throw new Error('reader failed')
@@ -209,7 +214,7 @@ export async function POST(req: Request) {
 
   let art
   try { art = old && !body.redo ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
-  catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
+  catch (e) { return Response.json({ error: String(e) }, { status: /opted out/.test(String(e)) ? 422 : 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
   const { title, kept } = art
   const links = 'md' in art ? linksIn(art.md, kept) : old?.links || []
