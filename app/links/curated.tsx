@@ -74,7 +74,7 @@ export default function Curated() {
                   >
                     {i.title}
                   </a>
-                  <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.author} <ListenTime url={i.url} /></div>
+                  <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.author}<ListenTime url={i.url} /></div>
                   {i.note && (
                     <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.note}</div>
                   )}

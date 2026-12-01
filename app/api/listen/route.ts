@@ -3,7 +3,8 @@
 // POST {url, title, voice?}: narrate one saved link and cache it in Vercel Blob, so anyone can play it after.
 // Only the owner can make audio (x-listen-key = LISTEN_KEY), max DAILY per 24h; playback is plain public blob reads.
 // Pipeline: r.jina.ai page → Claude Haiku keeps just the article (and the author's stated pronouns) → Grok voice per
-// paragraph (OpenRouter) → one mp3. `voice` re-voices an existing link, reusing its text.
+// paragraph (OpenRouter) → one mp3. `voice` re-voices an existing link, reusing its text; `recheck` looks up a
+// neutral-voiced link's author on their site's about page.
 import { del, list, put } from '@vercel/blob'
 import { createHash } from 'node:crypto'
 
@@ -70,12 +71,31 @@ ${md.split(/\nMarkdown Content:\n/)[1] || md}` }] }) })).json()
   return { title, author: head && head[1] !== 'unknown' ? head[1] : '', pronoun: head?.[2]?.toLowerCase() || 'unknown', kept }
 }
 
+// not stated in the article: the author's own "about" page on the same site may say (explicit text only)
+async function aboutPronoun(url: string, author: string) {
+  try {
+    const r = await fetch('https://r.jina.ai/' + new URL(url).origin + '/about')
+    if (!r.ok) return 'unknown'
+    const page = (await r.text()).slice(0, 30000)
+    const a = await (await fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-haiku-5.5', max_tokens: 5, messages: [{ role: 'user', content: `This is the "about" page of the site where ${author || 'an author'} wrote an essay. Which pronouns does this page itself use for that author? Only explicit text counts ("she writes", "his work", "pronouns: she/her"); never infer from a name or photo. If it's not about that author or doesn't say, answer unknown. Reply with one word: she, he, they or unknown.\n\n${page}` }] }) })).json()
+    return /^(she|he|they)\b/i.exec(a.choices?.[0]?.message?.content?.trim() || '')?.[1].toLowerCase() || 'unknown'
+  } catch { return 'unknown' }
+}
+
 export async function POST(req: Request) {
   if (!process.env.LISTEN_KEY || req.headers.get('x-listen-key') !== process.env.LISTEN_KEY) return Response.json({ error: 'only shubham can narrate new links' }, { status: 403 })
-  const { url, title: title0, voice: pick } = await req.json()
+  const body = await req.json()
+  const { url, title: title0, recheck } = body
+  let pick: string | undefined = body.voice
   if (pick && !VOICES.includes(pick)) return Response.json({ error: 'unknown voice' }, { status: 400 })
   const id = idOf(url), { all, latest } = await narrated(), have = latest.get(id)
   const old = have && (await (await fetch(have.url)).json())
+  // recheck: an existing link on the neutral voice gets its author's about page checked, and re-voiced if it says
+  let found = ''
+  if (recheck && old && !pick && (old.pronoun || 'unknown') === 'unknown') {
+    found = await aboutPronoun(url, old.author || '')
+    if (found === 'she' || found === 'he') pick = VOICE[found]
+  }
   if (have && (!pick || pick === old.voice)) return Response.json({ id, path: have.path })
   if (all.filter((b) => Date.now() - +new Date(b.at) < 864e5).length >= DAILY) return Response.json({ error: `daily cap of ${DAILY} reached` }, { status: 429 })
 
@@ -83,7 +103,9 @@ export async function POST(req: Request) {
   try { art = old ? { title: old.title, author: old.author || '', pronoun: old.pronoun || 'unknown', kept: old.paras.map((p: { text: string }) => p.text) as string[] } : await article(url, title0) }
   catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   if (!art) return Response.json({ error: 'no article text on that page' }, { status: 422 })
-  const { title, author, pronoun, kept } = art
+  const { title, author, kept } = art
+  let pronoun = found || art.pronoun
+  if (!old && pronoun === 'unknown') pronoun = await aboutPronoun(url, author)
   const voice: string = pick || VOICE[pronoun as keyof typeof VOICE] || VOICE.unknown
 
   // one call per paragraph (6 at a time) so each paragraph's start time is exact

@@ -16,7 +16,7 @@ function formatDate(raw: string) {
     const d = new Date(raw)
     if (isNaN(d.getTime())) return ''
     const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-    return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
+    return `${months[d.getMonth()]} ${d.getDate()}`
   } catch {
     return ''
   }
@@ -41,30 +41,29 @@ function shortenUrl(url: string) {
   }
 }
 
+// same quiet style as the curated tab: plain title, one gray line under it, no rules between rows
 function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
   const date = formatDate(link.date)
-  const title = link.title.startsWith('http') ? shortenUrl(link.title) : link.title
+  const bare = link.title.startsWith('http')
+  const host = shortenUrl(link.url).split('/')[0]
+  const title = bare ? shortenUrl(link.title) : link.title
   return (
-    <div className="link-row py-4 border-b border-neutral-300 dark:border-neutral-700 flex gap-3 items-start">
+    <div className="link-row py-[10px] flex gap-3 items-start">
       <div className="min-w-0 flex-1">
-      <a
-        href={link.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-[18px] font-bold underline leading-snug break-words line-clamp-2"
-      >
-        {title}
-      </a>
-      {showDesc && link.description && (
-        <div className="text-[15px] text-neutral-600 dark:text-neutral-400 mt-1.5 line-clamp-2 leading-snug break-words">
-          {link.description.slice(0, 200)}
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`text-[17px] leading-snug underline decoration-neutral-400 dark:decoration-neutral-600 hover:decoration-current ${bare ? 'block truncate' : 'line-clamp-2 break-words'}`}
+        >
+          {title}
+        </a>
+        {showDesc && link.description && (
+          <div className="text-[15px] text-neutral-500 leading-snug line-clamp-1 break-words">{link.description.slice(0, 200)}</div>
+        )}
+        <div className="text-[15px] text-neutral-500 leading-snug truncate">
+          {host}{date && ` · ${date}`}<ListenTime url={link.url} />
         </div>
-      )}
-      <div className="flex gap-3 mt-1.5 text-[13px] text-neutral-500 flex-wrap">
-        <span className="truncate max-w-[60%]">{shortenUrl(link.url)}</span>
-        {date && <span>{date}</span>}
-        <ListenTime url={link.url} />
-      </div>
       </div>
       <ListenButton url={link.url} title={title} />
     </div>

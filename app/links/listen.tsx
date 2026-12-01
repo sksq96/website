@@ -35,7 +35,7 @@ function useListen(url: string) {
 // "19 min listen" next to a narrated link
 export function ListenTime({ url }: { url: string }) {
   const m = useListen(url).path?.match(/-(\d+)m$/)
-  return m ? <span>{m[1]} min listen</span> : null
+  return m ? <span> · {m[1]} min listen</span> : null
 }
 
 export function ListenButton({ url, title }: { url: string; title: string }) {
@@ -45,8 +45,8 @@ export function ListenButton({ url, title }: { url: string; title: string }) {
   return (
     <button onClick={() => window.dispatchEvent(new CustomEvent('listen:play', { detail: { url, title, id } }))}
       aria-label={`listen to ${title}`} title={has ? 'listen' : 'narrate and listen'}
-      className={`shrink-0 w-9 h-9 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 ${has ? 'bg-[var(--fg)] text-[var(--bg)]' : 'border border-neutral-400 dark:border-neutral-600 text-neutral-500'}`}>
-      <Icon playing={now.url === url && now.playing} size={14} />
+      className={`shrink-0 mt-0.5 w-8 h-8 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 ${has ? 'bg-[var(--fg)] text-[var(--bg)]' : 'border border-neutral-400 dark:border-neutral-600 text-neutral-500'}`}>
+      <Icon playing={now.url === url && now.playing} size={12} />
     </button>
   )
 }
