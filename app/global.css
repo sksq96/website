@@ -248,3 +248,8 @@ input[type='email'] {
 .writing-body .writing-comic { margin: 2.5rem auto; max-width: 36rem; }
 .writing-comic img { display: block; width: 100%; height: auto; }
 .dark .writing-comic img { filter: invert(1); }
+
+/* /listen: the paragraph being read is full ink, the rest dimmed; the spoken word gets the highlighter */
+.listen-text p { color: color-mix(in srgb, var(--fg) 42%, transparent); transition: color .3s; cursor: pointer; }
+.listen-text p.lp { color: var(--fg); }
+.listen-text .lw { background: color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 3px; }
