@@ -226,7 +226,7 @@ export function ListenBar() {
         </div>
       )}
       {cur && (
-        {/* hidden = also invisible and see-through: Safari tints its toolbar from a fixed bar even when it's slid off screen */}
+        // hidden = also invisible and see-through: Safari tints its toolbar from a fixed bar even when it's slid off screen
         <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] transition-[translate,visibility,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? 'translate-y-full invisible bg-transparent border-transparent' : 'bg-[var(--bg)] border-neutral-200 dark:border-neutral-800'}`}>
           <div className="max-w-[46rem] mx-auto">
             <button onClick={() => !open && show(curId.current)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 cursor-pointer">
