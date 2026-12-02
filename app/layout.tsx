@@ -37,6 +37,11 @@ export const metadata: Metadata = {
 
 // phone browser chrome matches the page ground
 export const viewport: Viewport = {
+  // the read-along is tapped word by word: no double-tap zoom, no stuck zoom-out, and env(safe-area-inset-*) for the bar
+  width: 'device-width',
+  initialScale: 1,
+  minimumScale: 1,
+  viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#fff' },
     { media: '(prefers-color-scheme: dark)', color: '#171717' },

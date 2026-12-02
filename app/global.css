@@ -20,6 +20,9 @@
 
 html {
   overflow-x: clip;
+  touch-action: manipulation; /* taps on words seek; a quick second tap must not zoom the page */
+  -webkit-text-size-adjust: 100%; /* no text inflation after a rotation */
+  text-size-adjust: 100%;
 }
 
 /* marked passages in the nomad letters: a two-tone highlighter, no colour */
@@ -250,6 +253,7 @@ input[type='email'] {
 .dark .writing-comic img { filter: invert(1); }
 
 /* /listen: the paragraph being read is full ink, the rest dimmed; the spoken word gets the highlighter */
+.listen-text { overflow-wrap: anywhere; }
 .listen-text > * { color: color-mix(in srgb, var(--fg) 42%, transparent); transition: color .3s; cursor: pointer; }
 .listen-text > .lp { color: var(--fg); }
 .listen-text .lw { background: color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 3px; }
