@@ -216,6 +216,30 @@ ${long.map(([i, p]) => `[${i}] ${p}`).join('\n\n')}` }] }) })).json()
   return Object.entries(o).flatMap(([i, starts]) => { const q = +i.replace(/\D/g, ''); return (Array.isArray(starts) ? starts : []).map((t) => ({ p: q, c: even(paras[q]).indexOf(even(t).trim()), k: 'p' })) }).filter((x) => x.c > 0)
 }
 
+// when each word is actually said: whisper's word timestamps on the paragraph's audio, one time per space-separated
+// word of its text (words heard differently are spaced evenly between their neighbours)
+const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+async function timing(b: Buffer, text: string, t0: number) {
+  if (!b.length) return undefined
+  const f = new FormData()
+  for (const [k, v] of [['model', 'openai/whisper-1'], ['response_format', 'verbose_json'], ['timestamp_granularities[]', 'word']]) f.append(k, v)
+  f.append('file', new Blob([new Uint8Array(b)], { type: 'audio/mpeg' }), 'p.mp3')
+  const heard: { word: string; start: number }[] = (await (await fetch(`${OR}/audio/transcriptions`, { method: 'POST', headers: { authorization: auth().authorization }, body: f })).json()).words || []
+  const toks = text.split(/\s+/).filter(Boolean), at: (number | undefined)[] = toks.map(() => undefined)
+  let j = 0
+  toks.forEach((x, i) => { const n = norm(x); if (!n) return; for (let k = j; k < j + 6 && k < heard.length; k++) if (norm(heard[k].word) === n) { at[i] = heard[k].start; j = k + 1; return } })
+  if (at.filter((x) => x !== undefined).length < toks.length / 3) return undefined // heard something else: keep the estimate
+  const d = seconds(b)
+  return toks.map((_, i) => {
+    if (at[i] !== undefined) return +(t0 + at[i]!).toFixed(2)
+    let a = i - 1, z = i + 1
+    while (a >= 0 && at[a] === undefined) a--
+    while (z < toks.length && at[z] === undefined) z++
+    const ta = a < 0 ? 0 : at[a]!, tz = z >= toks.length ? d : at[z]!
+    return +(t0 + ta + ((tz - ta) * (i - a)) / (z - a)).toFixed(2)
+  })
+}
+
 export async function POST(req: Request) {
   if (!process.env.LISTEN_KEY || req.headers.get('x-listen-key') !== process.env.LISTEN_KEY) return Response.json({ error: 'only shubham can narrate new links' }, { status: 403 })
   const body = await req.json()
@@ -241,10 +265,20 @@ export async function POST(req: Request) {
   if (body.outline && old && !pick) {
     try {
       const paras = old.paras.map((p: { text: string }) => p.text)
-      const [o, look, cuts] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] })), old.cuts?.length ? old.cuts : breaks(paras).catch((e) => (console.error("breaks", e), []))])
+      // word timings for audio made before they existed: the mp3 is constant-bitrate, so each paragraph is a byte range
+      const timed = old.paras.every((p: { w?: number[]; d: number }) => p.w || !p.d) ? Promise.resolve(old.paras) : fetch(old.audio).then(async (r) => {
+        const b = Buffer.from(await r.arrayBuffer()), rate = b.length / old.paras.reduce((s: number, p: { d: number }) => s + p.d, 0)
+        let next = 0
+        const out = old.paras.map((p: object) => ({ ...p }))
+        await Promise.all(Array.from({ length: 8 }, async () => {
+          while (next < out.length) { const p = out[next++]; if (p.d) p.w = await timing(b.subarray(Math.round(p.t * rate), Math.round((p.t + p.d) * rate)), p.text, p.t).catch(() => undefined) }
+        }))
+        return out
+      })
+      const [o, look, cuts, paras2] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] })), old.cuts?.length ? old.cuts : breaks(paras).catch((e) => (console.error("breaks", e), [])), timed])
       const path = `listen/${id}-${old.voice}-${stamp}-${Math.max(1, Math.round(old.duration / 60))}m`
       const mp3 = await copy(old.audio, `${path}.mp3`, { access: 'public', addRandomSuffix: false, contentType: 'audio/mpeg' })
-      return await save(path, { ...old, ...o, ...look, cuts, audio: mp3.url })
+      return await save(path, { ...old, ...o, ...look, cuts, paras: paras2, audio: mp3.url })
     } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   }
   // redo: make it again from the page (new cleanup rules), keeping its voice
@@ -266,7 +300,7 @@ export async function POST(req: Request) {
   const voice: string = pick || voiceFor(pronoun, id)
 
   // one call per paragraph (6 at a time) so each paragraph's start time is exact
-  const audio: Buffer[] = []
+  const audio: Buffer[] = [], heard: Promise<number[] | undefined>[] = []
   let next = 0, o: Outline | object = {}
   try {
     // a re-voice keeps its outline; a new link gets one while the voice is made
@@ -278,8 +312,8 @@ export async function POST(req: Request) {
         // math is shown as LaTeX but said in words
         const said = /\$(?![\d\s])[^$]+?\$/.test(kept[i]) ? (await ask(`Rewrite this paragraph exactly as a person would read it aloud: keep every word, but say each piece of math in plain spoken words (e.g. $p_\\theta(x_t \\mid x_{<t})$ → "p theta of x t given the x's before t"). Reply with only the paragraph.\n\n${kept[i]}`)) || kept[i] : kept[i]
         for (let tries = 0; ; tries++) {
-          const r = await fetch(`${OR}/audio/speech`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'x-ai/grok-voice-tts-1.0', voice, input: said.replace(/^# /, ''), response_format: 'mp3' }) })
-          if (r.ok) { audio[i] = Buffer.from(await r.arrayBuffer()); break }
+          const r = await fetch(`${OR}/audio/speech`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'x-ai/grok-voice-tts-1.0', voice, input: said.replace(/^# /, '').replace(/(^|\s)[*_]+|[*_]+(?=[\s.,;:!?)"”’]|$)/g, '$1'), response_format: 'mp3' }) })
+          if (r.ok) { audio[i] = Buffer.from(await r.arrayBuffer()); heard[i] = timing(audio[i], kept[i], 0).catch(() => undefined); break }
           if (tries === 2) throw new Error(`voice failed: ${r.status}`)
         }
       }
@@ -287,7 +321,8 @@ export async function POST(req: Request) {
     o = { ...(await making), cuts: old?.cuts?.length ? old.cuts : await breaks(kept).catch(() => []) }
   } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   let t = 0
-  const timed = kept.map((text, i) => { const d = seconds(audio[i]); const p = { t: +t.toFixed(2), d: +d.toFixed(2), text }; t += d; return p })
+  const ws = await Promise.all(heard)
+  const timed = kept.map((text, i) => { const d = seconds(audio[i]); const p = { t: +t.toFixed(2), d: +d.toFixed(2), text, w: ws[i]?.map((x) => +(x + t).toFixed(2)) }; t += d; return p })
 
   const path = `listen/${id}-${voice}-${stamp}-${Math.max(1, Math.round(t / 60))}m` // minutes in the name: the links list shows it without opening the file
   const mp3 = await put(`${path}.mp3`, Buffer.concat(audio), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'audio/mpeg' })

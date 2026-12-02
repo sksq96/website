@@ -7,7 +7,7 @@ import 'katex/dist/katex.min.css'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
-type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[]; cuts?: { p: number; c: number; k: string }[] }
+type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string; w?: number[] }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[]; cuts?: { p: number; c: number; k: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -205,8 +205,10 @@ export function ListenBar() {
     const ws2 = ws.filter((x) => x.text)
     const w = ws2.map(({ text: x }) => Math.min(x.length, 14) + 2 + (/[.!?]["')]?$/.test(x) ? 8 : /[,;:]$/.test(x) ? 4 : 0))
     const sum = w.reduce((x, y) => x + y, 0)
+    // measured times (p.w, one per space-separated word of the text) when the audio has them, else an estimate from word lengths
+    const tk = p.w && [...p.text.matchAll(/\S+/g)].map((m) => m.index!)
     let c = 0
-    return ws2.map((x, i) => { const start = p.t + (p.d * c) / sum; c += w[i]; return { ...x, start } })
+    return ws2.map((x, i) => { const start = tk ? p.w![Math.max(0, tk.findLastIndex((o) => o <= x.o))] : p.t + (p.d * c) / sum; c += w[i]; return { ...x, start } })
   }), [ep])
 
   // KaTeX loads only for an essay with math in it
