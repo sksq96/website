@@ -265,9 +265,44 @@ async function card(url: string, title: string, author: string, paras: string[])
   return { name: String(who.name || author || ''), x: String(who.x || '').replace(/^@/, ''), face: await face(String(who.x || '').replace(/^@/, '')).catch(() => ''), date: String(who.date || ''), picks }
 }
 
+// {write: mode, id, t}: a draft from one of Shubham's fine-tuned writer models (Tinker) on a feed card's paragraph.
+// Haiku first turns the paragraph into the input each model was trained on; the reply carries that exact input. Owner-only
+// (same key), WRITES a day, each draft kept in Blob writes/<day>/ (that listing is the counter). Modes, per the tinker lane:
+const WRITERS: Record<string, { temp: number; max: number; prep: string; input: (x: string) => string }> = {
+  tweet: { temp: 0.8, max: 800, prep: 'Summarize this paragraph in one or two plain, neutral sentences (8-30 words) that carry its actual claims and facts. No opinion, no take. Reply with only the summary.', input: (x) => 'Tweet about: ' + x },
+  scott: { temp: 0.8, max: 1500, prep: 'Split this paragraph into 3 to 5 short factual bullet points carrying every name, number and claim in it. Reply with only the bullets, one per line, each starting with "- ".', input: (x) => 'Write a short post from this:\n\nfacts:\n' + x },
+  roon: { temp: 0.9, max: 400, prep: 'Name the topic of this paragraph in ONE short lowercase phrase of 1 to 3 words total (e.g. "model welfare"). No commas, no list. Reply with only the phrase.', input: (x) => `${new Date().toISOString().slice(0, 7)} · ${x}` },
+  janus: { temp: 0.9, max: 800, prep: 'Name the topic of this paragraph in ONE short lowercase phrase of 1 to 3 words total (e.g. "model welfare"). No commas, no list. Reply with only the phrase.', input: (x) => `${new Date().toISOString().slice(0, 7)} · ${x}` },
+}
+const WRITES = 20
+// AI tics (ported from tinker/pipeline/voice.py LINT): a flagged draft is sampled again, at most twice more
+const TICS = [/\b(?:it'?s|is|was|isn'?t|wasn'?t)\s+not\b[^.?!\n]{1,60}?[,;—-]\s*(?:but|it'?s|it is)\b|\bnot (?:just|only|merely)\b[^.?!\n]{1,60}\bbut\b/i, /\b(?:here'?s the thing|here'?s why|let that sink in|the truth is|make no mistake|at the end of the day|it'?s worth noting|plot twist)/i, /\b(?:delve|tapestry|testament|pivotal|intricate|vibrant|showcas(?:e|es|ing)|multifaceted|leverag(?:e|es|ing)|realm|landscape|seamless(?:ly)?|robust|crucial|nuanced)\b/i, /\b(?:serves as|stands as)\b/i, /—/, /\b(?:great question|i hope this helps|let me know if|would you like me)\b/i]
+async function write(mode: string, id: string, t: number) {
+  const w = WRITERS[mode]
+  if (!w) return Response.json({ error: 'unknown writer' }, { status: 400 })
+  const day = `writes/${new Date().toISOString().slice(0, 10)}/`
+  if ((await list({ prefix: day, limit: 1000 })).blobs.length >= WRITES) return Response.json({ error: `daily cap of ${WRITES} drafts reached` }, { status: 429 })
+  const b = (await narrated()).latest.get(id), ep = b && (await (await fetch(b.url)).json())
+  const para = ep?.paras.find((p: { t: number }) => p.t === t)?.text
+  if (!para) return Response.json({ error: 'no such paragraph' }, { status: 404 })
+  const input = w.input(await ask(`${w.prep}\n\n${para}`))
+  let text = '', tics = 0
+  for (let i = 0; i < 3; i++) {
+    const r = await fetch('https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${process.env.TINKER_API_KEY}`, 'content-type': 'application/json', 'user-agent': 'curl/8.5.0' },
+      body: JSON.stringify({ model: JSON.parse(process.env.SAMPLERS || '{}')[mode], temperature: w.temp, max_tokens: w.max, reasoning_effort: 0.9, messages: [{ role: 'user', content: input }] }) })
+    if (!r.ok) return Response.json({ error: r.status === 402 || r.status === 403 ? 'writers are off (Tinker budget)' : `model ${r.status}`, input }, { status: 502 })
+    text = ((await r.json()).choices?.[0]?.message?.content || '').split('<|')[0].trim()
+    tics = TICS.filter((x) => x.test(text.replace(/[‘’]/g, "'"))).length
+    if (!tics) break
+  }
+  await put(`${day}${Date.now()}-${mode}.json`, JSON.stringify({ mode, url: ep.url, para, input, text, tics }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' })
+  return Response.json({ input, text, tics })
+}
+
 export async function POST(req: Request) {
   if (!process.env.LISTEN_KEY || req.headers.get('x-listen-key') !== process.env.LISTEN_KEY) return Response.json({ error: 'only shubham can narrate new links' }, { status: 403 })
   const body = await req.json()
+  if (body.write) return write(body.write, body.id, body.t)
   const { url, title: title0, recheck } = body
   let pick: string | undefined = body.voice
   if (pick && !VOICES.includes(pick)) return Response.json({ error: 'unknown voice' }, { status: 400 })
