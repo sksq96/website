@@ -4,6 +4,7 @@ import { PageHeading } from 'app/components/page-heading'
 import LinksClient from './links-client'
 import Curated from './curated'
 import Tabs from '../components/tabs'
+import Feed from './feed'
 import { CenteredContent } from '../components/sidebar'
 import { baseUrl } from '../sitemap'
 
@@ -119,6 +120,7 @@ export default async function Page() {
           tabs={[
             { id: 'all', panel: <LinksClient /> },
             { id: 'curated', panel: <Curated /> },
+            { id: 'feed', panel: <Feed /> },
           ]}
         />
       </section>

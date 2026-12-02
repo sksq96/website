@@ -35,8 +35,14 @@ async function narrated() {
   return { all, latest }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const { latest } = await narrated()
+  // ?feed=1: every narrated essay's card with its picked paragraphs (the feed tab)
+  if (new URL(req.url).searchParams.has('feed')) {
+    const faces = new Map((await list({ prefix: 'faces/', limit: 1000 })).blobs.map((b) => [b.pathname.slice(6, -4), b.url]))
+    const eps = await Promise.all([...latest].map(([id, b]) => fetch(b.url).then((r) => r.json()).then((e) => e.card?.picks?.length ? { id, url: e.url, title: e.title, ...e.card, face: faces.get(e.card.x.toLowerCase()) || '', paras: e.card.picks.map((i: number) => ({ text: e.paras[i].text, t: e.paras[i].t })) } : null).catch(() => null)))
+    return Response.json(eps.filter(Boolean), { headers: { 'cache-control': 'public, s-maxage=300, stale-while-revalidate=86400' } })
+  }
   return Response.json(Object.fromEntries([...latest].map(([id, b]) => [id, b.path])), { headers: { 'cache-control': 'public, s-maxage=20, stale-while-revalidate=60' } })
 }
 
@@ -240,6 +246,25 @@ async function timing(b: Buffer, text: string, t0: number) {
   })
 }
 
+// a feed card (the feed tab on /links): who wrote it, with their X handle and photo when they have one, when, and the
+// one or two paragraphs that read best on their own
+const json = (t = '') => JSON.parse(t.match(/\{[\s\S]*\}/)?.[0] || '{}')
+async function face(h: string) {
+  if (!/^\w{1,15}$/.test(h)) return ''
+  const k = `faces/${h.toLowerCase()}.jpg`, hit = (await list({ prefix: k, limit: 1 })).blobs[0]
+  if (hit) return hit.url
+  const r = await fetch(`https://unavatar.io/x/${h}?fallback=false`)
+  return r.ok ? (await put(k, Buffer.from(await r.arrayBuffer()), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'image/jpeg' })).url : ''
+}
+async function card(url: string, title: string, author: string, paras: string[]) {
+  const [who, best] = await Promise.all([
+    ask(`Who wrote "${title}" (${url})${author ? `, credited to ${author}` : ''}, and when was it published? Search the web. Reply with JSON only: {"name": "the author's name as they write it, or the publication's if unsigned", "x": "the author's own X/Twitter handle without @ if you found it, else empty", "date": "YYYY-MM-DD, or YYYY-MM or YYYY if that's all that's known, else empty"}`, true).then(json),
+    fetch(`${OR}/chat/completions`, { method: 'POST', headers: auth(), body: JSON.stringify({ model: 'anthropic/claude-sonnet-5.5', max_tokens: 8000, reasoning: { effort: 'low' }, messages: [{ role: 'user', content: `Here is an essay as numbered paragraphs. Pick the one or two paragraphs that someone scrolling a feed would stop for and fully get with no other context: a complete, striking thought in the author's voice, not a numbered or bulleted item, a setup, a transition, a paragraph that ends leading into a quote or list (\"he said:\"), or anything that leans on what came before or after. Reply with JSON only: {"picks": [numbers]}.\n\n${paras.map((p, i) => `[${i}] ${p}`).join('\n\n')}` }] }) }).then((r) => r.json()).then((r) => json(r.choices?.[0]?.message?.content)),
+  ])
+  const picks = (best.picks || []).map(Number).filter((i: number) => paras[i] && !IMG.test(paras[i]) && !paras[i].startsWith('# ')).slice(0, 2)
+  return { name: String(who.name || author || ''), x: String(who.x || '').replace(/^@/, ''), face: await face(String(who.x || '').replace(/^@/, '')).catch(() => ''), date: String(who.date || ''), picks }
+}
+
 export async function POST(req: Request) {
   if (!process.env.LISTEN_KEY || req.headers.get('x-listen-key') !== process.env.LISTEN_KEY) return Response.json({ error: 'only shubham can narrate new links' }, { status: 403 })
   const body = await req.json()
@@ -266,7 +291,7 @@ export async function POST(req: Request) {
     try {
       const paras = old.paras.map((p: { text: string }) => p.text)
       // word timings for audio made before they existed: the mp3 is constant-bitrate, so each paragraph is a byte range
-      const timed = old.paras.every((p: { w?: number[]; d: number }) => p.w || !p.d) ? Promise.resolve(old.paras) : fetch(old.audio).then(async (r) => {
+      const timed = !body.timing || old.paras.every((p: { w?: number[]; d: number }) => p.w || !p.d) ? Promise.resolve(old.paras) : fetch(old.audio).then(async (r) => {
         const b = Buffer.from(await r.arrayBuffer()), rate = b.length / old.paras.reduce((s: number, p: { d: number }) => s + p.d, 0)
         let next = 0
         const out = old.paras.map((p: object) => ({ ...p }))
@@ -275,10 +300,10 @@ export async function POST(req: Request) {
         }))
         return out
       })
-      const [o, look, cuts, paras2] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] })), old.cuts?.length ? old.cuts : breaks(paras).catch((e) => (console.error("breaks", e), [])), timed])
+      const [o, look, cuts, paras2, feed] = await Promise.all([old.sections ? { sections: old.sections, blocks: old.blocks } : outline(paras), reader(url).then((md) => shape(md, paras)).catch(() => ({ links: old.links || [], fmt: old.fmt || [] })), old.cuts?.length ? old.cuts : breaks(paras).catch((e) => (console.error("breaks", e), [])), timed, old.card || card(url, old.title, old.author || '', paras).catch(() => undefined)])
       const path = `listen/${id}-${old.voice}-${stamp}-${Math.max(1, Math.round(old.duration / 60))}m`
       const mp3 = await copy(old.audio, `${path}.mp3`, { access: 'public', addRandomSuffix: false, contentType: 'audio/mpeg' })
-      return await save(path, { ...old, ...o, ...look, cuts, paras: paras2, audio: mp3.url })
+      return await save(path, { ...old, ...o, ...look, cuts, paras: paras2, card: feed, audio: mp3.url })
     } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   }
   // redo: make it again from the page (new cleanup rules), keeping its voice
@@ -304,6 +329,7 @@ export async function POST(req: Request) {
   let next = 0, o: Outline | object = {}
   try {
     // a re-voice keeps its outline; a new link gets one while the voice is made
+    const feeding = old?.card ? Promise.resolve(old.card) : card(url, title, author, kept).catch(() => undefined)
     const making = old ? Promise.resolve(old.sections ? { sections: old.sections, blocks: old.blocks } : {}) : outline(kept).catch(() => ({}))
     await Promise.all(Array.from({ length: 6 }, async () => {
       while (next < kept.length) {
@@ -318,7 +344,7 @@ export async function POST(req: Request) {
         }
       }
     }))
-    o = { ...(await making), cuts: old?.cuts?.length ? old.cuts : await breaks(kept).catch(() => []) }
+    o = { ...(await making), card: await feeding, cuts: old?.cuts?.length ? old.cuts : await breaks(kept).catch(() => []) }
   } catch (e) { return Response.json({ error: String(e) }, { status: 502 }) }
   let t = 0
   const ws = await Promise.all(heard)

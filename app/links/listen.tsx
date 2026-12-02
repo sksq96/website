@@ -118,9 +118,11 @@ export function ListenBar() {
       return true
     }
     const onPlay = (ev: Event) => {
-      const { url, title, id } = (ev as CustomEvent).detail
+      const { url, title, id, at } = (ev as CustomEvent).detail
       // ▶ always goes straight into the read-along; the browser's back gesture leaves it
       show(id)
+      // at: start from that moment (a feed card's paragraph)
+      if (at != null) { store('listen:' + url, String(at)); if (curUrl.current === url && a().src) { a().currentTime = at; a().play(); return } }
       if (curUrl.current === url && a().src) { a().paused ? a().play() : a().pause(); return }
       if (!start(url, title, id, true)) narrate.current(url, title, id)
     }
