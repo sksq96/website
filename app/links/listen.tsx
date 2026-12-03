@@ -72,6 +72,7 @@ export function ListenBar() {
   const [cur, setCur] = useState<{ url: string; title: string } | null>(null)
   const [ep, setEp] = useState<Ep | null>(null)
   const [busy, setBusy] = useState('')
+  const [toc, setToc] = useState(false) // the outline, opened from the bar's title
   const [dur0, setDur] = useState(0)
   const [open, setOpen] = useState(false)
   const [hidden, setHidden] = useState(false)
@@ -263,6 +264,10 @@ export function ListenBar() {
   }, [open, ep, words])
 
   const dur = ep?.duration || dur0
+  const secs = (open && ep?.sections) || []
+  const secNow = secs.findLastIndex((y) => ep!.paras[y.at].t <= t)
+  const jump = (s: number) => { seek(ep!.paras[secs[s].at].t); setToc(false); autoUntil.current = Date.now() + 3000 // the jump scrolls: keep the bar
+    document.getElementById(`s${s + 1}`)?.scrollIntoView({ behavior: 'smooth' }) }
   const seek = (s: number) => { a().currentTime = Math.max(0, Math.min(dur, s)); setT(a().currentTime) }
   const nextRate = () => { const r = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; a().playbackRate = r; setRate(r); store('listen:rate', String(r)) }
   const nextSleep = () => { const s = SLEEPS[(SLEEPS.indexOf(sleep) + 1) % SLEEPS.length]; setSleep(s); sleepAt.current = s ? Date.now() + s * 60000 : 0 }
@@ -326,19 +331,28 @@ export function ListenBar() {
         // laptop: the essay's sections on the left; the one being read is underlined, a click jumps voice and page there
         <nav className="hidden xl:block fixed top-24 left-8 w-56 z-20 text-[15px] leading-snug">
           <p className="font-bold mb-4">Contents</p>
-            {ep.sections.map((x, s) => {
-              const on = s === ep.sections!.findLastIndex((y) => ep.paras[y.at].t <= t)
-              return <button key={s} onClick={() => { seek(ep.paras[x.at].t); document.getElementById(`s${s + 1}`)?.scrollIntoView({ behavior: 'smooth' }) }}
-                className={`block text-left mb-3 cursor-pointer hover:text-[var(--fg)] ${on ? 'underline underline-offset-4' : 'text-neutral-500'}`}>{x.title}</button>
-            })}
+            {secs.map((x, s) => <button key={s} onClick={() => jump(s)}
+                className={`block text-left mb-3 cursor-pointer hover:text-[var(--fg)] ${s === secNow ? 'underline underline-offset-4' : 'text-neutral-500'}`}>{x.title}</button>)}
         </nav>
       ) : null}
       {cur && (
         // hidden = also invisible and see-through: Safari tints its toolbar from a fixed bar even when it's slid off screen
         <div className={`listen-bar fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-3 md:pt-2 pb-[max(14px,env(safe-area-inset-bottom))] md:pb-2 transition-[translate,visibility,background-color,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${hidden ? 'translate-y-full invisible bg-transparent border-transparent' : 'bg-[var(--bg)] border-neutral-200 dark:border-neutral-800'}`}>
           <div className="max-w-[46rem] mx-auto">
-            <button onClick={() => !open && show(curId.current)} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 md:mb-1 cursor-pointer">
-              <span className="truncate">{cur.title}</span>
+            {/* phone and narrow screens: the bar's title is the section being read; a tap lists every section to jump to */}
+            {toc && secs.length > 0 && (
+              <div className="max-h-[55vh] overflow-y-auto -mx-1 mb-3 pb-3 border-b border-neutral-200 dark:border-neutral-800">
+                {secs.map((x, s) => (
+                  <button key={s} onClick={() => jump(s)} className={`flex w-full items-baseline gap-3 text-left px-1 py-2 text-[16px] cursor-pointer ${s === secNow ? 'font-bold' : 'text-neutral-500'}`}>
+                    <span className="w-5 shrink-0 text-[13px] tabular-nums">{s + 1}</span><span className="flex-1">{x.title}</span>
+                    <span className="text-[13px] tabular-nums font-normal">{clock(ep!.paras[x.at].t)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button onClick={() => (open ? secs.length && setToc(!toc) : show(curId.current))} className="flex w-full items-baseline gap-2 text-left text-[15px] font-bold mb-2 md:mb-1 cursor-pointer">
+              <span className="truncate">{open && secNow >= 0 ? `${secNow + 1}. ${secs[secNow].title}` : cur.title}</span>
+              {open && secs.length > 0 && <span className="shrink-0 ml-auto text-[13px] font-normal text-neutral-500">{toc ? 'close' : `${secs.length} sections ▴`}</span>}
               {busy && <span className="shrink-0 text-[13px] font-normal text-neutral-500">{busy}</span>}
             </button>
             <input type="range" min={0} max={dur || 1} step={1} value={t} onChange={(e) => seek(+e.target.value)} aria-label="position"
