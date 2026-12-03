@@ -16,7 +16,7 @@ async function ranged(req, res) {
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url)
   if (req.method !== 'GET') return
-  const fixed = url.pathname.startsWith('/_next/static/') || url.hostname.endsWith('blob.vercel-storage.com') || url.hostname.endsWith('gstatic.com')
+  const fixed = url.pathname.startsWith('/_next/static/') || url.hostname.endsWith('blob.vercel-storage.com') || url.hostname.endsWith('gstatic.com') || url.hostname === 'fonts.googleapis.com'
   e.respondWith((async () => {
     const cache = await caches.open(CACHE)
     if (fixed) {

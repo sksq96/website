@@ -25,6 +25,9 @@ function Offline({ urls }: { urls: string[] }) {
       }
       const index: Record<string, string> = await (await keep('/api/listen')).json()
       await keep('/api/links?all=1'); await page('/links')
+      // the site's fonts (Google Fonts css and its font files), so the read-along looks the same in the air
+      const css = await (await keep(document.querySelector<HTMLLinkElement>('link[href^="https://fonts.googleapis.com"]')!.href)).text()
+      for (const f of new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com[^)]+)\)/g)].map((m) => m[1]))) if (!(await cache.match(f))) await keep(f)
       let done = 0, mb = 0
       for (const u of urls) {
         const id = await idOf(u), p = index[id]
