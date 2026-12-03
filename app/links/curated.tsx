@@ -1,91 +1,93 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ListenButton } from './listen'
-import clusters from './curated.json'
+import path from './curated.json'
 
-type Item = { author: string; title: string; url: string; note: string; saved: string }
-type Cluster = { name: string; count: number | null; items: Item[] }
+const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
+const idOf = async (url: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(url)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
 
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-
-function monthLabel(saved: string) {
-  return MONTHS[parseInt(saved.split('-')[1], 10) - 1] || ''
+// "download for offline": every step's audio, text and read-along page (plus the pages' code) into the browser's
+// 'offline' cache, which public/sw.js serves with no network (for a flight)
+function Offline({ urls }: { urls: string[] }) {
+  const [state, setState] = useState('')
+  useEffect(() => { navigator.serviceWorker?.getRegistration().then((r) => r && caches.open('offline').then((c) => c.match('/api/listen')).then((m) => m && setState('saved for offline ✓ · tap to refresh'))) }, [])
+  const run = async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js')
+      await navigator.storage?.persist?.()
+      const cache = await caches.open('offline')
+      const keep = async (u: string) => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); await cache.put(u, new Response(await r.blob(), { headers: r.headers })); return (await cache.match(u))! }
+      // a page, and the scripts and styles it loads
+      const page = async (u: string) => {
+        const html = await (await keep(u)).text()
+        for (const a of new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1]))) if (!(await cache.match(a))) await keep(a)
+      }
+      const index: Record<string, string> = await (await keep('/api/listen')).json()
+      await keep('/api/links?all=1'); await page('/links')
+      let done = 0, mb = 0
+      for (const u of urls) {
+        const id = await idOf(u), p = index[id]
+        setState(`downloading ${done + 1} of ${urls.length} · ${mb} MB`)
+        if (p) {
+          if (!(await cache.match(`${BLOB}/${p}.mp3`))) await keep(`${BLOB}/${p}.mp3`)
+          mb += Math.round(((await (await cache.match(`${BLOB}/${p}.mp3`))!.blob()).size) / 1e6)
+          await keep(`${BLOB}/${p}.json`); await page(`/l/${id}`)
+        }
+        done++
+      }
+      setState(`saved for offline ✓ · ${urls.length} reads · ${mb} MB`)
+    } catch (e) { setState(`download stopped (${String(e).slice(0, 80)}): tap to resume`) }
+  }
+  return <button onClick={run} className="text-[15px] underline text-neutral-500 hover:text-[var(--fg)] cursor-pointer">{state || '⤓ download for offline'}</button>
 }
 
+// a study path through one field: parts go from the big frame to concrete evidence, every step narrated (▶),
+// and a year-by-year note on how the ideas moved
+type Step = { url: string; title: string; author: string; written: string; min: number; why: string }
+type Part = { title: string; why: string; steps: Step[] }
+type Path = { title: string; intro: string; parts: Part[]; years: { year: string; text: string }[] }
+
+const hrs = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`)
+
 export default function Curated() {
-  const all = clusters as Cluster[]
-  const years = [...new Set(all.flatMap((c) => c.items.map((i) => i.saved.slice(0, 4))))].sort().reverse()
-  const [year, setYear] = useState(years[0])
-
-  // clusters in READING.md order but AI minds first, filtered to the selected
-  // year, links strictly newest first within each cluster
-  const shown = all
-    .map((c) => ({
-      ...c,
-      items: c.items
-        .filter((i) => i.saved.startsWith(year))
-        .sort((a, b) => b.saved.localeCompare(a.saved)),
-    }))
-    .filter((c) => c.items.length > 0)
-    .sort((a, b) => Number(b.name === 'AI minds') - Number(a.name === 'AI minds'))
-
+  const p = path as Path
+  const total = p.parts.flatMap((x) => x.steps).reduce((s, x) => s + x.min, 0)
+  let n = 0
   return (
     <div>
-      <div className="flex gap-4 mb-8 text-[15px]">
-        {years.map((y) => (
-          <button
-            key={y}
-            onClick={() => setYear(y)}
-            className={y === year ? 'font-bold underline' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'}
-          >
-            {y}
-          </button>
-        ))}
-      </div>
+      <h2 className="font-bold text-[22px] leading-tight">{p.title}</h2>
+      <p className="text-[15px] text-neutral-500 mt-1 mb-4">{p.parts.flatMap((x) => x.steps).length} reads · {hrs(total)} of listening · <Offline urls={p.parts.flatMap((x) => x.steps.map((s) => s.url))} /></p>
+      <p className="text-[17px] leading-[1.5] mb-10">{p.intro}</p>
 
-      {shown.map((c, ci) => (
-        <div
-          key={c.name}
-          className={
-            ci === 0
-              ? 'mb-10'
-              : 'mb-10 pt-8 border-t border-neutral-300 dark:border-neutral-700'
-          }
-        >
-          <h2 className="font-bold text-[22px] leading-tight mb-5">
-            {c.name} <span className="text-neutral-500 font-normal text-[13px]">· {c.items.length}</span>
-          </h2>
-          <ul className="space-y-5">
-            {c.items.map((i, n) => {
-              const month = monthLabel(i.saved)
-              const newMonth = n === 0 || month !== monthLabel(c.items[n - 1].saved)
-              return (
-                <li key={i.url} className={`link-row flex gap-3 items-start ${newMonth && n > 0 ? 'pt-3' : ''}`}>
-                  <div className="min-w-0 flex-1">
-                  {newMonth && (
-                    <div className="text-[13px] text-neutral-500 mb-1.5">{month}</div>
-                  )}
-                  <a
-                    href={i.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[17px] leading-snug break-words underline decoration-neutral-400 dark:decoration-neutral-600 hover:decoration-current"
-                  >
-                    {i.title}
-                  </a>
-                  <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.author}</div>
-                  {i.note && (
-                    <div className="text-[15px] text-neutral-500 leading-snug break-words">{i.note}</div>
-                  )}
-                  </div>
-                  <ListenButton url={i.url} title={i.title} />
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+      {p.parts.map((part, pi) => (
+        <section key={pi} className={`mb-10 ${pi ? 'pt-8 border-t border-neutral-300 dark:border-neutral-700' : ''}`}>
+          <p className="text-[13px] text-neutral-500 tracking-wide uppercase">part {pi + 1} · {hrs(part.steps.reduce((s, x) => s + x.min, 0))}</p>
+          <h3 className="font-bold text-[20px] leading-tight mt-1">{part.title}</h3>
+          <p className="text-[15px] text-neutral-500 leading-snug mt-1 mb-4">{part.why}</p>
+          {part.steps.map((s) => (
+            <div key={s.url} className="link-row py-[14px] flex gap-3 items-start">
+              <span className="w-6 shrink-0 pt-[3px] text-[13px] text-neutral-500 tabular-nums">{++n}</span>
+              <div className="min-w-0 flex-1">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[17px] leading-snug break-words underline decoration-neutral-400 dark:decoration-neutral-600 hover:decoration-current">{s.title}</a>
+                <div className="text-[15px] text-neutral-500 leading-snug">{s.author} · {s.written}</div>
+                <div className="text-[15px] leading-snug mt-0.5">{s.why}</div>
+              </div>
+              <ListenButton url={s.url} title={s.title} />
+            </div>
+          ))}
+        </section>
       ))}
+
+      <section className="pt-8 border-t border-neutral-300 dark:border-neutral-700">
+        <h3 className="font-bold text-[20px] leading-tight mb-4">How the ideas moved</h3>
+        {p.years.map((y) => (
+          <div key={y.year} className="flex gap-4 mb-4">
+            <span className="w-12 shrink-0 font-bold tabular-nums">{y.year}</span>
+            <p className="text-[16px] leading-[1.5]">{y.text}</p>
+          </div>
+        ))}
+      </section>
     </div>
   )
 }

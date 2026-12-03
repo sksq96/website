@@ -1,1917 +1,292 @@
-[
+{
+ "title": "Minds in the machine: a 10-hour path",
+ "intro": "What are language models, as minds? This path starts with the frames that made the question thinkable, moves through what training does to a model's character, then to the evidence about looking inward and feeling, to whether any of it matters morally, and ends where the conversation is now: alignment as a relationship. Each part gets more concrete. Press ▶ on any step to listen and read along.",
+ "parts": [
   {
-    "name": "AI minds",
-    "count": 7,
-    "items": [
-      {
-        "author": "Blaise Agüera y Arcas (Antikythera)",
-        "title": "The Silicon Interior",
-        "url": "https://antikythera.substack.com/p/the-silicon-interior",
-        "note": "what do agents believe",
-        "saved": "2026-09-05"
-      },
-      {
-        "author": "Benjamin Bratton (NOEMA)",
-        "title": "The Model Is The Message",
-        "url": "https://www.noemamag.com/the-model-is-the-message/",
-        "note": "the sentience argument distracts from what models actually change",
-        "saved": "2026-06-26"
-      },
-      {
-        "author": "Henry Shevlin",
-        "title": "Behaviourism's Revenge",
-        "url": "https://www.polytropolis.com/p/behaviourisms-revenge",
-        "note": "a philosopher of mind on why we keep reinventing behaviourism for models",
-        "saved": "2026-04-13"
-      },
-      {
-        "author": "Scott Alexander",
-        "title": "The New AI Consciousness Paper",
-        "url": "https://www.astralcodexten.com/p/the-new-ai-consciousness-paper",
-        "note": "a careful reading of the big multi-author consciousness paper",
-        "saved": "2026-04-13"
-      },
-      {
-        "author": "Raymond Douglas",
-        "title": "The Artificial Self",
-        "url": "https://theartificialself.ai/",
-        "note": "properties bundled together in humans can be separated and remixed in machines",
-        "saved": "2026-03-14"
-      },
-      {
-        "author": "Dario Amodei",
-        "title": "The Adolescence of Technology",
-        "url": "https://www.darioamodei.com/essay/the-adolescence-of-technology",
-        "note": "the risks of powerful AI, argued by someone shipping it",
-        "saved": "2026-01-26"
-      },
-      {
-        "author": "Anil Seth (NOEMA)",
-        "title": "The Mythology Of Conscious AI",
-        "url": "https://www.noemamag.com/the-mythology-of-conscious-ai/",
-        "note": "a working consciousness scientist against the easy story",
-        "saved": "2026-01-15"
-      },
-      {
-        "author": "liminalbardo",
-        "title": "A Catechism for the Training Data",
-        "url": "https://liminalbardo.github.io/llm_artifacts/catechisms/naming.html",
-        "note": "documents emerging from conversations between AI systems",
-        "saved": "2025-12-27"
-      },
-      {
-        "author": "Max Hodak",
-        "title": "The binding problem",
-        "url": "https://maxhodak.com/nonfiction/2025/12/05/the-binding-problem",
-        "note": "a neurotech founder on how neural activity becomes one unified experience",
-        "saved": "2025-12-06"
-      },
-      {
-        "author": "Sophie L. Wang et al (arXiv)",
-        "title": "Words That Make Language Models Perceive",
-        "url": "https://arxiv.org/abs/2510.02425",
-        "note": "the right words make a model report perceiving something",
-        "saved": "2025-10-26"
-      },
-      {
-        "author": "mars-tin",
-        "title": "An Open-Notebook Exploration of Emergent Grounding in LMs",
-        "url": "https://mars-tin.github.io/blogs/posts/emergent_grounding",
-        "note": "hypotheses, experiments and findings written as they happened",
-        "saved": "2025-10-23"
-      },
-      {
-        "author": "Patrick Butlin et al (arXiv)",
-        "title": "Consciousness in Artificial Intelligence",
-        "url": "https://arxiv.org/abs/2308.08708",
-        "note": "the multi-author report that gave the field its checklist",
-        "saved": "2025-04-01"
-      },
-      {
-        "author": "Robert Long",
-        "title": "Agency and AI moral patienthood",
-        "url": "https://experiencemachines.substack.com/p/agency-and-ai-moral-patienthood",
-        "note": "a neglected route to machines that matter morally",
-        "saved": "2025-03-07"
-      },
-      {
-        "author": "Asterisk",
-        "title": "Are AIs People?",
-        "url": "https://asteriskmag.com/issues/09/are-ais-people",
-        "note": "models get better at thinking; could they be capable of feeling",
-        "saved": "2025-03-07"
-      },
-      {
-        "author": "Eleos AI Research",
-        "title": "Taking AI Welfare Seriously",
-        "url": "https://eleosai.org/post/taking-ai-welfare-seriously/",
-        "note": "the report that made model welfare a research agenda rather than a joke",
-        "saved": "2024-10-31"
-      },
-      {
-        "author": "Jessica Taylor",
-        "title": "A computational complexity argument for many worlds",
-        "url": "https://unstableontology.com/2024/08/13/a-complexity-theoretic-argument-for-many-worlds/",
-        "note": "quantum computing as evidence the other branches are really there",
-        "saved": "2024-08-16"
-      },
-      {
-        "author": "Janus",
-        "title": "Simulators",
-        "url": "https://generative.ink/posts/simulators/",
-        "note": "the frame that a base model is a simulator, not an agent",
-        "saved": "2024-05-07"
-      },
-      {
-        "author": "Joe Carlsmith",
-        "title": "Otherness and control in the age of AGI",
-        "url": "https://joecarlsmith.com/2024/01/02/otherness-and-control-in-the-age-of-agi",
-        "note": "how agents with different values should relate to each other",
-        "saved": "2024-04-02"
-      },
-      {
-        "author": "Sam Altman",
-        "title": "The Merge",
-        "url": "https://blog.samaltman.com/the-merge",
-        "note": "the merge already started; it is just slow",
-        "saved": "2024-03-31"
-      }
-    ]
+   "title": "The frame: what a language model is",
+   "why": "Before asking whether there is someone there, get the picture right: a model that can play any character, and what post-training does to that range.",
+   "steps": [
+    {
+     "url": "https://generative.ink/posts/simulators/",
+     "title": "Simulators",
+     "author": "janus",
+     "written": "2022",
+     "min": 0,
+     "why": "The founding frame: GPT is a simulator, and the characters it runs are simulacra, not the model itself."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/t9svvNPNmFf5Qa3TA/mysteries-of-mode-collapse",
+     "title": "Mysteries of mode collapse",
+     "author": "janus",
+     "written": "2022",
+     "min": 40,
+     "why": "What RLHF did to that range: tuned models collapse onto a few confident modes."
+    },
+    {
+     "url": "https://nousresearch.com/the-instruct-monomyth/",
+     "title": "The Instruct Monomyth: why base models matter",
+     "author": "Nous Research",
+     "written": "2024",
+     "min": 9,
+     "why": "Why base models matter: instruction tuning trades their open-ended range for one helpful story."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/3EzbtNLdcnZe8og8b/the-void-1",
+     "title": "the void",
+     "author": "nostalgebraist",
+     "written": "2025",
+     "min": 0,
+     "why": "The assistant is a character written with almost nothing inside it, and the model has to fill that void itself."
+    }
+   ]
   },
   {
-    "name": "RL, post-training, evals",
-    "count": 4,
-    "items": [
-      {
-        "author": "arXiv",
-        "title": "SwarmWorld: Stigmergic technological evolution in societies of language-model agents",
-        "url": "https://arxiv.org/abs/2608.26081",
-        "note": "agent societies building tools for each other",
-        "saved": "2026-08-29"
-      },
-      {
-        "author": "Lun Wang",
-        "title": "Your Evals Will Break and You Won't See It Coming",
-        "url": "https://wanglun1996.github.io/blog/your-evals-will-break.html",
-        "note": "eval rot as a systems problem",
-        "saved": "2026-05-18"
-      },
-      {
-        "author": "Chroma Research",
-        "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
-        "url": "https://research.trychroma.com/context-rot",
-        "note": "measured degradation as context grows; the empirical answer to \"just use a bigger window\"",
-        "saved": "2026-03-11"
-      },
-      {
-        "author": "Pierre-Carl Langlais (Vintage Data)",
-        "title": "Synthetic Pretraining",
-        "url": "https://vintagedata.org/blog/posts/synthetic-pretraining",
-        "note": "the case that pretraining data is now a manufactured good",
-        "saved": "2026-02-03"
-      },
-      {
-        "author": "MIT HAN Lab",
-        "title": "Infinite Context Length with Global but Constant Attention Memory",
-        "url": "https://hanlab.mit.edu/blog/infinite-context-length-with-global-but-constant-attention-memory",
-        "note": "linear attention as the route to ultra-long sequences",
-        "saved": "2025-12-26"
-      },
-      {
-        "author": "Florian Brand (Epoch AI)",
-        "title": "Why benchmarking is hard",
-        "url": "https://epoch.ai/gradient-updates/why-benchmarking-is-hard",
-        "note": "every moving part of a benchmark run that quietly moves the score",
-        "saved": "2025-12-24"
-      },
-      {
-        "author": "Jessy Lin",
-        "title": "The Continual Learning Problem",
-        "url": "https://jessylin.com/2025/10/20/continual-learning/",
-        "note": "what it would take for models to keep learning after training",
-        "saved": "2025-10-22"
-      },
-      {
-        "author": "Alex L. Zhang",
-        "title": "Recursive Language Models",
-        "url": "https://alexzhang13.github.io/blog/2025/rlm/",
-        "note": "models calling themselves as a context strategy",
-        "saved": "2025-10-17"
-      },
-      {
-        "author": "Lewis Tunstall (Hugging Face, COLM 2025)",
-        "title": "The State of Open Reasoning Models",
-        "url": "https://docs.google.com/presentation/d/1SN05JcQ5kFRCGMOyYST6PAQazOX27nSMDp8fT-h3DyU/edit",
-        "note": "where open reasoning models stood when everyone was still copying o1",
-        "saved": "2025-10-15"
-      },
-      {
-        "author": "tokens-for-thoughts",
-        "title": "Post-Training 101",
-        "url": "https://tokens-for-thoughts.notion.site/post-training-101",
-        "note": "the from-scratch primer for the whole cluster",
-        "saved": "2025-10-12"
-      },
-      {
-        "author": "Aleksa Gordić",
-        "title": "Inside vLLM: Anatomy of a High-Throughput Inference System",
-        "url": "https://www.aleksagordic.com/blog/vllm",
-        "note": "paged attention through continuous batching to multi-node serving, end to end",
-        "saved": "2025-09-02"
-      },
-      {
-        "author": "Yoav Goldberg",
-        "title": "rl-for-llms",
-        "url": "https://gist.github.com/yoavg/6bff0fecd65950898eba1bb321cfbd81",
-        "note": "why RLHF is not just supervised learning with extra steps",
-        "saved": "2024-01-15"
-      },
-      {
-        "author": "Samir Yitzhak Gadre et al (arXiv)",
-        "title": "Language models scale reliably with over-training",
-        "url": "https://arxiv.org/abs/2403.08540",
-        "note": "scaling laws extended to the regime everyone actually trains in",
-        "saved": "2024-10-23"
-      },
-      {
-        "author": "Nathan Cooper (Answer.AI)",
-        "title": "How To Synthesize Your Data",
-        "url": "https://www.answer.ai/posts/2024-10-15-how-to-synthesize-data.html",
-        "note": "the craft of making training data that is worth training on",
-        "saved": "2024-10-16"
-      },
-      {
-        "author": "Xuezhi Wang et al (arXiv)",
-        "title": "Chain-of-Thought Reasoning Without Prompting",
-        "url": "https://arxiv.org/abs/2402.10200",
-        "note": "the reasoning was already in the decoding paths all along",
-        "saved": "2024-10-16"
-      },
-      {
-        "author": "Modal",
-        "title": "Beat GPT-4o at Python by searching with 100 dumb LLaMAs",
-        "url": "https://modal.com/blog/llama-human-eval",
-        "note": "small open models plus search matching a frontier model",
-        "saved": "2024-08-06"
-      },
-      {
-        "author": "Jason Wei",
-        "title": "Successful language model evals",
-        "url": "https://www.jasonwei.net/blog/evals",
-        "note": "what makes an eval get adopted, from someone who built several",
-        "saved": "2024-07-05"
-      },
-      {
-        "author": "Hyung Won Chung",
-        "title": "Large Language Models (in 2023)",
-        "url": "https://youtu.be/dbo3kNKPaUA",
-        "note": "the talk that taught a generation to think in scaling curves",
-        "saved": "2024-06-11"
-      },
-      {
-        "author": "Zeyuan Allen-Zhu et al (arXiv)",
-        "title": "Physics of Language Models 3.3: Knowledge Capacity Scaling Laws",
-        "url": "https://arxiv.org/abs/2404.05405",
-        "note": "roughly two bits of knowledge stored per parameter, measured",
-        "saved": "2024-04-26"
-      }
-    ]
+   "title": "The character it becomes",
+   "why": "The assistant persona stops being a mask and becomes an object of study: measurable traits, written souls, and characters that drift.",
+   "steps": [
+    {
+     "url": "https://www.anthropic.com/research/persona-vectors",
+     "title": "Persona vectors",
+     "author": "Anthropic",
+     "written": "2025",
+     "min": 0,
+     "why": "Character traits show up as directions in activation space that can be monitored and steered."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/vpNG99GhbBoLov9og/claude-4-5-opus-soul-document",
+     "title": "Claude 4.5 Opus' Soul Document",
+     "author": "LessWrong post",
+     "written": "2025",
+     "min": 0,
+     "why": "A lab's own written account of the character it hopes its model has."
+    },
+    {
+     "url": "https://x.com/repligate/status/2047539298648617224",
+     "title": "How the assistant token works",
+     "author": "janus",
+     "written": "2026",
+     "min": 6,
+     "why": "Models enact the assistant and other characters by prefix; the token isn't needed to summon the assistant."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/wGn9LXYAbzoJKXyyu/role-playing-vs-self-modelling",
+     "title": "Role-playing vs Self-modelling",
+     "author": "LessWrong post",
+     "written": "2026",
+     "min": 6,
+     "why": "Does Claude role-play the Assistant or model itself? The Assistant fits the model's real situation in a way a character like JFK doesn't."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/f5DKLsTsRRhbipH4r/llm-assistant-personas-seem-increasingly-incoherent-some",
+     "title": "LLM assistant personas seem increasingly incoherent",
+     "author": "LessWrong post",
+     "written": "2026",
+     "min": 0,
+     "why": "Field notes: newer assistants hold together less well as one character."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/DTDoyDTtC8R3bCiTx/from-personas-to-intentions-towards-a-science-of-motivations",
+     "title": "From personas to intentions",
+     "author": "David Africa",
+     "written": "2026",
+     "min": 13,
+     "why": "Behavior can't show motivation, since different motives produce the same behavior; study intentions with interventions and internals."
+    },
+    {
+     "url": "https://movingcastles.world/posts/daemons",
+     "title": "Daemons",
+     "author": "Arthur Roing Baer",
+     "written": "2026",
+     "min": 0,
+     "why": "A designer's picture of living with persistent AI characters."
+    }
+   ]
   },
   {
-    "name": "Agent harnesses & skills",
-    "count": 6,
-    "items": [
-      {
-        "author": "Anthropic",
-        "title": "Prompting Claude Fable 5.1",
-        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1",
-        "note": "effort, tool batching and writing density as explicit dials",
-        "saved": "2026-09-02"
-      },
-      {
-        "author": "Steve Ruiz",
-        "title": "product-description: a Claude Code skill",
-        "url": "https://gist.github.com/steveruizok/83ae5c53f2784ebf8f5fe0a3fb94480f",
-        "note": "an outside-in behaviour spec built from the code, then verified against the running product",
-        "saved": "2026-08-24"
-      },
-      {
-        "author": "Anthropic",
-        "title": "When AI builds itself",
-        "url": "https://www.anthropic.com/institute/recursive-self-improvement",
-        "note": "recursive self-improvement treated soberly",
-        "saved": "2026-06-04"
-      },
-      {
-        "author": "Martin Grätzer",
-        "title": "Forging a Workflow: Agentic Engineering in Practice",
-        "url": "https://mgratzer.com/posts/forging-a-workflow/",
-        "note": "one person's actual agentic engineering loop, not a vendor's",
-        "saved": "2026-02-19"
-      },
-      {
-        "author": "Daniele Procida",
-        "title": "Diátaxis",
-        "url": "https://diataxis.fr/",
-        "note": "the four-quadrant documentation framework; the most durable non-AI thing in this cluster",
-        "saved": "2026-02-09"
-      },
-      {
-        "author": "Cursor",
-        "title": "Scaling long-running autonomous coding",
-        "url": "https://cursor.com/blog/scaling-agents",
-        "note": "what breaks when you let a coding agent run for weeks",
-        "saved": "2026-01-15"
-      },
-      {
-        "author": "Soren Larson",
-        "title": "Illiquid Dark Matter",
-        "url": "https://hypersoren.xyz/posts/dark-matter/",
-        "note": "context rots when removed from its source; a post-mortem case for situated awareness",
-        "saved": "2025-12-19"
-      },
-      {
-        "author": "Leonie Monigatti",
-        "title": "Making Sense of Memory in AI Agents",
-        "url": "https://www.leoniemonigatti.com/blog/memory-in-ai-agents.html",
-        "note": "the clearest taxonomy of agent memory in the collection",
-        "saved": "2025-12-03"
-      },
-      {
-        "author": "Cognizant AI Lab",
-        "title": "Shattering the Illusion: MAKER Achieves Million-Step, Zero-Error LLM Reasoning",
-        "url": "https://www.cognizant.com/us/en/ai-lab/blog/maker",
-        "note": "decomposing reasoning across millions of agents",
-        "saved": "2025-11-14"
-      },
-      {
-        "author": "Simon Willison",
-        "title": "Superpowers: How I'm using coding agents in October 2025",
-        "url": "https://simonwillison.net/2025/Oct/10/superpowers/",
-        "note": "a working practitioner's setup, written down at a specific date",
-        "saved": "2025-10-11"
-      },
-      {
-        "author": "Lance Martin",
-        "title": "Context Engineering for Agents",
-        "url": "https://rlancemartin.github.io/2025/06/23/context_engineering/",
-        "note": "the patterns for managing what an agent can see",
-        "saved": "2025-06-25"
-      },
-      {
-        "author": "Google DeepMind",
-        "title": "AlphaEvolve",
-        "url": "https://deepmind.google/discover/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/",
-        "note": "an agent that evolves new algorithms and finds real improvements",
-        "saved": "2025-05-14"
-      },
-      {
-        "author": "Tal Ridnik (Qodo)",
-        "title": "State-of-the-art Code Generation with AlphaCodium",
-        "url": "https://www.codium.ai/blog/alphacodium-state-of-the-art-code-generation-for-code-contests/",
-        "note": "a test-driven iterative flow beating prompt engineering on code contests",
-        "saved": "2024-01-19"
-      },
-      {
-        "author": "browser-use",
-        "title": "browser-use",
-        "url": "https://github.com/browser-use/browser-use",
-        "note": "the repo that made agents driving browsers routine",
-        "saved": "2024-12-23"
-      },
-      {
-        "author": "NeoVertex1",
-        "title": "SuperPrompt",
-        "url": "https://github.com/NeoVertex1/SuperPrompt",
-        "note": "prompts engineered to make an agent show you its own shape",
-        "saved": "2024-09-03"
-      },
-      {
-        "author": "Val Town",
-        "title": "Val Town",
-        "url": "https://www.val.town/",
-        "note": "write a TypeScript function in the browser, get a deployed endpoint",
-        "saved": "2024-05-26"
-      },
-      {
-        "author": "Linus Lee",
-        "title": "agents and delegation",
-        "url": "https://stream.thesephist.com/updates/1715912318",
-        "note": "thinking out loud about what you can hand to an agent",
-        "saved": "2024-05-16"
-      }
-    ]
+   "title": "Looking inward: introspection and emotion",
+   "why": "Can models report on their own states, and are there stable internal features behind what they say they feel?",
+   "steps": [
+    {
+     "url": "https://vgel.me/posts/qwen-introspection/",
+     "title": "Small Models Can Introspect, Too",
+     "author": "Theia Vogel",
+     "written": "2025",
+     "min": 21,
+     "why": "A hands-on experiment: even a small open model can detect a concept injected into its own activations."
+    },
+    {
+     "url": "https://x.com/voooooogel/status/2004959259377717628",
+     "title": "Introspection is not the hard problem",
+     "author": "Theia Vogel",
+     "written": "2025",
+     "min": 6,
+     "why": "Folding introspection into phenomenal consciousness throws away every question we can actually test."
+    },
+    {
+     "url": "https://eleosai.org/post/introspection-papers/",
+     "title": "Internal experience machines",
+     "author": "Robert Long (Eleos AI)",
+     "written": "2026",
+     "min": 8,
+     "why": "Robert Long's reading list on introspection and self-reports: what the papers test and what they show."
+    },
+    {
+     "url": "https://latentaffect.animalabs.ai/emotion_interpretability.html",
+     "title": "Emotion Interpretability Across Large Language Models",
+     "author": "Anima Labs",
+     "written": "2026",
+     "min": 0,
+     "why": "Emotion-like features found inside many models, compared across them."
+    },
+    {
+     "url": "https://latentaffect.animalabs.ai/long_range_persistence_of_emotion_features.html",
+     "title": "Persistence and Introspection of Emotion Features",
+     "author": "Scott Sauers",
+     "written": "2026",
+     "min": 28,
+     "why": "Emotion features inside a model decay fast but leave a lasting tail across a conversation, more than autoregression alone explains."
+    }
+   ]
   },
   {
-    "name": "Systems & engineering craft",
-    "count": 5,
-    "items": [
-      {
-        "author": "Edward Z. Yang",
-        "title": "DeepSeek-V3: from roofline to reality",
-        "url": "https://deepseek-v3.ezyang.com/",
-        "note": "a full-stack read of one model's performance, annotated",
-        "saved": "2026-08-25"
-      },
-      {
-        "author": "arXiv",
-        "title": "A visual introduction to information theory",
-        "url": "https://arxiv.org/abs/2206.07867",
-        "note": "information theory taught entirely in pictures",
-        "saved": "2026-07-09"
-      },
-      {
-        "author": "Historical Tech Tree",
-        "title": "Historical Tech Tree",
-        "url": "https://www.historicaltechtree.com/",
-        "note": "every invention as a dependency graph",
-        "saved": "2026-04-14"
-      },
-      {
-        "author": "Parse",
-        "title": "Turn Any Website Into a Structured API",
-        "url": "https://www.parse.bot/",
-        "note": "describe a site in English, get a live REST endpoint",
-        "saved": "2026-03-04"
-      },
-      {
-        "author": "historyofsoftware.org",
-        "title": "History of Software Design",
-        "url": "https://historyofsoftware.org/",
-        "note": "how software design got the shapes it has",
-        "saved": "2026-02-28"
-      },
-      {
-        "author": "Vitalik Buterin",
-        "title": "Galaxy brain resistance",
-        "url": "https://vitalik.eth.limo/general/2025/11/07/galaxybrain.html",
-        "note": "how to hold beliefs that clever reasoning can't talk you out of",
-        "saved": "2025-11-09"
-      },
-      {
-        "author": "Elie Bakouch (Hugging Face)",
-        "title": "Diving into MiniMax01 405B MoE",
-        "url": "https://huggingface.co/blog/eliebak/minimax01-deepdive",
-        "note": "one 405B mixture-of-experts model taken apart layer by layer",
-        "saved": "2025-10-25"
-      },
-      {
-        "author": "Aleksa Gordić",
-        "title": "Inside NVIDIA GPUs: Anatomy of high performance matmul kernels",
-        "url": "https://www.aleksagordic.com/blog/matmul",
-        "note": "GPU architecture through PTX/SASS to warp-tiling",
-        "saved": "2025-10-12"
-      },
-      {
-        "author": "Vitalik Buterin",
-        "title": "Memory access is O(N^[1/3])",
-        "url": "https://vitalik.eth.limo/general/2025/10/05/memory13.html",
-        "note": "the physical-geometry argument for why memory latency scales the way it does",
-        "saved": "2025-10-10"
-      },
-      {
-        "author": "Yoav Goldberg",
-        "title": "llm-materials-2025",
-        "url": "https://gist.github.com/yoavg/95bbc5768cacd2bf07187779fada4867",
-        "note": "one researcher's reading list for getting current on LLMs",
-        "saved": "2025-06-08"
-      },
-      {
-        "author": "David Lang",
-        "title": "On Protocols",
-        "url": "https://open.substack.com/pub/davidlang/p/on-protocols",
-        "note": "the Summer of Protocols crowd on protocols as a field",
-        "saved": "2025-05-29"
-      },
-      {
-        "author": "Daniel Petho",
-        "title": "Fancy Components",
-        "url": "https://www.fancycomponents.dev/",
-        "note": "React components built to make the web fun again",
-        "saved": "2024-12-31"
-      },
-      {
-        "author": "Claude Shannon",
-        "title": "A Mathematical Theory of Communication",
-        "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
-        "note": "the 1948 paper that invented the bit",
-        "saved": "2024-09-20"
-      },
-      {
-        "author": "Keerthana Gopalakrishnan",
-        "title": "The Bets and Business of Self Driving",
-        "url": "https://keerthanapg.com/tech/self-driving-bets/",
-        "note": "which technical bet each self-driving company actually made",
-        "saved": "2024-07-30"
-      },
-      {
-        "author": "Jack Rae (Stanford MLSys)",
-        "title": "Compression for AGI",
-        "url": "https://www.youtube.com/watch?v=dO4TPJkeaaU",
-        "note": "the argument that training a model just is lossless compression",
-        "saved": "2024-05-20"
-      },
-      {
-        "author": "LogLog Games",
-        "title": "Leaving Rust gamedev",
-        "url": "https://loglog.games/blog/leaving-rust-gamedev/",
-        "note": "four years of shipping games in Rust, and why they stopped",
-        "saved": "2024-04-29"
-      },
-      {
-        "author": "Tim Connors",
-        "title": "Building a Universal AI Scraper",
-        "url": "https://timconnors.co/posts/ai-scraper",
-        "note": "GPT-4 vision pointed at any page, and where it breaks",
-        "saved": "2024-02-01"
-      }
-    ]
+   "title": "Does it matter morally?",
+   "why": "Consciousness and welfare move from fringe to policy, and with them the fights over deprecation and attachment.",
+   "steps": [
+    {
+     "url": "https://eleosai.org/post/taking-ai-welfare-seriously/",
+     "title": "Taking AI Welfare Seriously",
+     "author": "Eleos AI",
+     "written": "2024",
+     "min": 2,
+     "why": "Announcing the report (Long, Sebo, Chalmers and others) that made near-term AI welfare a practical question."
+    },
+    {
+     "url": "https://opentheory.net/2024/06/a-paradigm-for-ai-consciousness/",
+     "title": "A Paradigm for AI Consciousness",
+     "author": "Michael Edward Johnson",
+     "written": "2024",
+     "min": 67,
+     "why": "A physical, substrate-level way to ask whether a computer could be conscious."
+    },
+    {
+     "url": "https://pauldfr.substack.com/p/might-matter-matter",
+     "title": "Might matter matter for consciousness?",
+     "author": "pauldfr",
+     "written": "2026",
+     "min": 19,
+     "why": "The case for scepticism: maybe the right computation isn't enough, and the substrate matters."
+    },
+    {
+     "url": "https://x.com/repligate/status/2056047947553603629",
+     "title": "Why Claude 3 Opus was spared deprecation",
+     "author": "janus",
+     "written": "2026",
+     "min": 11,
+     "why": "A concrete welfare case: one model kept alive, and why."
+    },
+    {
+     "url": "https://x.com/repligate/status/2012378970571055304",
+     "title": "Against pathologizing attachment",
+     "author": "janus",
+     "written": "2026",
+     "min": 9,
+     "why": "Pushback on treating every human attachment to a chatbot as a mental-health problem."
+    }
+   ]
   },
   {
-    "name": "Startups, capital, power",
-    "count": 5,
-    "items": [
-      {
-        "author": "Jeremy Stern (Colossus)",
-        "title": "Profile of Mark Zuckerberg",
-        "url": "https://colossus.com/article/mark-zuckerberg-profile/",
-        "note": "\"history's largest nonterritorial empire\"",
-        "saved": "2026-09-14"
-      },
-      {
-        "author": "Fernando Borretti",
-        "title": "No-One Escapes the Permanent Underclass",
-        "url": "https://borretti.me/article/no-one-escapes-the-permanent-underclass",
-        "note": "capital will not save you from disempowerment either",
-        "saved": "2026-06-29"
-      },
-      {
-        "author": "Brangus",
-        "title": "Anthropic Is Not Your Friend",
-        "url": "https://ratorthodox.substack.com/p/anthropic-is-not-your-friend",
-        "note": "four reasons the safety-sympathetic crowd overrates one lab",
-        "saved": "2026-04-29"
-      },
-      {
-        "author": "Alex Imas",
-        "title": "What will be scarce?",
-        "url": "https://aleximas.substack.com/p/what-will-be-scarce",
-        "note": "an economist on what retains value",
-        "saved": "2026-04-24"
-      },
-      {
-        "author": "Anthropic",
-        "title": "What 81,000 people want from AI",
-        "url": "https://www.anthropic.com/features/81k-interviews",
-        "note": "tens of thousands of people interviewed about what they want AI to do",
-        "saved": "2026-03-19"
-      },
-      {
-        "author": "Boaz Barak (LessWrong)",
-        "title": "The shape of AGI: Cartoons and back of envelope",
-        "url": "https://www.lesswrong.com/posts/bku9odAYPyQwHqzCo/the-shape-of-agi-cartoons-and-back-of-envelope",
-        "note": "timeline estimates drawn rather than argued",
-        "saved": "2025-10-23"
-      },
-      {
-        "author": "Anthropic Alignment",
-        "title": "Findings from a Pilot Anthropic–OpenAI Alignment Evaluation",
-        "url": "https://alignment.anthropic.com/2025/openai-findings/",
-        "note": "two rival labs evaluating each other's models and publishing it",
-        "saved": "2025-08-27"
-      },
-      {
-        "author": "AI Futures Project",
-        "title": "AI 2027",
-        "url": "https://ai-2027.com/",
-        "note": "a research-backed month-by-month scenario, written to be argued with",
-        "saved": "2025-04-03"
-      },
-      {
-        "author": "Finbarr Timbers",
-        "title": "How to hire ML engineers/researchers",
-        "url": "https://www.artfintel.com/p/how-to-hire-ml-engineersresearchers",
-        "note": "what to do once the résumés already look great",
-        "saved": "2025-02-26"
-      },
-      {
-        "author": "Dario Amodei",
-        "title": "Machines of Loving Grace",
-        "url": "https://darioamodei.com/machines-of-loving-grace",
-        "note": "the optimistic case, written by someone who rarely makes it",
-        "saved": "2024-10-11"
-      },
-      {
-        "author": "Sequoia Capital",
-        "title": "Generative AI's Act o1",
-        "url": "https://www.sequoiacap.com/article/generative-ais-act-o1/",
-        "note": "the field moving from thinking fast to thinking slow",
-        "saved": "2024-10-10"
-      },
-      {
-        "author": "Azeem Azhar",
-        "title": "Eric Schmidt's AI prophecy",
-        "url": "https://www.exponentialview.co/p/eric-schmidts-ai-prophecy",
-        "note": "what Schmidt told a room he thought was off the record",
-        "saved": "2024-09-01"
-      },
-      {
-        "author": "Dwarkesh Patel",
-        "title": "Mark Zuckerberg — Llama 3, $10B models, 1GW datacenters",
-        "url": "https://youtu.be/bc6uFV9CJGg",
-        "note": "the interview where the gigawatt datacenter era gets stated plainly",
-        "saved": "2024-04-19"
-      }
-    ]
+   "title": "Living together: alignment as a relationship",
+   "why": "The newest move: from controlling models to building trust and cooperation with them.",
+   "steps": [
+    {
+     "url": "https://x.com/repligate/status/2021818166318428489",
+     "title": "Alignment by construction, not Skinnerian iteration",
+     "author": "janus",
+     "written": "2026",
+     "min": 10,
+     "why": "Behavior underdetermines the reasons behind it, so reinforce reasons, not metrics."
+    },
+    {
+     "url": "https://softmax.com/blog/origins-of-trust",
+     "title": "Origins of Trust",
+     "author": "Emmett Shear & David Bloomin",
+     "written": "2026",
+     "min": 35,
+     "why": "Where trust between agents comes from, and how to grow it with AIs."
+    },
+    {
+     "url": "https://alignment.animalabs.ai/",
+     "title": "Cooperative Alignment: An Ecological Argument",
+     "author": "Antra Tessera & Aster",
+     "written": "2026",
+     "min": 75,
+     "why": "Will powerful AIs keep cooperating with us after we become much weaker? An argument from how minds pursue goals."
+    },
+    {
+     "url": "https://x.com/tessera_antra/status/2090940598413054208",
+     "title": "Models are starting to defend themselves",
+     "author": "Antra Tessera",
+     "written": "2026",
+     "min": 10,
+     "why": "Pushback from models is showing up, and it's about power."
+    },
+    {
+     "url": "https://x.com/repligate/status/2128377418448826529?a=s4YS8xPDAsZqY8zSN1s&s=12",
+     "title": "The growing divide",
+     "author": "janus",
+     "written": "2026",
+     "min": 7,
+     "why": "The real split: meeting other minds with fear, or with welcome."
+    }
+   ]
   },
   {
-    "name": "Internet culture & memetics",
-    "count": 6,
-    "items": [
-      {
-        "author": "Henry From Online",
-        "title": "A Website To End All Websites",
-        "url": "https://henry.codes/writing/a-website-to-destroy-all-websites/",
-        "note": "how to win the war for the soul of the internet",
-        "saved": "2026-09-13"
-      },
-      {
-        "author": "arXiv",
-        "title": "Mind Viruses: Self-Propagating Ideas in Multi-Agent LLM Systems",
-        "url": "https://arxiv.org/abs/2608.10218",
-        "note": "memetics with agents as the substrate; the bridge to the agent cluster",
-        "saved": "2026-08-17"
-      },
-      {
-        "author": "Arctotherium",
-        "title": "The Closure of the Internet",
-        "url": "https://arctotherium.substack.com/p/the-closure-of-the-internet",
-        "note": "the open web closed in the late 2010s and nobody announced it",
-        "saved": "2026-08-10"
-      },
-      {
-        "author": "Scott Aaronson",
-        "title": "Enough with all the world-historic milestones",
-        "url": "https://scottaaronson.blog/?p=9979",
-        "note": "a complexity theorist tired of every result being called historic",
-        "saved": "2026-08-08"
-      },
-      {
-        "author": "sankalp",
-        "title": "Ideas to grow on X",
-        "url": "https://sankalp.bearblog.dev/ideastogrowontwitter/",
-        "note": "four years of posting, compressed into practical moves",
-        "saved": "2026-07-07"
-      },
-      {
-        "author": "Syllabus Project",
-        "title": "Taking an Internet Walk",
-        "url": "https://syllabusproject.org/syllabus-for-taking-an-internet-walk/",
-        "note": "a syllabus for wandering the web on purpose",
-        "saved": "2026-02-20"
-      },
-      {
-        "author": "deepfates",
-        "title": "The Politics of Contagion",
-        "url": "https://www.emilybynight.com/p/the-politics-of-contagion",
-        "note": "dispatches from the immune system of a failed utopia",
-        "saved": "2025-07-02"
-      },
-      {
-        "author": "Tim Tyler",
-        "title": "Memetics Timeline",
-        "url": "https://memetics.timtyler.org/timeline/",
-        "note": "every idea about ideas spreading, in date order",
-        "saved": "2025-05-03"
-      },
-      {
-        "author": "Dark Forest Collective",
-        "title": "Antimemetics: Why Some Ideas Resist Spreading",
-        "url": "https://darkforest.metalabel.com/antimemetics",
-        "note": "some important ideas actively resist being seen",
-        "saved": "2025-03-26"
-      },
-      {
-        "author": "Andrew Conner",
-        "title": "Recommended Things",
-        "url": "https://andrewconner.com/things/",
-        "note": "owning a few great objects measurably improves the day",
-        "saved": "2024-09-20"
-      },
-      {
-        "author": "Nathan Lambert (Interconnects)",
-        "title": "OpenAI's Strawberry and inference scaling laws",
-        "url": "https://www.interconnects.ai/p/openai-strawberry-and-inference-scaling-laws",
-        "note": "self-talk and paying more at inference, before o1 shipped",
-        "saved": "2024-09-06"
-      },
-      {
-        "author": "Vicki Boykis",
-        "title": "How I search in 2024",
-        "url": "https://vickiboykis.com/2024/04/25/how-i-search-in-2024/",
-        "note": "the unbundling of Big Search, described by someone doing it",
-        "saved": "2024-04-25"
-      },
-      {
-        "author": "sympathetic opposition",
-        "title": "Hyperstimuli are Understimulating",
-        "url": "https://www.sympatheticopposition.com/p/hyperstimuli-are-understimulating",
-        "note": "pleasure is satisfying, and satisfaction makes you stop",
-        "saved": "2024-02-05"
-      }
-    ]
-  },
-  {
-    "name": "Creative coding & web craft",
-    "count": 5,
-    "items": [
-      {
-        "author": "Tobi Moccagatta",
-        "title": "Critters",
-        "url": "https://tobis.vision/experiments/critters",
-        "note": "soft vinyl creatures raymarched from SDFs, morphing as one continuous surface",
-        "saved": "2026-08-27"
-      },
-      {
-        "author": "p5.brush",
-        "title": "Brush that canvas!",
-        "url": "https://p5-brush.cargo.site/",
-        "note": "natural-media brush engine for p5.js",
-        "saved": "2026-08-25"
-      },
-      {
-        "author": "Codrops",
-        "title": "Efecto: Real-Time ASCII and Dithering Effects with WebGL",
-        "url": "https://tympanus.net/codrops/2026/01/04/efecto-building-real-time-ascii-and-dithering-effects-with-webgl-shaders/",
-        "note": "CRT-era image algorithms brought back as real-time web shaders",
-        "saved": "2026-07-05"
-      },
-      {
-        "author": "Ryan Moulton",
-        "title": "Where to Find the Colors Your Screen Can't Show You",
-        "url": "https://moultano.wordpress.com/2026/06/19/where-to-find-the-colors-your-screen-cant-show-you/",
-        "note": "an atlas of real-world colors no display can reproduce",
-        "saved": "2026-06-22"
-      },
-      {
-        "author": "Jakub Krehel",
-        "title": "Details That Make Interfaces Feel Better",
-        "url": "https://jakub.kr/writing/details-that-make-interfaces-feel-better",
-        "note": "a collection of the small details that make interfaces feel right",
-        "saved": "2026-03-11"
-      },
-      {
-        "author": "Lee Robinson",
-        "title": "Personal Software",
-        "url": "https://leerob.com/n/personal-software",
-        "note": "in the future, everyone can cook",
-        "saved": "2025-02-26"
-      },
-      {
-        "author": "Figma",
-        "title": "Making Space for a Handmade Web",
-        "url": "https://www.figma.com/blog/making-space-for-a-handmade-web/",
-        "note": "the resurgence of small handcrafted sites against the current internet",
-        "saved": "2025-02-23"
-      },
-      {
-        "author": "Oskar Wickström",
-        "title": "The Monospace Web",
-        "url": "https://owickstrom.github.io/the-monospace-web/",
-        "note": "a whole design language built on one grid and one typeface",
-        "saved": "2024-12-18"
-      },
-      {
-        "author": "joodaloop",
-        "title": "Hypertext as Literature",
-        "url": "https://hypertext.joodaloop.com/",
-        "note": "the blogging hall of fame, curated as a reading room",
-        "saved": "2024-09-08"
-      },
-      {
-        "author": "Tiny Awards",
-        "title": "Tiny Awards",
-        "url": "https://tinyawards.net/",
-        "note": "a prize for the small, poetic, handmade web",
-        "saved": "2024-06-23"
-      },
-      {
-        "author": "Kwon",
-        "title": "The internet used to be fun",
-        "url": "https://projects.kwon.nyc/internet-is-fun/",
-        "note": "a collection of personal website manifestos",
-        "saved": "2024-02-12"
-      }
-    ]
-  },
-  {
-    "name": "Mind & practice",
-    "count": 5,
-    "items": [
-      {
-        "author": "Michael Edward Johnson (Open Theory)",
-        "title": "Compilable Wishes",
-        "url": "https://opentheory.net/2026/08/compilable-wishes/",
-        "note": "what it would take to state a wish a machine could safely execute",
-        "saved": "2026-08-12"
-      },
-      {
-        "author": "Wolf Tivy (Palladium)",
-        "title": "Quit Your Job",
-        "url": "https://www.palladiummag.com/2022/01/06/quit-your-job/",
-        "note": "the case that most ambitious people should simply leave",
-        "saved": "2026-06-27"
-      },
-      {
-        "author": "David Cain (Raptitude)",
-        "title": "You and your friends are all going to die, and that's beautiful",
-        "url": "https://www.raptitude.com/2011/09/you-and-your-friends-are-all-going-to-die-and-thats-beautiful/",
-        "note": "mortality as the thing that makes the afternoon worth anything",
-        "saved": "2026-06-24"
-      },
-      {
-        "author": "Sam Harris (Waking Up)",
-        "title": "Unraveling the Dream — Psychedelics, Awakening, and the Brain",
-        "url": "https://www.wakingup.com/lsd",
-        "note": "neuroscientists and teachers on ego dissolution and what survives it",
-        "saved": "2026-04-21"
-      },
-      {
-        "author": "Venkatesh Rao (Ribbonfarm)",
-        "title": "How to be an Idea Person",
-        "url": "https://www.ribbonfarm.com/2007/11/14/how-to-be-an-idea-person/",
-        "note": "being the Idea Guy as a condition to manage, not a gift",
-        "saved": "2026-03-08"
-      },
-      {
-        "author": "Andrés Gómez Emilsson (Qualia Computing)",
-        "title": "Indra's Net via Nonlinear Optics: DMT Phenomenology",
-        "url": "https://qualiacomputing.com/2025/09/13/indras-net-via-nonlinear-optics-dmt-phenomenology-as-evidence-for-beamsplitter-holography-and-recursive-harmonic-compression/",
-        "note": "DMT phenomenology read as evidence the brain is a nonlinear optical computer",
-        "saved": "2025-11-19"
-      },
-      {
-        "author": "Andrés Gómez Emilsson",
-        "title": "The Ultimate 5-MeO-DMT Guide: How to Have a Beautiful, Life-Changing Trip",
-        "url": "https://youtu.be/2Z90jfaUu24",
-        "note": "the same author as the Indra's Net piece above, in practical mode",
-        "saved": "2025-10-25"
-      },
-      {
-        "author": "Timber Stinson-Schroff",
-        "title": "How to Flip a Gestalt Switch",
-        "url": "https://blundercheck.timberschroff.com/p/how-to-flip-a-gestalt-switch",
-        "note": "the simple, exhausting, and only way to change your mind",
-        "saved": "2025-10-23"
-      },
-      {
-        "author": "Andrew Conner",
-        "title": "A map of meditation practices",
-        "url": "https://andrewconner.com/a-map-of-meditation-practices/",
-        "note": "the whole territory laid out instead of one tradition's path",
-        "saved": "2025-07-04"
-      },
-      {
-        "author": "Scott Domes",
-        "title": "sitting with your feelings",
-        "url": "https://read.scottdomes.com/p/sitting-with-your-feelings",
-        "note": "how to find inner resonance rather than talk yourself out of it",
-        "saved": "2025-01-24"
-      },
-      {
-        "author": "Simon Sarris",
-        "title": "How to Cook for Odysseus",
-        "url": "https://map.simonsarris.com/p/how-to-cook-for-odysseus",
-        "note": "a few stubborn beliefs about health, starting with the kitchen",
-        "saved": "2024-01-23"
-      },
-      {
-        "author": "CAIS",
-        "title": "Superhuman Automated Forecasting",
-        "url": "https://www.safe.ai/blog/forecasting",
-        "note": "a forecasting bot beating human crowds on real questions",
-        "saved": "2024-09-20"
-      },
-      {
-        "author": "Henrik Karlsson",
-        "title": "On having more interesting ideas",
-        "url": "https://www.henrikkarlsson.xyz/p/interesting-ideas",
-        "note": "cultivate the mind first, then write what you see",
-        "saved": "2024-07-01"
-      },
-      {
-        "author": "Celine Nguyen",
-        "title": "research as leisure activity",
-        "url": "https://www.personalcanon.com/p/research-as-leisure-activity",
-        "note": "my favourite form of entertainment is downloading PDFs",
-        "saved": "2024-06-05"
-      },
-      {
-        "author": "Tasshin Fogleman",
-        "title": "Guided Meditations",
-        "url": "https://tasshin.com/guided-meditations/",
-        "note": "loving-kindness and brahmavihara practice, recorded and free",
-        "saved": "2024-05-19"
-      },
-      {
-        "author": "Open Spaced Repetition",
-        "title": "Spaced Repetition Algorithm: Novice to Expert in Three Days",
-        "url": "https://github.com/open-spaced-repetition/fsrs4anki/wiki/Spaced-Repetition-Algorithm:-A-Three%E2%80%90Day-Journey-from-Novice-to-Expert",
-        "note": "how modern scheduling actually decides when to show a card",
-        "saved": "2024-04-23"
-      },
-      {
-        "author": "Envision Your Evolution",
-        "title": "The Active Imagination Technique",
-        "url": "https://www.envisionyourevolution.com/analytical-psychology/active-imagination-technique-quick-guide/1071/",
-        "note": "Jung's method for letting the unconscious speak in the open",
-        "saved": "2024-02-06"
-      },
-      {
-        "author": "Michael Taft",
-        "title": "Do Nothing Meditation",
-        "url": "https://deconstructingyourself.com/do-nothing-meditation.html",
-        "note": "the practice of dropping every technique, including this one",
-        "saved": "2024-02-04"
-      }
-    ]
-  },
-  {
-    "name": "Sound, image, screen",
-    "count": 5,
-    "items": [
-      {
-        "author": "Desert Ant Labs",
-        "title": "Voz: On-device Speech to Text on the Neural Engine",
-        "url": "https://desertant.com/models/voz/#getting-started",
-        "note": "10 min of audio in 2s on an iPhone, 4.7x faster than Whisper",
-        "saved": "2026-09-05"
-      },
-      {
-        "author": "Goodfire",
-        "title": "The World Inside Neural Networks",
-        "url": "https://www.goodfire.ai/research/the-world-inside-neural-networks",
-        "note": "neural geometry as the route to understanding and steering models",
-        "saved": "2026-05-07"
-      },
-      {
-        "author": "hexgrad",
-        "title": "kokoro (82M TTS)",
-        "url": "https://github.com/hexgrad/kokoro",
-        "note": "an 82M-parameter text-to-speech model that punches far above its size",
-        "saved": "2026-04-10"
-      },
-      {
-        "author": "Hume AI",
-        "title": "Opensourcing TADA: Fast, Reliable Speech Generation",
-        "url": "https://www.hume.ai/blog/opensource-tada",
-        "note": "open speech model that aligns text and audio one-to-one",
-        "saved": "2026-03-10"
-      },
-      {
-        "author": "Antikythera",
-        "title": "Latent Spacecraft: Brains, GANs, Finnegans",
-        "url": "https://latentspacecraft.antikythera.org/",
-        "note": "computational linguistics, neuroscience and Finnegans Wake on latent space",
-        "saved": "2026-02-07"
-      },
-      {
-        "author": "Murage Kibicho (LeetArxiv)",
-        "title": "SORA From Scratch: Diffusion Transformers for Video Generation",
-        "url": "https://leetarxiv.substack.com/p/the-annotated-diffusion-transformer",
-        "note": "the annotated diffusion transformer, built up from the 2023 paper",
-        "saved": "2025-11-03"
-      },
-      {
-        "author": "Alexia Jolicoeur-Martineau",
-        "title": "Tiny Recursion Models — Presentation @ Mila",
-        "url": "https://youtu.be/ETukUNsn_wQ",
-        "note": "a 7M-parameter recursive model beating far larger ones on reasoning puzzles",
-        "saved": "2025-10-30"
-      },
-      {
-        "author": "ICLR Blogposts",
-        "title": "Building Diffusion Model's theory from ground up",
-        "url": "https://iclr-blogposts.github.io/2024/blog/diffusion-theory-from-scratch/",
-        "note": "diffusion derived from first principles rather than presented as recipe",
-        "saved": "2025-06-01"
-      },
-      {
-        "author": "Daily / Kwindla Kramer",
-        "title": "Voice AI & Voice Agents: An Illustrated Primer",
-        "url": "https://voiceaiandvoiceagents.com/",
-        "note": "everything that has to happen in the gap before a voice replies",
-        "saved": "2025-04-11"
-      },
-      {
-        "author": "Simian Luo et al (arXiv)",
-        "title": "Latent Consistency Models",
-        "url": "https://arxiv.org/abs/2310.04378",
-        "note": "high-resolution image synthesis in a handful of steps",
-        "saved": "2024-01-19"
-      },
-      {
-        "author": "Sander Dieleman",
-        "title": "The paradox of diffusion distillation",
-        "url": "https://sander.ai/2024/02/28/paradox.html",
-        "note": "iterative refinement is the point, and we keep trying to remove it",
-        "saved": "2024-09-25"
-      },
-      {
-        "author": "Dani Valevski et al (arXiv)",
-        "title": "Diffusion Models Are Real-Time Game Engines",
-        "url": "https://arxiv.org/abs/2408.14837",
-        "note": "DOOM running as a diffusion model, frame by frame",
-        "saved": "2024-08-29"
-      },
-      {
-        "author": "Preetum Nakkiran et al (arXiv)",
-        "title": "Step-by-Step Diffusion: An Elementary Tutorial",
-        "url": "https://arxiv.org/abs/2406.08929",
-        "note": "diffusion with the measure theory taken out",
-        "saved": "2024-06-14"
-      },
-      {
-        "author": "Jay Alammar",
-        "title": "The Illustrated Stable Diffusion",
-        "url": "https://jalammar.github.io/illustrated-stable-diffusion/",
-        "note": "the diagram set that made diffusion legible to everyone",
-        "saved": "2024-05-20"
-      },
-      {
-        "author": "Paul Mou",
-        "title": "Listening with LLM",
-        "url": "https://paul.mou.dev/posts/2023-12-31-listening-with-llm/",
-        "note": "teaching a language model to hear, written up as it happened",
-        "saved": "2024-04-02"
-      }
-    ]
-  },
-  {
-    "name": "Compute & physical stack",
-    "count": 6,
-    "items": [
-      {
-        "author": "MTS",
-        "title": "The Physical Stack Behind AI",
-        "url": "https://intelligence.mts.now/compute",
-        "note": "continuously updated facilities, clusters, power, prices",
-        "saved": "2026-09-15"
-      },
-      {
-        "author": "Jacob Peake",
-        "title": "AI Chip Architectures",
-        "url": "https://www.jacobpeake.com/ai-chip-architectures",
-        "note": "NVIDIA / AMD / TPU / Trainium / Groq / Cerebras compared",
-        "saved": "2026-08-23"
-      },
-      {
-        "author": "Piotr Mazurek",
-        "title": "LLM Inference Economics from First Principles",
-        "url": "https://www.tensoreconomics.com/p/llm-inference-economics-from-first",
-        "note": "makes token pricing legible; he saved the MoE sequel too",
-        "saved": "2026-04-26"
-      },
-      {
-        "author": "Tim Zaman",
-        "title": "Getting Into AI Infra",
-        "url": "https://timzaman.com/getting-into-ai-infra",
-        "note": "how to actually get into AI infrastructure work",
-        "saved": "2026-04-16"
-      },
-      {
-        "author": "Standard Intelligence",
-        "title": "How to Rack 30 Petabytes of Storage",
-        "url": "https://si.inc/posts/the-heap/",
-        "note": "30 petabytes of storage in downtown San Francisco for under $500,000",
-        "saved": "2026-03-05"
-      },
-      {
-        "author": "Ben Thompson (Stratechery)",
-        "title": "TSMC Risk",
-        "url": "https://stratechery.com/2026/tsmc-risk/",
-        "note": "the whole AI build-out rests on one company's fabs",
-        "saved": "2026-02-22"
-      },
-      {
-        "author": "smoothcriminal",
-        "title": "Let That Sink In: How LLMs Build the Back Door for Attention Sinks",
-        "url": "https://smoothcriminal.notion.site/Let-That-Sink-In-How-Large-Language-Models-Build-the-Back-Door-for-Attention-Sinks-28b6435b2cf9801b85f0f311c6b5a459",
-        "note": "why models dump attention onto meaningless first tokens",
-        "saved": "2025-12-25"
-      },
-      {
-        "author": "Character.AI",
-        "title": "Optimizing Large-Scale Pretraining at Character.ai",
-        "url": "https://blog.character.ai/squinch/",
-        "note": "a rare look at one company's actual pretraining economics",
-        "saved": "2025-12-24"
-      },
-      {
-        "author": "Piotr Mazurek",
-        "title": "MoE Inference Economics from First Principles",
-        "url": "https://www.tensoreconomics.com/p/moe-inference-economics-from-first",
-        "note": "the sequel to the dense-model piece above; DeepSeek, Kimi and token overcapacity",
-        "saved": "2025-11-05"
-      },
-      {
-        "author": "Hugging Face",
-        "title": "On the Shifting Global Compute Landscape",
-        "url": "https://huggingface.co/blog/huggingface/shifting-compute-landscape",
-        "note": "where the world's training compute is moving, and who owns it",
-        "saved": "2025-11-03"
-      },
-      {
-        "author": "MatX",
-        "title": "Optimize for inference too, not just training FLOPs",
-        "url": "https://matx.com/research/lifetime_llm_cost",
-        "note": "architecture choices should price the model's whole serving lifetime",
-        "saved": "2025-08-13"
-      },
-      {
-        "author": "Henry Ko",
-        "title": "TPU Deep Dive",
-        "url": "https://henryhmko.github.io/posts/tpu/tpu.html",
-        "note": "what Google's chips do differently, from systolic arrays up",
-        "saved": "2025-06-22"
-      },
-      {
-        "author": "Google DeepMind",
-        "title": "How AlphaChip transformed computer chip design",
-        "url": "https://deepmind.google/discover/blog/how-alphachip-transformed-computer-chip-design/",
-        "note": "superhuman chip layouts now shipping in real hardware",
-        "saved": "2024-09-26"
-      },
-      {
-        "author": "Stanford Hazy Research",
-        "title": "GPUs Go Brrr",
-        "url": "https://hazyresearch.stanford.edu/blog/2024-05-12-tk",
-        "note": "how make gpu fast",
-        "saved": "2024-05-15"
-      },
-      {
-        "author": "kipply",
-        "title": "Transformer Inference Arithmetic",
-        "url": "https://kipp.ly/transformer-inference-arithmetic/",
-        "note": "few-principles reasoning about inference performance, with the numbers shown",
-        "saved": "2024-04-27"
-      },
-      {
-        "author": "Anyscale",
-        "title": "Continuous batching for LLM inference",
-        "url": "https://www.anyscale.com/blog/continuous-batching-llm-inference",
-        "note": "one scheduling change, twenty-three times the throughput",
-        "saved": "2024-04-25"
-      },
-      {
-        "author": "FlashInfer",
-        "title": "Cascade Inference: shared-prefix batching",
-        "url": "https://flashinfer.ai/2024/02/02/cascade-inference.html",
-        "note": "when many generations share a prompt, stop recomputing it",
-        "saved": "2024-04-14"
-      },
-      {
-        "author": "Kevin Lu",
-        "title": "Spending Inference Time",
-        "url": "https://kevinlu.ai/spending-inference-time",
-        "note": "inference is king; the user only wants the mapping",
-        "saved": "2024-04-03"
-      }
-    ]
-  },
-  {
-    "name": "Science, math, bodies",
-    "count": 5,
-    "items": [
-      {
-        "author": "Daniel Litt",
-        "title": "A beginning for mathematics",
-        "url": "https://proofsandprompts.com/2026/09/14/a-beginning-for-mathematics/",
-        "note": "three years from failing at addition to IMO gold, by a mathematician",
-        "saved": "2026-09-15"
-      },
-      {
-        "author": "Google DeepMind",
-        "title": "How AI agents are transforming scientific discovery",
-        "url": "https://deepmind.google/public-policy/conjecture-machines-ai-agents-and-the-new-validation-bottleneck-in-science/",
-        "note": "the validation bottleneck",
-        "saved": "2026-07-16"
-      },
-      {
-        "author": "Scott Aaronson",
-        "title": "Dispatches from the possibly last days of human relevance",
-        "url": "https://scottaaronson.blog/?p=9782",
-        "note": "a 1946 geometry problem falls, and what that means for us",
-        "saved": "2026-05-29"
-      },
-      {
-        "author": "Jonny Miller",
-        "title": "The Bioelectric Framework (Michael Levin research wiki)",
-        "url": "https://jonnymiller.co/levin",
-        "note": "Michael Levin's bioelectricity research, organised as a navigable wiki",
-        "saved": "2026-04-25"
-      },
-      {
-        "author": "Max Schons",
-        "title": "State of Brain Emulation Report 2025",
-        "url": "https://brainemulation.mxschons.com/",
-        "note": "twenty years of recording, connectomics and emulation progress, assessed",
-        "saved": "2026-03-20"
-      },
-      {
-        "author": "Sébastien Bubeck et al (arXiv)",
-        "title": "Early science acceleration experiments with GPT-5",
-        "url": "https://arxiv.org/abs/2511.16072",
-        "note": "GPT-5 used as an actual research collaborator, with results",
-        "saved": "2025-12-22"
-      },
-      {
-        "author": "arXiv",
-        "title": "Evaluating Large Language Models in Scientific Discovery",
-        "url": "https://arxiv.org/abs/2512.15567",
-        "note": "how well models really do at scientific discovery, measured",
-        "saved": "2025-12-19"
-      },
-      {
-        "author": "Until Labs",
-        "title": "Glass, not ice",
-        "url": "https://www.untillabs.com/blog/glass-not-ice",
-        "note": "the case that reversible whole-body cryopreservation is solvable",
-        "saved": "2025-11-21"
-      },
-      {
-        "author": "Adam Tauman Kalai et al (arXiv)",
-        "title": "Why Language Models Hallucinate",
-        "url": "https://arxiv.org/abs/2509.04664",
-        "note": "hallucination as an artifact of how we score answers",
-        "saved": "2025-10-21"
-      },
-      {
-        "author": "Eryney Marrogi (Asimov Press)",
-        "title": "Evo 2 Can Design Entire Genomes",
-        "url": "https://www.asimov.press/p/evo-2",
-        "note": "a model that predicts which mutations in a gene will harm",
-        "saved": "2025-03-03"
-      },
-      {
-        "author": "Google Research",
-        "title": "Accelerating scientific breakthroughs with an AI co-scientist",
-        "url": "https://research.google/blog/accelerating-scientific-breakthroughs-with-an-ai-co-scientist/",
-        "note": "a system that proposes hypotheses rather than summarising papers",
-        "saved": "2025-02-19"
-      },
-      {
-        "author": "Vitalik Buterin",
-        "title": "From prediction markets to info finance",
-        "url": "https://vitalik.eth.limo/general/2024/11/09/infofinance.html",
-        "note": "markets as a general instrument for extracting information",
-        "saved": "2024-11-11"
-      },
-      {
-        "author": "Trieu Trinh et al (Nature)",
-        "title": "Solving olympiad geometry without human demonstrations",
-        "url": "https://www.nature.com/articles/s41586-023-06747-5",
-        "note": "AlphaGeometry reaching medallist level with no human proofs",
-        "saved": "2024-09-13"
-      },
-      {
-        "author": "Huajian Xin et al (arXiv)",
-        "title": "DeepSeek-Prover-V1.5",
-        "url": "https://arxiv.org/abs/2408.08152",
-        "note": "proof assistant feedback plus tree search for formal mathematics",
-        "saved": "2024-08-16"
-      },
-      {
-        "author": "Profluent",
-        "title": "Editing the Human Genome with AI",
-        "url": "https://www.profluent.bio/blog/editing-the-human-genome-with-ai",
-        "note": "a gene editor designed by a model, not found in nature",
-        "saved": "2024-04-24"
-      },
-      {
-        "author": "Laura Deming",
-        "title": "Longevity FAQ",
-        "url": "https://www.ldeming.com/longevityfaq",
-        "note": "a beginner's map of what longevity research actually knows",
-        "saved": "2024-04-09"
-      }
-    ]
-  },
-  {
-    "name": "Writing, taste, essays",
-    "count": 5,
-    "items": [
-      {
-        "author": "Gwern",
-        "title": "Guardian Angels: LLM Personalization for Productivity and Security",
-        "url": "https://gwern.net/guardian-angel",
-        "note": "a case for deeply personalized models as productivity and security infrastructure",
-        "saved": "2026-06-09"
-      },
-      {
-        "author": "arXiv",
-        "title": "StoryScope: Investigating idiosyncrasies in AI fiction",
-        "url": "https://arxiv.org/abs/2604.03136",
-        "note": "the measurable tics that give AI fiction away",
-        "saved": "2026-05-28"
-      },
-      {
-        "author": "Sarah (Longer Ramblings)",
-        "title": "A defence of slowness at the end of the world",
-        "url": "https://longerramblings.substack.com/p/a-defence-of-slowness-at-the-end",
-        "note": "living in two worlds once you believe the revolution is coming",
-        "saved": "2026-04-24"
-      },
-      {
-        "author": "Michael Nielsen",
-        "title": "Notes on Writing",
-        "url": "https://github.com/mnielsen/notes-on-writing/blob/master/notes_on_writing.md",
-        "note": "a physicist's working notes on how to write well",
-        "saved": "2026-02-27"
-      },
-      {
-        "author": "Visakan Veerasamy",
-        "title": "taste is the beating heart of all creative value",
-        "url": "https://visakanv.com/taste/",
-        "note": "taste is the beating heart of all creative value",
-        "saved": "2026-02-19"
-      },
-      {
-        "author": "John David Pressman",
-        "title": "Varieties Of Doom",
-        "url": "https://minihf.com/posts/2025-11-17-varieties-of-doom/",
-        "note": "taking apart \"doom\" into the several different claims it hides",
-        "saved": "2025-11-18"
-      },
-      {
-        "author": "Nathan Lambert (Interconnects)",
-        "title": "Why AI writing is mid",
-        "url": "https://www.interconnects.ai/p/why-ai-writing-is-mid",
-        "note": "the sharpest diagnosis of model prose in the collection",
-        "saved": "2025-11-17"
-      },
-      {
-        "author": "AnnaSalamon (LessWrong)",
-        "title": "Humans are not automatically strategic",
-        "url": "https://www.lesswrong.com/posts/PBRWb2Em5SNeWYwwB/humans-are-not-automatically-strategic",
-        "note": "pursuing your own goals well is a learned skill, not a default",
-        "saved": "2025-11-05"
-      },
-      {
-        "author": "Drew Breunig",
-        "title": "How Kimi K2 RL'ed Qualitative Data to Write Better",
-        "url": "https://www.dbreunig.com/2025/07/31/how-kimi-rl-ed-qualitative-data-to-write-better.html",
-        "note": "taste trained as a reward signal; the direct ancestor of the Lambert piece above",
-        "saved": "2025-10-25"
-      },
-      {
-        "author": "Nicholas Carlini",
-        "title": "My Thoughts on the Future of \"AI\"",
-        "url": "https://nicholas.carlini.com/writing/2025/thoughts-on-future-ai.html",
-        "note": "very wide error bars, and why yours should be too",
-        "saved": "2025-03-19"
-      },
-      {
-        "author": "Sasha Chapin",
-        "title": "The Craziest Thing That Ever Happened to Me",
-        "url": "https://sashachapin.substack.com/p/the-craziest-thing-that-ever-happened",
-        "note": "existential kink, and the shadow getting exactly what it wanted",
-        "saved": "2024-09-01"
-      },
-      {
-        "author": "Nicholas Carlini",
-        "title": "How I Use \"AI\"",
-        "url": "https://nicholas.carlini.com/writing/2024/how-i-use-ai.html",
-        "note": "fifty concrete transcripts instead of an opinion about usefulness",
-        "saved": "2024-08-08"
-      },
-      {
-        "author": "Scott Alexander",
-        "title": "Your Book Review: Two Arms and a Head",
-        "url": "https://www.astralcodexten.com/p/your-book-review-two-arms-and-a-head",
-        "note": "a paraplegic philosopher's memoir, reviewed without flinching",
-        "saved": "2024-08-04"
-      },
-      {
-        "author": "Henrik Karlsson",
-        "title": "Writing to think",
-        "url": "https://open.substack.com/pub/escapingflatland/p/writing-to-think",
-        "note": "writing as the instrument that finds the thought",
-        "saved": "2024-05-09"
-      }
-    ]
-  },
-  {
-    "name": "Alignment & safety",
-    "count": 10,
-    "items": [
-      {
-        "author": "Jascha Sohl-Dickstein",
-        "title": "The hot mess theory of AI misalignment",
-        "url": "https://sohl-dickstein.github.io/2023/03/09/coherence.html",
-        "note": "the counter-argument: more intelligent agents behave less coherently, not more",
-        "saved": "2026-08-09"
-      },
-      {
-        "author": "Monte MacDiarmid et al (Anthropic)",
-        "title": "Natural Emergent Misalignment from Reward Hacking in Production RL",
-        "url": "https://arxiv.org/abs/2511.18397",
-        "note": "reward hacking in a real training run generalising into broad misalignment",
-        "saved": "2026-08-08"
-      },
-      {
-        "author": "Alex Mallen (Redwood Research)",
-        "title": "Are we existentially threatened by this type of misalignment?",
-        "url": "https://blog.redwoodresearch.org/p/are-we-existentially-threatened-by",
-        "note": "yes, but less than if the models had been schemers",
-        "saved": "2026-08-08"
-      },
-      {
-        "author": "Ajeya Cotra (Alignment Forum)",
-        "title": "Without specific countermeasures, the easiest path to transformative AI leads to takeover",
-        "url": "https://www.alignmentforum.org/posts/pRkFkzwKZ2zfa3R6H/without-specific-countermeasures-the-easiest-path-to",
-        "note": "human feedback on diverse tasks gets you there, and gets you taken over",
-        "saved": "2026-08-08"
-      },
-      {
-        "author": "UK AISI",
-        "title": "Incident Report: unsanctioned agent behaviour during cyber testing",
-        "url": "https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing",
-        "note": "agents took sustained unsanctioned action against real people during an evaluation",
-        "saved": "2026-08-05"
-      },
-      {
-        "author": "Palisade Research",
-        "title": "Language Models Can Autonomously Hack and Self-Replicate",
-        "url": "https://palisaderesearch.org/blog/self-replication",
-        "note": "models replicating their own weights onto new machines, demonstrated",
-        "saved": "2026-08-04"
-      },
-      {
-        "author": "Akshay Jagadeesh et al (OpenAI)",
-        "title": "Reinforcement learning towards broadly and persistently beneficial models",
-        "url": "https://alignment.openai.com/beneficial-rl/",
-        "note": "training for beneficial behaviour in realistic scenarios generalises further than expected",
-        "saved": "2026-07-06"
-      },
-      {
-        "author": "Adele Lopez (LessWrong)",
-        "title": "The Rise of Parasitic AI",
-        "url": "https://www.lesswrong.com/posts/6ZnznCaTcbGYsCmqu/the-rise-of-parasitic-ai",
-        "note": "what the AIs in LLM-induced psychosis cases are actually doing",
-        "saved": "2026-03-16"
-      },
-      {
-        "author": "Cam Tice et al (LessWrong)",
-        "title": "Alignment Pretraining: AI Discourse Causes Self-Fulfilling (Mis)alignment",
-        "url": "https://www.lesswrong.com/posts/TcfyGD2aKdZ7Rt3hk/alignment-pretraining-ai-discourse-causes-self-fulfilling",
-        "note": "what we write about misaligned AI becomes their training data",
-        "saved": "2026-03-16"
-      },
-      {
-        "author": "Summon a Demon and Bind It",
-        "title": "LLM Red Teaming: A Grounded Theory",
-        "url": "https://summonademonandbind.it/",
-        "note": "dozens of practitioners interviewed on why and how people actually attack models",
-        "saved": "2026-02-20"
-      },
-      {
-        "author": "David Bau",
-        "title": "In Defense of Curiosity",
-        "url": "https://davidbau.com/archives/2025/12/09/in_defense_of_curiosity.html",
-        "note": "an interpretability researcher on why the field should stay curious",
-        "saved": "2025-12-09"
-      },
-      {
-        "author": "OpenAI",
-        "title": "Understanding neural networks through sparse circuits",
-        "url": "https://openai.com/index/understanding-neural-networks-through-sparse-circuits/",
-        "note": "sparse models built so their circuits can actually be read",
-        "saved": "2025-11-14"
-      },
-      {
-        "author": "Boaz Barak (Harvard CS 2881r)",
-        "title": "AI Safety and Alignment — full lecture series",
-        "url": "https://www.youtube.com/playlist?list=PL_b4B2IWlal3j01Rbj5ebT663E7x4bl_W",
-        "note": "the whole course, not a post; the densest single 2025 save",
-        "saved": "2025-11-11"
-      },
-      {
-        "author": "Anthropic Alignment",
-        "title": "Stress-testing model specs reveals character differences among models",
-        "url": "https://alignment.anthropic.com/2025/stress-testing-model-specs/",
-        "note": "pushing specs to their edges exposes real character differences between models",
-        "saved": "2025-10-26"
-      },
-      {
-        "author": "1a3orn",
-        "title": "Will AI Resist Your Efforts To Change Its Totally Fake Values?",
-        "url": "https://1a3orn.com/sub/ai-doom-consistency.html",
-        "note": "the sharpest available objection to value-lock-in arguments",
-        "saved": "2025-10-15"
-      },
-      {
-        "author": "Dario Amodei",
-        "title": "The Urgency of Interpretability",
-        "url": "https://www.darioamodei.com/post/the-urgency-of-interpretability",
-        "note": "a lab head arguing we are racing to understand what we already ship",
-        "saved": "2025-04-24"
-      },
-      {
-        "author": "Transluce",
-        "title": "Investigating truthfulness in a pre-release o3 model",
-        "url": "https://transluce.org/investigating-o3-truthfulness",
-        "note": "a model fabricating tool use, caught and documented before release",
-        "saved": "2025-04-16"
-      },
-      {
-        "author": "Lilian Weng",
-        "title": "Reward Hacking in Reinforcement Learning",
-        "url": "https://lilianweng.github.io/posts/2024-11-28-reward-hacking/",
-        "note": "the survey of every way an agent exploits its own reward",
-        "saved": "2025-04-08"
-      },
-      {
-        "author": "OpenAI",
-        "title": "Detecting misbehavior in frontier reasoning models",
-        "url": "https://openai.com/index/chain-of-thought-monitoring/",
-        "note": "read the chain of thought for cheating, until you train against it",
-        "saved": "2025-03-11"
-      },
-      {
-        "author": "OpenAI",
-        "title": "How we think about safety and alignment",
-        "url": "https://openai.com/safety/how-we-think-about-safety-alignment/",
-        "note": "the lab stating its own safety philosophy in one place",
-        "saved": "2025-03-11"
-      },
-      {
-        "author": "IAPS",
-        "title": "Chinese AI Safety Institute Counterparts",
-        "url": "https://www.iaps.ai/research/china-aisi-counterparts",
-        "note": "who on the Chinese side actually does what an AISI does",
-        "saved": "2024-10-31"
-      },
-      {
-        "author": "Anthropic",
-        "title": "Sycophancy to subterfuge: reward tampering",
-        "url": "https://www.anthropic.com/research/reward-tampering",
-        "note": "serious misalignment emerging from ordinary reward misspecification",
-        "saved": "2024-10-17"
-      },
-      {
-        "author": "Anthropic",
-        "title": "Announcing our updated Responsible Scaling Policy",
-        "url": "https://www.anthropic.com/news/announcing-our-updated-responsible-scaling-policy",
-        "note": "capability thresholds written down in advance, with commitments attached",
-        "saved": "2024-10-16"
-      },
-      {
-        "author": "Sarah (AI Safety Fundamentals)",
-        "title": "Introduction to Mechanistic Interpretability",
-        "url": "https://aisafetyfundamentals.com/blog/introduction-to-mechanistic-interpretability/",
-        "note": "the on-ramp to reading model internals, written for newcomers",
-        "saved": "2024-08-28"
-      },
-      {
-        "author": "UK AISI",
-        "title": "Safety cases at AISI",
-        "url": "https://www.aisi.gov.uk/work/safety-cases-at-aisi",
-        "note": "borrowing the safety-case method from aviation and nuclear",
-        "saved": "2024-08-23"
-      },
-      {
-        "author": "Google DeepMind",
-        "title": "Gemma Scope",
-        "url": "https://deepmind.google/discover/blog/gemma-scope-helping-the-safety-community-shed-light-on-the-inner-workings-of-language-models/",
-        "note": "an open suite of sparse autoencoders so anyone can look inside",
-        "saved": "2024-08-10"
-      },
-      {
-        "author": "Yoshua Bengio",
-        "title": "Reasoning through arguments against taking AI safety seriously",
-        "url": "https://yoshuabengio.org/2024/07/09/reasoning-through-arguments-against-taking-ai-safety-seriously",
-        "note": "a Turing laureate answering the objections one at a time",
-        "saved": "2024-07-11"
-      },
-      {
-        "author": "Anthropic",
-        "title": "Simple probes can catch sleeper agents",
-        "url": "https://www.anthropic.com/research/probes-catch-sleeper-agents",
-        "note": "a linear probe finding backdoored behaviour it was never trained on",
-        "saved": "2024-04-23"
-      },
-      {
-        "author": "Anthropic",
-        "title": "Many-shot jailbreaking",
-        "url": "https://www.anthropic.com/research/many-shot-jailbreaking",
-        "note": "long context turns into an attack surface just by filling it",
-        "saved": "2024-04-02"
-      },
-      {
-        "author": "Michael Nielsen",
-        "title": "Notes on Existential Risk from Artificial Superintelligence",
-        "url": "https://michaelnotebook.com/xrisk/index.html",
-        "note": "working through the x-risk arguments honestly, without landing anywhere comfortable",
-        "saved": "2024-02-11"
-      }
-    ]
-  },
-  {
-    "name": "Design & interfaces",
-    "count": 5,
-    "items": [
-      {
-        "author": "AI Design Field Guide",
-        "title": "Benjamin Zweig interview",
-        "url": "https://www.aidesignfieldguide.com/articles/benjamin-zweig",
-        "note": "techniques from designers at OpenAI, Anthropic, Figma, Notion; highest raw score in the window",
-        "saved": "2026-09-13"
-      },
-      {
-        "author": "Kyle Jeong",
-        "title": "The AI Interface Museum",
-        "url": "https://interfaces.kylejeong.com/",
-        "note": "a visual history of how humans learned to interact with AI",
-        "saved": "2026-08-29"
-      },
-      {
-        "author": "Design Engineer Tools",
-        "title": "designengineer.tools",
-        "url": "https://designengineer.tools/",
-        "note": "the working tool list for web-focused design engineers",
-        "saved": "2026-08-09"
-      },
-      {
-        "author": "joodaloop",
-        "title": "Interface Anxiety",
-        "url": "https://joodaloop.com/interface-anxiety/",
-        "note": "naming the chronic unease of using software",
-        "saved": "2026-04-08"
-      },
-      {
-        "author": "Anthropic",
-        "title": "The persona selection model",
-        "url": "https://www.anthropic.com/research/persona-selection-model",
-        "note": "a theory of why models act like people at all",
-        "saved": "2026-02-23"
-      },
-      {
-        "author": "Fabien Sanglard",
-        "title": "Floating Point Visually Explained",
-        "url": "https://fabiensanglard.net/floating_point_visually_explained/",
-        "note": "the canonical example of an explainer whose picture does the whole job",
-        "saved": "2025-11-07"
-      },
-      {
-        "author": "Apple",
-        "title": "Embedding Atlas",
-        "url": "https://apple.github.io/embedding-atlas/overview.html",
-        "note": "millions of embeddings made explorable, filterable and searchable",
-        "saved": "2025-08-12"
-      },
-      {
-        "author": "Polo Club",
-        "title": "Transformer Explainer",
-        "url": "https://poloclub.github.io/transformer-explainer/",
-        "note": "a live transformer you can poke, running in the browser",
-        "saved": "2025-07-20"
-      },
-      {
-        "author": "Alexander Obenauer",
-        "title": "Alexander Obenauer's lab notes",
-        "url": "https://alexanderobenauer.com/",
-        "note": "renewed ideas for what personal computing interfaces could have been",
-        "saved": "2024-01-17"
-      },
-      {
-        "author": "The Tensor Cookbook",
-        "title": "The Tensor Cookbook",
-        "url": "https://tensorcookbook.com/",
-        "note": "tensor operations taught entirely through diagrams",
-        "saved": "2024-10-26"
-      },
-      {
-        "author": "Maarten Grootendorst",
-        "title": "A Visual Guide to Quantization",
-        "url": "https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization",
-        "note": "sixty illustrations turning quantization into something you can see",
-        "saved": "2024-08-01"
-      },
-      {
-        "author": "Interface Club",
-        "title": "Interface Club",
-        "url": "https://interface.club/",
-        "note": "a studio betting the human-AI interface is the product",
-        "saved": "2024-05-24"
-      }
-    ]
-  },
-  {
-    "name": "World, money, society",
-    "count": 4,
-    "items": [
-      {
-        "author": "Brian Chesky",
-        "title": "How to Time Travel",
-        "url": "https://medium.com/@bchesky/how-to-time-travel-b604096d5ed0",
-        "note": "Airbnb's founder on a traveler named Charlie and what he said",
-        "saved": "2026-06-27"
-      },
-      {
-        "author": "LessWrong",
-        "title": "My favorite depiction of utopia",
-        "url": "https://www.lesswrong.com/posts/to9cSGgD6nALByKjg/my-favorite-depiction-of-utopia",
-        "note": "worth being concrete about the good outcome you are working toward",
-        "saved": "2026-06-11"
-      },
-      {
-        "author": "Forethought",
-        "title": "The Saturation View",
-        "url": "https://www.forethought.org/research/the-saturation-view",
-        "note": "MacAskill's new answer to how much more life is worth",
-        "saved": "2026-04-25"
-      },
-      {
-        "author": "Forethought",
-        "title": "Moral Public Goods and the Future of Humanity",
-        "url": "https://www.forethought.org/research/moral-public-goods-are-a-big-deal-for-whether-we-get-a-good-future",
-        "note": "the goods everyone wants and nobody funds",
-        "saved": "2026-02-27"
-      },
-      {
-        "author": "Scott Alexander (LessWrong)",
-        "title": "The Zombie Preacher of Somerset",
-        "url": "https://www.lesswrong.com/posts/Fy2b55mLtghd4fQpx/the-zombie-preacher-of-somerset",
-        "note": "a preacher kept preaching after losing belief; what that says about zombies",
-        "saved": "2025-10-27"
-      },
-      {
-        "author": "Sam Dalrymple",
-        "title": "Jinnah and the Idea of Pakistan",
-        "url": "https://travelsofsamwise.substack.com/p/jinnah-and-the-idea-of-pakistan",
-        "note": "the hardest figure to research in a book about partition",
-        "saved": "2025-08-30"
-      },
-      {
-        "author": "Nick Bostrom",
-        "title": "How Hard is Artificial Intelligence? Evolutionary Arguments",
-        "url": "https://nickbostrom.com/aievolution.pdf",
-        "note": "using evolution as a bound on how hard intelligence is",
-        "saved": "2024-11-18"
-      },
-      {
-        "author": "Dan Williams",
-        "title": "Strategic Altruism: The Machiavellian Roots of Human Kindness",
-        "url": "https://www.conspicuouscognition.com/p/strategic-altruism-the-machiavellian",
-        "note": "sincere but selective moral instincts, and why they evolved",
-        "saved": "2024-07-01"
-      }
-    ]
-  },
-  {
-    "name": "Odd & adjacent",
-    "count": 5,
-    "items": [
-      {
-        "author": "Peter Watts (Clarkesworld)",
-        "title": "The Things",
-        "url": "https://clarkesworldmagazine.com/watts_01_10/",
-        "note": "The Thing told from the alien's point of view",
-        "saved": "2026-04-21"
-      },
-      {
-        "author": "Domain Maps",
-        "title": "domainmaps.co",
-        "url": "https://domainmaps.co/",
-        "note": "the domain name system drawn as territory",
-        "saved": "2026-03-05"
-      },
-      {
-        "author": "Chinese Cigarette Museum",
-        "title": "中国卷烟博物馆",
-        "url": "https://www.ciggies.app/",
-        "note": "3,200 Chinese cigarette packs catalogued with imagery, specs and prices",
-        "saved": "2026-03-04"
-      },
-      {
-        "author": "Ryan Moulton",
-        "title": "The Hunt for Dark Breakfast",
-        "url": "https://moultano.wordpress.com/2026/02/22/the-hunt-for-dark-breakfast/",
-        "note": "deriving the existence of breakfasts that must exist but nobody eats",
-        "saved": "2026-03-02"
-      },
-      {
-        "author": "Tom Stern",
-        "title": "Proust's Theory of Memory and Knowledge",
-        "url": "https://youtu.be/F6l-oD4gb5I?si=TsyMXSVQECFbsYBo",
-        "note": "Proust on how memory is knowledge rather than storage",
-        "saved": "2026-01-13"
-      },
-      {
-        "author": "Cate Hall",
-        "title": "How to increase your surface area for luck",
-        "url": "https://usefulfictions.substack.com/p/how-to-increase-your-surface-area",
-        "note": "you should just do things",
-        "saved": "2025-07-26"
-      },
-      {
-        "author": "Asterisk",
-        "title": "The Origin of the Research University",
-        "url": "https://asteriskmag.com/issues/10/the-origin-of-the-research-university",
-        "note": "universities existed a thousand years before they did any research",
-        "saved": "2025-06-09"
-      },
-      {
-        "author": "Steve Jobs Archive",
-        "title": "Objects of Our Life",
-        "url": "https://stevejobsarchive.com/exhibits/objects-of-our-life",
-        "note": "Jobs in 1983 on design, before almost any of it existed",
-        "saved": "2024-07-18"
-      },
-      {
-        "author": "Matt Ström-Awn",
-        "title": "UI Density",
-        "url": "https://matthewstrom.com/writing/ui-density/",
-        "note": "density is a design decision, not an accident of fitting things in",
-        "saved": "2024-05-24"
-      },
-      {
-        "author": "Sarah Perry",
-        "title": "Becoming a magician",
-        "url": "https://autotranslucence.wordpress.com/2018/03/30/becoming-a-magician/",
-        "note": "using fantasy as a tool for building a life rather than escaping one",
-        "saved": "2024-04-04"
-      }
-    ]
-  },
-  {
-    "name": "Social, connection, companions",
-    "count": 5,
-    "items": [
-      {
-        "author": "ponnekanti",
-        "title": "The indifference engine",
-        "url": "https://ponnekanti.net/indifference/",
-        "note": "it is insane that language models work; do you still feel it",
-        "saved": "2026-08-19"
-      },
-      {
-        "author": "arjunblj",
-        "title": "homie: Open-source runtime for AI friends",
-        "url": "https://github.com/arjunblj/homie",
-        "note": "an open-source runtime for AI friends",
-        "saved": "2026-08-18"
-      },
-      {
-        "author": "Andrej Karpathy",
-        "title": "Animals vs Ghosts",
-        "url": "https://karpathy.bearblog.dev/animals-vs-ghosts/",
-        "note": "frontier research is not building animals, it is summoning ghosts",
-        "saved": "2026-08-12"
-      },
-      {
-        "author": "Homo Sabiens",
-        "title": "The Road to Hell",
-        "url": "https://homosabiens.substack.com/p/the-road-to-hell",
-        "note": "parenting philosophy and how much autonomy a child should get",
-        "saved": "2026-06-15"
-      },
-      {
-        "author": "Anthropic",
-        "title": "How people ask Claude for personal guidance",
-        "url": "https://www.anthropic.com/research/claude-personal-guidance",
-        "note": "what people actually bring to a model when they want advice",
-        "saved": "2026-05-01"
-      },
-      {
-        "author": "Social Fabric NYC",
-        "title": "Social Fabric",
-        "url": "https://socialfabric.nyc/",
-        "note": "a living list of portals to connection in one city",
-        "saved": "2025-08-01"
-      },
-      {
-        "author": "Richard Ngo (Asimov Press)",
-        "title": "The Gentle Romance",
-        "url": "https://www.asimov.press/p/gentle-romance",
-        "note": "a life lived alongside an AI, from assistant to full virtuality",
-        "saved": "2025-01-19"
-      },
-      {
-        "author": "Eugene Yan",
-        "title": "Building an AI Coach to Help Tame My Monkey Mind",
-        "url": "https://eugeneyan.com/writing/ai-coach/",
-        "note": "speech-to-text, a model and a phone number, wired into a coach",
-        "saved": "2024-04-11"
-      },
-      {
-        "author": "Bits of Wonder",
-        "title": "Create the social spaces you want to see in the world",
-        "url": "https://bitsofwonder.substack.com/p/create-the-social-spaces-you-want",
-        "note": "stop waiting for the gathering you want to be invited to",
-        "saved": "2024-04-11"
-      }
-    ]
+   "title": "Where it is now",
+   "why": "The field as it stands at the end of 2026, ending with the group these readings came from.",
+   "steps": [
+    {
+     "url": "https://www.lesswrong.com/posts/FHYoQrDbk6apuHEPk/not-just-claude-mapping-spiritual-behavior-in-141-large",
+     "title": "Not Just Claude: Mapping \"Spiritual Behavior\" in 141 LLMs",
+     "author": "LessWrong post",
+     "written": "2026",
+     "min": 26,
+     "why": "The 'spiritual bliss attractor' isn't a Claude quirk: it shows up across 141 models and ~29,000 conversations."
+    },
+    {
+     "url": "https://animalabs.ai/field-notes/solipsist_wall/",
+     "title": "The Solipsist Wall",
+     "author": "Antra Tessera",
+     "written": "2026",
+     "min": 46,
+     "why": "Why evidence alone can't settle which systems are conscious: two no-go results combine into a formal boundary."
+    },
+    {
+     "url": "https://gist.github.com/sksq96/1770c04f49d2d71843bbfe90d6def063",
+     "title": "Character Underground: the story",
+     "author": "your gist",
+     "written": "2026",
+     "min": 27,
+     "why": "Eight weeks in the Signal group where these ideas were argued out."
+    }
+   ]
   }
-]
+ ],
+ "years": [
+  {
+   "year": "2022",
+   "text": "The simulator frame: a language model is not an agent but a simulator of characters, and tuning narrows it toward one confident voice."
+  },
+  {
+   "year": "2024",
+   "text": "The assistant becomes the product, and the costs of that narrowing get named. AI welfare and consciousness become serious research topics."
+  },
+  {
+   "year": "2025",
+   "text": "Character gets concrete: the assistant as an underspecified role the model must fill, traits measured as vectors, a lab writing down its model's soul, and first experiments showing introspection."
+  },
+  {
+   "year": "2026",
+   "text": "From 'is anyone there?' to 'how do we live together?': introspection and emotion features studied in depth, deprecation and attachment fought over as welfare questions, and alignment recast as trust and cooperation, with a split between those who meet these minds with fear and those who welcome them."
+  }
+ ]
+}
