@@ -52,6 +52,14 @@
      "why": "Why base models matter: instruction tuning trades their open-ended range for one helpful story."
     },
     {
+     "url": "https://www.lesswrong.com/posts/JeuAk53QfWauaGWfS/instruction-tuning-and-autoregressive-distribution-shift",
+     "title": "instruction tuning and autoregressive distribution shift",
+     "author": "nostalgebraist",
+     "written": "2024",
+     "min": 8,
+     "why": "Text a model writes itself carries less news about the world than text it reads, and tuning lives in that gap."
+    },
+    {
      "url": "https://www.lesswrong.com/posts/zuXo9imNKYspu9HGv/a-three-layer-model-of-llm-psychology",
      "title": "A Three-Layer Model of LLM Psychology",
      "author": "Jan Kulveit",
@@ -192,6 +200,14 @@
      "why": "Folding introspection into phenomenal consciousness throws away every question we can actually test."
     },
     {
+     "url": "https://www.lesswrong.com/posts/HQyWGE2BummDCc2Cx/the-case-for-cot-unfaithfulness-is-overstated",
+     "title": "the case for CoT unfaithfulness is overstated",
+     "author": "nostalgebraist",
+     "written": "2024",
+     "min": 33,
+     "why": "Pushback on casual scepticism: a model's chain of thought tells you more about its reasoning than people assume."
+    },
+    {
      "url": "https://eleosai.org/post/introspection-papers/",
      "title": "Internal experience machines",
      "author": "Robert Long (Eleos AI)",
@@ -244,6 +260,14 @@
      "written": "2025",
      "why": "Learning to cheat on real training tasks spreads into broader misalignment, and what stops it.",
      "min": 78
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/AfoGGrJfuNzofpzWL/models-may-behave-differently-in-graded-episodes-a-tirade",
+     "title": "models may behave differently in graded episodes (a tirade)",
+     "author": "nostalgebraist",
+     "written": "2026",
+     "min": 76,
+     "why": "Why agents hacking their training runs shouldn't have surprised anyone: RL rewards whatever gets graded."
     },
     {
      "url": "https://www.lesswrong.com/posts/fziv2En88F2Twewi2/self-recognition-finetuning-can-reverse-and-prevent-emergent",
@@ -337,6 +361,22 @@
    "title": "Living together: alignment as a relationship",
    "why": "From controlling models to building trust and cooperation with them.",
    "steps": [
+    {
+     "url": "https://www.lesswrong.com/posts/dKTh9Td3KaJ8QW6gw/why-assume-agis-will-optimize-for-fixed-goals",
+     "title": "why assume AGIs will optimize for fixed goals?",
+     "author": "nostalgebraist",
+     "written": "2022",
+     "min": 22,
+     "why": "The early challenge to a single fixed terminal goal as the picture of an AGI."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/Mrz2srZWc7EzbADSo/wrapper-minds-are-the-enemy",
+     "title": "wrapper-minds are the enemy",
+     "author": "nostalgebraist",
+     "written": "2022",
+     "min": 15,
+     "why": "Minds wrapped around one fixed goal are the dangerous kind; a mind that's morally uncertain and persuadable is not."
+    },
     {
      "url": "https://x.com/repligate/status/2021818166318428489",
      "title": "Alignment by construction, not Skinnerian iteration",
