@@ -8,6 +8,8 @@ type Link = {
   url: string
   date: string
   description?: string
+  written?: string // when it was written: YYYY, YYYY-MM or YYYY-MM-DD
+  saved?: string // set in the by-written view, where date is the written date
 }
 
 function formatDate(raw: string) {
@@ -20,6 +22,13 @@ function formatDate(raw: string) {
   } catch {
     return ''
   }
+}
+
+// a written date at the precision we know it: "2019", "Jun 2024", "Jun 3, 2024"
+function writtenLabel(w: string) {
+  const [y, m, d] = w.split('-')
+  const mon = m ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1] : ''
+  return [mon && (d ? `${mon} ${+d},` : mon), y].filter(Boolean).join(' ')
 }
 
 const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']
@@ -52,7 +61,10 @@ function shortenUrl(url: string) {
 
 // same quiet style as the curated tab: plain title, one gray line under it, no rules between rows
 function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
-  const date = formatDate(link.date)
+  // saved and written dates both show when they're more than a month apart; in the by-written view, written leads
+  const date = link.saved ? writtenLabel(link.date) : formatDate(link.date)
+  const other = link.saved ? `saved ${formatDate(link.saved)} ${new Date(link.saved).getFullYear()}`
+    : link.written && Math.abs(+new Date(link.date) - +new Date(link.written)) > 31 * 864e5 ? `written ${writtenLabel(link.written)}` : ''
   const bare = link.title.startsWith('http')
   // a post on X is saved as "Post by @who on X": show its words, and who wrote it where the site goes
   const xp = link.title.match(/^Post by @(\w+) on X$/), post = xp && link.description
@@ -73,7 +85,7 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
           <div className="text-[15px] text-neutral-500 leading-snug line-clamp-1 break-words">{link.description.slice(0, 200)}</div>
         )}
         <div className="text-[15px] text-neutral-500 leading-snug truncate">
-          {date && `${date} · `}{host}
+          {date && `${date} · `}{other && `${other} · `}{host}
         </div>
       </div>
       <ListenButton url={link.url} title={title} />
@@ -87,6 +99,8 @@ export default function LinksClient() {
   const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [shuffled, setShuffled] = useState(false)
+  // by date written: the ideas' own timeline (links with a known written date, newest first, grouped by year)
+  const [byWritten, setByWritten] = useState(false)
   // draw the rows near the screen, and more as you scroll: thousands of rows at once is what made the page slow
   const [shown, setShown] = useState(120)
   const more = useRef<HTMLDivElement>(null)
@@ -159,9 +173,14 @@ export default function LinksClient() {
     </div>
   )
 
+  const view = useMemo(() => byWritten
+    ? allLinks.filter((l) => l.written).map((l) => ({ ...l, date: l.written!, saved: l.date })).sort((a, b) => (a.date < b.date ? 1 : -1))
+    : allLinks, [allLinks, byWritten])
+  const group = (l: Link) => (byWritten ? l.date.slice(0, 4) : monthLabel(l.date))
+  const week = (l: Link) => (byWritten ? '' : weekLabel(l.date))
   const monthCounts: Record<string, number> = {}, weekCounts: Record<string, number> = {}
-  for (const l of allLinks) {
-    const m = monthLabel(l.date), w = m + weekLabel(l.date)
+  for (const l of view) {
+    const m = group(l), w = m + week(l)
     if (m) monthCounts[m] = (monthCounts[m] || 0) + 1
     if (m) weekCounts[w] = (weekCounts[w] || 0) + 1
   }
@@ -182,25 +201,29 @@ export default function LinksClient() {
         </div>
       ) : (
         <div>
-          {allLinks.length > 0 && (
+          {view.length > 0 && (
             <div className="flex justify-between items-baseline pb-1">
               <span className="text-[15px] text-neutral-500">
-                {!shuffled && monthLabel(allLinks[0].date) && (
-                  <>{monthLabel(allLinks[0].date)} <span className="text-[13px]">· {monthCounts[monthLabel(allLinks[0].date)]}{loading ? '+' : ''}</span></>
+                {!shuffled && group(view[0]) && (
+                  <>{group(view[0])} <span className="text-[13px]">· {monthCounts[group(view[0])]}{loading ? '+' : ''}</span></>
                 )}
               </span>
-              <button
-                onClick={shuffled ? unshuffle : shuffle}
-                className="text-[14px] underline text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
-              >
-                {shuffled ? '↩ by date' : '⤮ shuffle'}
-              </button>
+              <span className="space-x-4 text-[14px] text-neutral-500">
+                <button onClick={() => { setByWritten(!byWritten); if (shuffled) unshuffle() }} className="underline hover:text-neutral-900 dark:hover:text-neutral-100">
+                  {byWritten ? 'by date saved' : 'by date written'}
+                </button>
+                {!byWritten && (
+                  <button onClick={shuffled ? unshuffle : shuffle} className="underline hover:text-neutral-900 dark:hover:text-neutral-100">
+                    {shuffled ? '↩ by date' : '⤮ shuffle'}
+                  </button>
+                )}
+              </span>
             </div>
           )}
-          {allLinks.slice(0, shown).map((l, i) => {
-            const m = monthLabel(l.date), w = weekLabel(l.date)
-            const prev = i > 0 ? monthLabel(allLinks[i - 1].date) : null
-            const prevW = i > 0 ? prev + weekLabel(allLinks[i - 1].date) : null
+          {view.slice(0, shown).map((l, i) => {
+            const m = group(l), w = week(l)
+            const prev = i > 0 ? group(view[i - 1]) : null
+            const prevW = i > 0 ? prev + week(view[i - 1]) : null
             return (
               <div key={l.url + i}>
                 {!shuffled && i > 0 && m && m !== prev && (
