@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { unstable_cache } from 'next/cache'
 import { PageHeading } from 'app/components/page-heading'
 import LinksClient from './links-client'
 import Curated from './curated'
@@ -25,26 +24,10 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: [ogUrl] },
 }
 
-// same rule as /api/links: every saved link with an http url. Cached for an hour (refreshed in the background):
-// walking every link in Convex on a render made cold loads take seconds
-const countLinks = unstable_cache(async () => {
-  try {
-    let n = 0, cursor: string | null = null
-    do {
-      const r = await fetch('https://pleasant-bobcat-119.convex.cloud/api/query', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: 'links:list', args: cursor ? { limit: 500, cursor } : { limit: 500 } }),
-      })
-      const v = (await r.json()).value
-      n += v.links.filter((l: { link?: string }) => l.link?.startsWith('http')).length
-      cursor = v.done ? null : v.cursor
-    } while (cursor)
-    return n
-  } catch {
-    return null
-  }
-}, ['links-count'], { revalidate: 3600 })
+// the list's own count (repeat saves shown once), read from the edge-cached /api/links; the page is static, an hour
+const countLinks = async () => {
+  try { return ((await (await fetch(`${baseUrl.replace(/\/$/, '')}/api/links?all=1`, { next: { revalidate: 3600 } })).json()).links as unknown[]).length } catch { return null }
+}
 
 export default async function Page() {
   const n = await countLinks()

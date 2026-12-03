@@ -4,6 +4,10 @@ const CONVEX_URL = 'https://pleasant-bobcat-119.convex.cloud'
 // links saved with no title (the url stood in) get the page's real title, fetched once into titles.json
 const TITLES: Record<string, string> = titles
 
+// a link saved twice shows once, the newest save: same url, ignoring tracking params, #, and a trailing /
+const key = (u: string) => { try { const x = new URL(u); [...x.searchParams.keys()].forEach((k) => /^(utm_\w+|s|ref|triedRedirect)$/.test(k) && x.searchParams.delete(k)); return (x.host.replace(/^www\./, '') + x.pathname).replace(/\/$/, '') + x.search } catch { return u } }
+const once = <T extends { url: string }>(ls: T[]) => { const seen = new Set<string>(); return ls.filter((l) => !seen.has(key(l.url)) && !!seen.add(key(l.url))) }
+
 async function page(cursor: string | null) {
   const resp = await fetch(`${CONVEX_URL}/api/query`, {
     method: 'POST',
@@ -29,10 +33,10 @@ export async function GET(request: Request) {
   try {
     const url = new URL(request.url)
     let p = await page(url.searchParams.get('cursor'))
-    if (!url.searchParams.get('all')) return Response.json(p, { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=600' } })
+    if (!url.searchParams.get('all')) return Response.json({ ...p, links: once(p.links) }, { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=600' } })
     const links = [...p.links]
     while (p.cursor) { p = await page(p.cursor); links.push(...p.links) }
-    return Response.json({ links, cursor: null }, { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=86400' } })
+    return Response.json({ links: once(links), cursor: null }, { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=86400' } })
   } catch (err: any) {
     return Response.json({ error: err.message || 'Internal error' }, { status: 500 })
   }
