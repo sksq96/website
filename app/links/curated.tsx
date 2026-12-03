@@ -40,18 +40,19 @@ function Offline({ urls }: { urls: string[] }) {
       // the site's fonts (Google Fonts css and its font files), so the read-along looks the same in the air
       const css = await (await keep(document.querySelector<HTMLLinkElement>('link[href^="https://fonts.googleapis.com"]')!.href)).text()
       for (const f of new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com[^)]+)\)/g)].map((m) => m[1]))) if (!(await cache.match(f))) await keep(f)
-      let done = 0, mb = 0
+      let done = 0, mb = 0, saved = 0
       for (const u of urls) {
         const id = await idOf(u), p = index[id]
         setState(`downloading ${done + 1} of ${urls.length} · ${mb} MB`)
         if (p) {
+          saved++
           if (!(await cache.match(`${BLOB}/${p}.mp3`))) await keep(`${BLOB}/${p}.mp3`)
           mb += Math.round(((await (await cache.match(`${BLOB}/${p}.mp3`))!.blob()).size) / 1e6)
           await keep(`${BLOB}/${p}.json`); await page(`/l/${id}`)
         }
         done++
       }
-      setState(`saved for offline ✓ · ${urls.length} reads · ${mb} MB`)
+      setState(`saved for offline ✓ · ${saved} reads · ${mb} MB`)
     } catch (e) { setState(`download stopped (${String(e).slice(0, 80)}): tap to resume`) }
   }
   return <button onClick={run} className="text-[15px] underline text-neutral-500 hover:text-[var(--fg)] cursor-pointer">{state || '⤓ download for offline'}</button>

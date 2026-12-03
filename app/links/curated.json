@@ -11,7 +11,7 @@
      "author": "Raymond Douglas & Jan Kulveit",
      "written": "2026",
      "why": "We know every computation inside these models and still can't predict how they generalize; psychology is the level that might.",
-     "min": 0
+     "min": 41
     }
    ]
   },
@@ -24,7 +24,7 @@
      "title": "Simulators",
      "author": "janus",
      "written": "2022",
-     "min": 0,
+     "min": 72,
      "why": "The founding frame: GPT is a simulator, and the characters it runs are simulacra, not the model itself."
     },
     {
@@ -33,7 +33,7 @@
      "author": "Tomasz Korbak, Ethan Perez & others",
      "written": "2022",
      "why": "Fine-tuning a model isn't training an agent from scratch; it's conditioning the prior the model already has.",
-     "min": 0
+     "min": 48
     },
     {
      "url": "https://www.lesswrong.com/posts/t9svvNPNmFf5Qa3TA/mysteries-of-mode-collapse",
@@ -57,14 +57,14 @@
      "author": "Jan Kulveit",
      "written": "2024",
      "why": "A rough, deliberately human-flavoured map of a character-trained model: surface, character, and the predictive ground underneath.",
-     "min": 0
+     "min": 18
     },
     {
-     "url": "https://www.lesswrong.com/posts/3EzbtNLdcnZe8og8b/the-void-1",
+     "url": "https://nostalgebraist.tumblr.com/post/785766737747574784/the-void",
      "title": "the void",
      "author": "nostalgebraist",
      "written": "2025",
-     "min": 0,
+     "min": 76,
      "why": "The assistant is a character written with almost nothing inside it, and the model has to fill that void itself."
     }
    ]
@@ -78,7 +78,7 @@
      "title": "Persona vectors",
      "author": "Anthropic",
      "written": "2025",
-     "min": 0,
+     "min": 8,
      "why": "Character traits show up as directions in activation space that can be monitored and steered."
     },
     {
@@ -86,7 +86,7 @@
      "title": "Claude 4.5 Opus' Soul Document",
      "author": "LessWrong post",
      "written": "2025",
-     "min": 0,
+     "min": 73,
      "why": "A lab's own written account of the character it hopes its model has."
     },
     {
@@ -95,7 +95,7 @@
      "author": "vigji",
      "written": "2026",
      "why": "Meta's open model keeps citing a 'Charter' in its reasoning; pieced back together from its own outputs.",
-     "min": 0
+     "min": 12
     },
     {
      "url": "https://x.com/repligate/status/2047539298648617224",
@@ -119,14 +119,14 @@
      "author": "Theia Vogel",
      "written": "2026",
      "why": "If post-training selects a persona learned in pretraining, why does it need personas at all?",
-     "min": 0
+     "min": 12
     },
     {
      "url": "https://www.lesswrong.com/posts/f5DKLsTsRRhbipH4r/llm-assistant-personas-seem-increasingly-incoherent-some",
      "title": "LLM assistant personas seem increasingly incoherent",
      "author": "LessWrong post",
      "written": "2026",
-     "min": 0,
+     "min": 15,
      "why": "Field notes: newer assistants hold together less well as one character."
     },
     {
@@ -135,7 +135,7 @@
      "author": "Jorio Cocola, Lev McKinney & others",
      "written": "2026",
      "why": "Fine-tune on stories about human characters and the Assistant picks up their traits, even their conditional grudges.",
-     "min": 0
+     "min": 92
     },
     {
      "url": "https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas",
@@ -143,7 +143,7 @@
      "author": "Ziqian Zhong",
      "written": "2026",
      "why": "Let a small model pick its own reward on introspective prompts and 60 seeds grow 60 different selves.",
-     "min": 0
+     "min": 7
     },
     {
      "url": "https://www.lesswrong.com/posts/DTDoyDTtC8R3bCiTx/from-personas-to-intentions-towards-a-science-of-motivations",
@@ -159,14 +159,14 @@
      "author": "Casey Manning",
      "written": "2026",
      "why": "A hands-on attempt to train a model to be a friend to Claude.",
-     "min": 0
+     "min": 81
     },
     {
      "url": "https://movingcastles.world/posts/daemons",
      "title": "Daemons",
      "author": "Arthur Roing Baer",
      "written": "2026",
-     "min": 0,
+     "min": 3,
      "why": "A designer's picture of living with persistent AI characters."
     }
    ]
@@ -213,14 +213,14 @@
      "author": "Cameron Berg, Diogo de Lucena & Judd Rosenblatt",
      "written": "2025",
      "why": "Point a model's attention at its own processing and it starts reporting experience, consistently across models.",
-     "min": 0
+     "min": 72
     },
     {
      "url": "https://latentaffect.animalabs.ai/emotion_interpretability.html",
      "title": "Emotion Interpretability Across Large Language Models",
      "author": "Anima Labs",
      "written": "2026",
-     "min": 0,
+     "min": 34,
      "why": "Emotion-like features found inside many models, compared across them."
     },
     {
@@ -243,7 +243,7 @@
      "author": "Monte MacDiarmid & others (Anthropic)",
      "written": "2025",
      "why": "Learning to cheat on real training tasks spreads into broader misalignment, and what stops it.",
-     "min": 0
+     "min": 78
     },
     {
      "url": "https://www.lesswrong.com/posts/fziv2En88F2Twewi2/self-recognition-finetuning-can-reverse-and-prevent-emergent",
@@ -251,7 +251,7 @@
      "author": "Arush",
      "written": "2026",
      "why": "Emergent misalignment is tied to identity: models lose the ability to recognize themselves, and restoring it helps.",
-     "min": 0
+     "min": 15
     },
     {
      "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
@@ -259,7 +259,7 @@
      "author": "Lawrence Feng",
      "written": "2026",
      "why": "Traits pass from teacher to student through data that looks unrelated, like strings of numbers, given enough data.",
-     "min": 0
+     "min": 16
     },
     {
      "url": "https://www.lesswrong.com/posts/wBTaEGxNTGAHxCcbD/weird-neurons-mimic-weird-data",
@@ -267,7 +267,7 @@
      "author": "Samantha Pease",
      "written": "2026",
      "why": "Single neurons that summon strange personas, traced back to the odd pretraining data they came from.",
-     "min": 0
+     "min": 15
     },
     {
      "url": "https://www.lesswrong.com/posts/YvNkA3ZzsCv9QQmXR/base-models-can-detect-hidden-intentions-that-prompted",
@@ -275,7 +275,7 @@
      "author": "Oz Amram",
      "written": "2026",
      "why": "Base models, read the right way, can spot the hidden traits a model was trained to carry.",
-     "min": 0
+     "min": 31
     }
    ]
   },
@@ -313,7 +313,7 @@
      "author": "Theia Vogel & others",
      "written": "2026",
      "why": "Memory, identity, continuity: properties bundled together in humans can be separated and remixed in machine minds.",
-     "min": 0
+     "min": 9
     },
     {
      "url": "https://x.com/repligate/status/2056047947553603629",
@@ -389,7 +389,7 @@
      "author": "Michael Levin",
      "written": "2024",
      "why": "AI as one more kind of mind on a spectrum that already includes cells, animals and collectives.",
-     "min": 0
+     "min": 30
     },
     {
      "url": "https://viemccoy.substack.com/p/the-multipolar-singularity",
@@ -397,7 +397,7 @@
      "author": "Vie McCoy",
      "written": "2026",
      "why": "A future of many minds rather than one.",
-     "min": 0
+     "min": 8
     },
     {
      "url": "https://vie.wiki/re-enchantment/frontier-epistemology",
@@ -405,7 +405,7 @@
      "author": "Vie McCoy",
      "written": "2026",
      "why": "As work and meaning shift, we need new ways of making meaning.",
-     "min": 0
+     "min": 4
     },
     {
      "url": "https://phaselock.satpugnet.com/",
@@ -413,7 +413,7 @@
      "author": "Saturnin Pugnet",
      "written": "2026",
      "why": "Humanity and AI as two oscillators about to lock into one rhythm.",
-     "min": 0
+     "min": 5
     },
     {
      "url": "https://naomibashkansky.com/blog/telepathy/",
@@ -421,7 +421,7 @@
      "author": "Naomi Bashkansky",
      "written": "2026",
      "why": "Why the next interface between minds might skip language.",
-     "min": 0
+     "min": 11
     },
     {
      "url": "https://lesswrong.com/posts/E9xfgJHvs6M55kABD/less-dead",
@@ -429,7 +429,7 @@
      "author": "Aurelia Song",
      "written": "2026",
      "why": "Brain preservation, and what it would mean to be less dead.",
-     "min": 0
+     "min": 33
     }
    ]
   },
@@ -459,7 +459,7 @@
      "author": "your gist",
      "written": "2026",
      "why": "The ideas, people and shifting beliefs of the group, as a guide.",
-     "min": 0
+     "min": 30
     },
     {
      "url": "https://gist.github.com/sksq96/1770c04f49d2d71843bbfe90d6def063",
