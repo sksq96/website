@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { list } from '@vercel/blob'
+import { unstable_cache } from 'next/cache'
 import { PageHeading } from 'app/components/page-heading'
 import LinksClient from './links-client'
 import Curated from './curated'
@@ -86,8 +87,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   }
 }
 
-// same rule as /api/links: every saved link with an http url
-async function countLinks() {
+// same rule as /api/links: every saved link with an http url. Cached for an hour (refreshed in the background): the
+// page renders per request (for ?play previews), and walking every link in Convex first made cold loads take seconds
+const countLinks = unstable_cache(async () => {
   try {
     let n = 0, cursor: string | null = null
     do {
@@ -104,7 +106,7 @@ async function countLinks() {
   } catch {
     return null
   }
-}
+}, ['links-count'], { revalidate: 3600 })
 
 export default async function Page() {
   const n = await countLinks()
