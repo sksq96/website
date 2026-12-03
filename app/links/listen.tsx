@@ -56,7 +56,8 @@ export function ListenButton({ url, title }: { url: string; title: string }) {
   const min = path?.match(/-(\d+)m$/)?.[1]
   return (
     <div className="shrink-0 mt-0.5 flex flex-col items-center gap-1">
-    <button onClick={() => window.dispatchEvent(new CustomEvent('listen:play', { detail: { url, title, id } }))}
+    {/* ▶ opens the essay's own page in a new tab (#play starts it there); not yet narrated, it narrates here */}
+    <button onClick={() => has ? window.open(`/l/${id}#play`, '_blank') : window.dispatchEvent(new CustomEvent('listen:play', { detail: { url, title, id } }))}
       aria-label={`listen to ${title}`} title={has ? 'listen' : 'narrate and listen'}
       className={`w-8 h-8 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 ${has ? 'bg-[var(--fg)] text-[var(--bg)]' : 'border border-neutral-400 dark:border-neutral-600 text-neutral-500'}`}>
       <Icon playing={now.url === url && now.playing} size={12} />
@@ -100,7 +101,7 @@ export function ListenBar() {
     const permalink = document.querySelector('[data-play]')?.getAttribute('data-play')
     loadIndex().then(() => {
       const path = permalink && ready.get(permalink)
-      if (path) fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => { start(x.url, x.title, permalink!, false); history.replaceState({ listen: 1 }, ''); setOpen(true) })
+      if (path) fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => { start(x.url, x.title, permalink!, location.hash === '#play'); history.replaceState({ listen: 1 }, '', location.pathname); setOpen(true) })
     })
 
     // play must start inside the tap, so a cached link sets src and plays synchronously
@@ -114,7 +115,7 @@ export function ListenBar() {
       a().src = `${BLOB}/${path}.mp3`
       a().currentTime = +(store('listen:' + url) || 0)
       a().playbackRate = +(store('listen:rate') || 1)
-      if (play) a().play()
+      if (play) a().play().catch(() => {}) // a new tab may need one tap first
       fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => {
         slugs.set(id, slugOf(x.title) || id)
         if (location.pathname === '/l/' + id) history.replaceState(history.state, '', '/l/' + slugs.get(id))
