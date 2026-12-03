@@ -56,6 +56,19 @@ async function reader(url: string, raw = false, html = ''): Promise<string> {
   // arXiv: the full paper (its html version, or the pdf when it has none), not the abstract page
   const ax = !raw && url.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d+\.\d+)/)
   if (ax) { const md = await reader(`https://arxiv.org/html/${ax[1]}`, true); return /returned error 4\d\d/.test(md) ? reader(`https://arxiv.org/pdf/${ax[1]}`, true) : md }
+  // a post on X: the reader gets a login wall, so read it through FxTwitter (free, public): the full text of long posts
+  // and X articles, the quoted post, and its images
+  const xs = url.match(/^https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/\w+\/status\/(\d+)/)
+  if (xs) {
+    const t = (await (await fetch(`https://api.fxtwitter.com/status/${xs[1]}`)).json()).tweet
+    if (!t) throw new Error('reader failed')
+    const img = (m?: { all?: { type: string; url: string }[] }) => (m?.all || []).filter((x) => x.type === 'photo').map((x) => `![](${x.url})`)
+    const art = t.article && [t.article.title && `# ${t.article.title}`, ...(t.article.content?.blocks || []).map((b: { text?: string }) => b.text)].filter(Boolean).join('\n\n')
+    const text = art || t.text || ''
+    const q = t.quote && [`Quoting ${t.quote.author.name} (@${t.quote.author.screen_name}):`, ...t.quote.text.split(/\n+/).map((l: string) => '> ' + l), ...img(t.quote.media)].join('\n\n')
+    const head = t.article?.title || text.split(/(?<=[.!?])\s|\n/)[0]
+    return `Title: ${head.length > 90 ? head.slice(0, 87).replace(/\s\S*$/, '') + '…' : head}\n\nMarkdown Content:\nBy ${t.author.name} (@${t.author.screen_name}), ${t.created_at}\n\n${text.split(/\n+/).join('\n\n')}\n\n${img(t.media).join('\n\n')}\n\n${q || ''}`
+  }
   const u = new URL(url) // tracking params only get in the reader's way
   for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|ref_src)/.test(k)) u.searchParams.delete(k)
   url = u.toString()
@@ -114,7 +127,7 @@ function shape(md: string, paras: string[]) {
 async function article(url: string, title0?: string, html = '') {
   // a failed model call is an error, not "no article"
   const md = await reader(url, false, html)
-  const title = title0 || md.match(/^Title: (.*)/m)?.[1].trim() || url
+  const title = (/^Post by @\w+ on X$/.test(title0 || '') ? '' : title0) || md.match(/^Title: (.*)/m)?.[1].trim() || url
   // long pages get cut short when cleaned in one go, so clean ~12k-character chunks in parallel and join them
   const body = md.split(/\nMarkdown Content:\n/)[1] || md, chunks: string[] = ['']
   for (const block of body.split(/\n\s*\n/)) {

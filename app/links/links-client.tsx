@@ -54,8 +54,10 @@ function shortenUrl(url: string) {
 function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
   const date = formatDate(link.date)
   const bare = link.title.startsWith('http')
-  const host = shortenUrl(link.url).split('/')[0]
-  const title = bare ? shortenUrl(link.title) : link.title
+  // a post on X is saved as "Post by @who on X": show its words, and who wrote it where the site goes
+  const xp = link.title.match(/^Post by @(\w+) on X$/), post = xp && link.description
+  const host = xp ? `@${xp[1]} on X` : shortenUrl(link.url).split('/')[0]
+  const title = post || (bare ? shortenUrl(link.title) : link.title)
   return (
     <div className="link-row py-[18px] flex gap-3 items-start">
       <div className="min-w-0 flex-1">
@@ -63,11 +65,11 @@ function LinkItem({ link, showDesc }: { link: Link; showDesc: boolean }) {
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className={`text-[17px] leading-snug underline decoration-neutral-400 dark:decoration-neutral-600 hover:decoration-current ${bare ? 'block truncate' : 'line-clamp-2 break-words'}`}
+          className={`text-[17px] leading-snug underline decoration-neutral-400 dark:decoration-neutral-600 hover:decoration-current ${bare ? 'block truncate' : post ? 'line-clamp-3 break-words' : 'line-clamp-2 break-words'}`}
         >
           {title}
         </a>
-        {showDesc && link.description && (
+        {showDesc && link.description && !post && (
           <div className="text-[15px] text-neutral-500 leading-snug line-clamp-1 break-words">{link.description.slice(0, 200)}</div>
         )}
         <div className="text-[15px] text-neutral-500 leading-snug truncate">
