@@ -183,7 +183,8 @@ async function authorOf(url: string) {
   if (!md) return ''
   // the reader's header lines (title, source url) help name a personal site's owner
   const a = await ask(`Who wrote this essay? Use the byline, the site it's on (a personal site's owner), or how the author describes themself. Reply with the author's full name only (comma-separated if several), or unknown.\n\n${md.slice(0, 6000)}\n…\n${md.slice(-3000)}`)
-  return /^unknown/i.test(a) ? '' : a.replace(/^by\s+/i, '')
+  const n = a.replace(/[*_]/g, '').trim() // a name, not "**unknown**" and a paragraph of reasoning
+  return /^unknown/i.test(n) || n.includes('\n') ? '' : n.replace(/^by\s+/i, '')
 }
 
 // not stated in the essay: check Wikipedia, their site's about page, or a web bio; if still not stated, infer he/she from a clearly gendered name (unknown only if ambiguous/pseudonymous).
