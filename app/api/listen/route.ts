@@ -17,6 +17,8 @@ const POOL: Record<string, string[]> = { she: ['eve', 'ara'], he: ['rex', 'leo']
 // a fixed pick from the pool per link, so essays by the same kind of author don't all sound alike
 const voiceFor = (pronoun: string, id: string) => { const p = POOL[pronoun] || POOL.unknown; return p[parseInt(id.slice(0, 6), 16) % p.length] }
 const VOICES = ['ara', 'eve', 'rex', 'leo', 'sal']
+// pronouns Shubham has told us, by X handle or author name (pseudonymous authors the page doesn't say for)
+const KNOWN: Record<string, string> = { repligate: 'she', janus: 'she', 'j⧉nus': 'she' }
 const IMG = /^!\[[^\]]*\]\(\S+\)$/ // an image block: shown in the read-along, never spoken
 const auth = () => ({ authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' })
 const idOf = (url: string) => createHash('sha1').update(url).digest('hex').slice(0, 16)
@@ -67,7 +69,7 @@ async function reader(url: string, raw = false, html = ''): Promise<string> {
     const text = art || t.text || ''
     const q = t.quote && [`Quoting ${t.quote.author.name} (@${t.quote.author.screen_name}):`, ...t.quote.text.split(/\n+/).map((l: string) => '> ' + l), ...img(t.quote.media)].join('\n\n')
     const head = t.article?.title || text.split(/(?<=[.!?])\s|\n/)[0]
-    return `Title: ${head.length > 90 ? head.slice(0, 87).replace(/\s\S*$/, '') + '…' : head}\n\nMarkdown Content:\nBy ${t.author.name} (@${t.author.screen_name}), ${t.created_at}\n\n${text.split(/\n+/).join('\n\n')}\n\n${img(t.media).join('\n\n')}\n\n${q || ''}`
+    return `Title: ${head.length > 90 ? head.slice(0, 87).replace(/\s\S*$/, '') + '…' : head}\n\nMarkdown Content:\nBy ${t.author.name} (@${t.author.screen_name}), ${t.created_at}. Bio: ${t.author.description || ''}\n\n${text.split(/\n+/).join('\n\n')}\n\n${img(t.media).join('\n\n')}\n\n${q || ''}`
   }
   const u = new URL(url) // tracking params only get in the reader's way
   for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|ref_src)/.test(k)) u.searchParams.delete(k)
@@ -366,6 +368,7 @@ export async function POST(req: Request) {
   const { title, kept } = art
   const look = 'md' in art ? shape(art.md, kept) : { links: old?.links || [], fmt: old?.fmt || [] }
   let author = who || art.author, pronoun = found || art.pronoun
+  pronoun = KNOWN[url.match(/(?:x|twitter)\.com\/(\w+)\/status/)?.[1].toLowerCase() || ''] || KNOWN[author.toLowerCase()] || pronoun
   if (!old && pronoun === 'unknown') {
     if (!author) author = await authorOf(url)
     pronoun = await authorPronoun(author, url)
