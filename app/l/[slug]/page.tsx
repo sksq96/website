@@ -73,7 +73,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (s && s !== slug && (await index()).bySlug[s] === f.id) permanentRedirect(`/l/${s}`)
   return (
     <section data-play={f.id} className="max-w-[40rem] mx-auto">
-      <h1 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] text-balance">{f.ep.title}</h1>
+      <h1 className={`text-center italic font-extrabold ${f.ep.title.length > 60 ? 'text-[clamp(28px,4vw,44px)] leading-[1.1]' : 'text-[clamp(40px,7vw,96px)] leading-[.9]'} [overflow-wrap:anywhere] tracking-[-.03em] text-balance`}>{f.ep.title}</h1>
       <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
         {f.ep.author && <>by {f.ep.author} · </>}<a href={f.ep.url} className="underline">{host(f.ep.url)}</a> · <a href="/links" className="underline">all links</a>
       </p>

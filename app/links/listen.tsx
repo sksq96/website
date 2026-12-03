@@ -184,7 +184,12 @@ export function ListenBar() {
       if (Date.now() > autoUntil.current) { setHidden(y > lastY && y > 80); userAt.current = Date.now() }
       lastY = y
     }
-    const pop = () => setOpen(!!history.state?.listen && location.pathname.startsWith('/l/'))
+    // leaving the read-along with nothing playing takes the bar away too (playing, it stays to keep listening)
+    const pop = () => {
+      const o = !!history.state?.listen && location.pathname.startsWith('/l/')
+      setOpen(o)
+      if (!o && a().paused && curUrl.current) { store('listen:' + curUrl.current, String(a().currentTime)); curUrl.current = ''; setCur(null) }
+    }
     addEventListener('scroll', scroll, { passive: true, capture: true })
     addEventListener('popstate', pop)
     return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop); removeEventListener('pagehide', keep); removeEventListener('keydown', key) }
@@ -272,7 +277,7 @@ export function ListenBar() {
       {open && cur && (
         <div className="listen-sheet px-5 md:px-6 pt-10 md:pt-14 pb-56">
           <div className="max-w-[40rem] mx-auto">
-            <h2 className="text-center italic font-extrabold text-[clamp(40px,7vw,96px)] leading-[.9] tracking-[-.03em] pb-[.12em] text-balance">{cur.title}</h2>
+            <h2 className={`text-center italic font-extrabold ${cur.title.length > 60 ? 'text-[clamp(28px,4vw,44px)] leading-[1.1]' : 'text-[clamp(40px,7vw,96px)] leading-[.9]'} [overflow-wrap:anywhere] tracking-[-.03em] pb-[.12em] text-balance`}>{cur.title}</h2>
             <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
               {ep?.author && <>by {ep.author} · </>}<a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
             </p>
