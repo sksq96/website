@@ -41,7 +41,7 @@ export default async function Page() {
         <Tabs
           tabs={[
             { id: 'all', panel: <LinksClient /> },
-            { id: 'curated', panel: <Curated /> },
+            { id: 'minds', panel: <Curated /> },
           ]}
         />
       </section>

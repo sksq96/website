@@ -11,7 +11,17 @@ const idOf = async (url: string) => [...new Uint8Array(await crypto.subtle.diges
 // 'offline' cache, which public/sw.js serves with no network (for a flight)
 function Offline({ urls }: { urls: string[] }) {
   const [state, setState] = useState('')
-  useEffect(() => { navigator.serviceWorker?.getRegistration().then((r) => r && caches.open('offline').then((c) => c.match('/api/listen')).then((m) => m && setState('saved for offline ✓ · tap to refresh'))) }, [])
+  // on open: how many of the narrated steps are already saved (new narrations since the last download show as missing)
+  useEffect(() => {
+    (async () => {
+      if (!(await navigator.serviceWorker?.getRegistration())) return
+      const cache = await caches.open('offline'), r = await fetch('/api/listen').catch(() => cache.match('/api/listen'))
+      const index: Record<string, string> = r ? await r.json() : {}
+      let have = 0, can = 0
+      for (const u of urls) { const id = await idOf(u); if (index[id]) { can++; if (await cache.match(`/l/${id}`)) have++ } }
+      if (have) setState(have === can ? `saved for offline ✓ · ${have} reads` : `${have} of ${can} saved for offline · tap to get the rest`)
+    })()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const run = async () => {
     try {
       await navigator.serviceWorker.register('/sw.js')
@@ -20,7 +30,9 @@ function Offline({ urls }: { urls: string[] }) {
       const keep = async (u: string) => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); await cache.put(u, new Response(await r.blob(), { headers: r.headers })); return (await cache.match(u))! }
       // a page, and the scripts and styles it loads
       const page = async (u: string) => {
-        const html = await (await keep(u)).text()
+        const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`)
+        const html = await r.text()
+        for (const k of new Set([u, r.url])) await cache.put(k, new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }))
         for (const a of new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1]))) if (!(await cache.match(a))) await keep(a)
       }
       const index: Record<string, string> = await (await keep('/api/listen')).json()
@@ -45,11 +57,11 @@ function Offline({ urls }: { urls: string[] }) {
   return <button onClick={run} className="text-[15px] underline text-neutral-500 hover:text-[var(--fg)] cursor-pointer">{state || '⤓ download for offline'}</button>
 }
 
-// a study path through one field: parts go from the big frame to concrete evidence, every step narrated (▶),
+// minds: a listening path through one field: parts go from the big frame to concrete evidence, every step narrated (▶),
 // and a year-by-year note on how the ideas moved
 type Step = { url: string; title: string; author: string; written: string; min: number; why: string }
 type Part = { title: string; why: string; steps: Step[] }
-type Path = { title: string; intro: string; parts: Part[]; years: { year: string; text: string }[] }
+type Path = { intro: string; parts: Part[]; years: { year: string; text: string }[] }
 
 const hrs = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`)
 
@@ -59,8 +71,7 @@ export default function Curated() {
   let n = 0
   return (
     <div>
-      <h2 className="font-bold text-[22px] leading-tight">{p.title}</h2>
-      <p className="text-[15px] text-neutral-500 mt-1 mb-4">{p.parts.flatMap((x) => x.steps).length} reads · {hrs(total)} of listening · <Offline urls={p.parts.flatMap((x) => x.steps.map((s) => s.url))} /></p>
+      <p className="text-[15px] text-neutral-500 mt-1 mb-4">{p.parts.flatMap((x) => x.steps).length} reads · {hrs(total)} · <Offline urls={p.parts.flatMap((x) => x.steps.map((s) => s.url))} /></p>
       <p className="text-[17px] leading-[1.5] mb-10">{p.intro}</p>
 
       {p.parts.map((part, pi) => (

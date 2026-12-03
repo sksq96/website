@@ -1,10 +1,23 @@
 {
- "title": "Minds in the machine: a 10-hour path",
- "intro": "What are language models, as minds? This path starts with the frames that made the question thinkable, moves through what training does to a model's character, then to the evidence about looking inward and feeling, to whether any of it matters morally, and ends where the conversation is now: alignment as a relationship. Each part gets more concrete. Press ▶ on any step to listen and read along.",
+ "intro": "What are language models, as minds? It starts with the frames that made the question thinkable, moves through what training does to a model's character, the evidence about introspection and feeling, the mechanics of how training shapes a self, whether any of it matters morally, and ends where the conversation is now: alignment as a relationship, and humans and AIs changing together.",
  "parts": [
   {
+   "title": "Start here",
+   "why": "What it means to study a language model's psychology at all.",
+   "steps": [
+    {
+     "url": "https://www.lesswrong.com/posts/EW8oncpXdanfjssZ3/a-brief-ish-introduction-to-lm-psychology",
+     "title": "A brief(ish) introduction to LM psychology",
+     "author": "Raymond Douglas & Jan Kulveit",
+     "written": "2026",
+     "why": "We know every computation inside these models and still can't predict how they generalize; psychology is the level that might.",
+     "min": 0
+    }
+   ]
+  },
+  {
    "title": "The frame: what a language model is",
-   "why": "Before asking whether there is someone there, get the picture right: a model that can play any character, and what post-training does to that range.",
+   "why": "A model that can play any character, and what post-training does to that range.",
    "steps": [
     {
      "url": "https://generative.ink/posts/simulators/",
@@ -13,6 +26,14 @@
      "written": "2022",
      "min": 0,
      "why": "The founding frame: GPT is a simulator, and the characters it runs are simulacra, not the model itself."
+    },
+    {
+     "url": "https://arxiv.org/abs/2205.11275",
+     "title": "RL with KL penalties is better viewed as Bayesian inference",
+     "author": "Tomasz Korbak, Ethan Perez & others",
+     "written": "2022",
+     "why": "Fine-tuning a model isn't training an agent from scratch; it's conditioning the prior the model already has.",
+     "min": 0
     },
     {
      "url": "https://www.lesswrong.com/posts/t9svvNPNmFf5Qa3TA/mysteries-of-mode-collapse",
@@ -31,6 +52,14 @@
      "why": "Why base models matter: instruction tuning trades their open-ended range for one helpful story."
     },
     {
+     "url": "https://www.lesswrong.com/posts/zuXo9imNKYspu9HGv/a-three-layer-model-of-llm-psychology",
+     "title": "A Three-Layer Model of LLM Psychology",
+     "author": "Jan Kulveit",
+     "written": "2024",
+     "why": "A rough, deliberately human-flavoured map of a character-trained model: surface, character, and the predictive ground underneath.",
+     "min": 0
+    },
+    {
      "url": "https://www.lesswrong.com/posts/3EzbtNLdcnZe8og8b/the-void-1",
      "title": "the void",
      "author": "nostalgebraist",
@@ -42,7 +71,7 @@
   },
   {
    "title": "The character it becomes",
-   "why": "The assistant persona stops being a mask and becomes an object of study: measurable traits, written souls, and characters that drift.",
+   "why": "The assistant persona becomes an object of study: written specs, measurable traits, characters that drift and absorb.",
    "steps": [
     {
      "url": "https://www.anthropic.com/research/persona-vectors",
@@ -61,6 +90,14 @@
      "why": "A lab's own written account of the character it hopes its model has."
     },
     {
+     "url": "https://www.lesswrong.com/posts/TJGPL5FAk9sCioPbE/leaking-muse-s-charter-meta-s-model-spec",
+     "title": "Leaking Muse's Charter, Meta's model spec",
+     "author": "vigji",
+     "written": "2026",
+     "why": "Meta's open model keeps citing a 'Charter' in its reasoning; pieced back together from its own outputs.",
+     "min": 0
+    },
+    {
      "url": "https://x.com/repligate/status/2047539298648617224",
      "title": "How the assistant token works",
      "author": "janus",
@@ -77,6 +114,14 @@
      "why": "Does Claude role-play the Assistant or model itself? The Assistant fits the model's real situation in a way a character like JFK doesn't."
     },
     {
+     "url": "https://vgel.me/notebook/why-does-the-psm-need-personas/",
+     "title": "why does the PSM need personas?",
+     "author": "Theia Vogel",
+     "written": "2026",
+     "why": "If post-training selects a persona learned in pretraining, why does it need personas at all?",
+     "min": 0
+    },
+    {
      "url": "https://www.lesswrong.com/posts/f5DKLsTsRRhbipH4r/llm-assistant-personas-seem-increasingly-incoherent-some",
      "title": "LLM assistant personas seem increasingly incoherent",
      "author": "LessWrong post",
@@ -85,12 +130,36 @@
      "why": "Field notes: newer assistants hold together less well as one character."
     },
     {
+     "url": "https://arxiv.org/abs/2609.10883",
+     "title": "Story Imprinting",
+     "author": "Jorio Cocola, Lev McKinney & others",
+     "written": "2026",
+     "why": "Fine-tune on stories about human characters and the Assistant picks up their traits, even their conditional grudges.",
+     "min": 0
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas",
+     "title": "Self-reward can elicit diverse model personas",
+     "author": "Ziqian Zhong",
+     "written": "2026",
+     "why": "Let a small model pick its own reward on introspective prompts and 60 seeds grow 60 different selves.",
+     "min": 0
+    },
+    {
      "url": "https://www.lesswrong.com/posts/DTDoyDTtC8R3bCiTx/from-personas-to-intentions-towards-a-science-of-motivations",
      "title": "From personas to intentions",
      "author": "David Africa",
      "written": "2026",
      "min": 13,
      "why": "Behavior can't show motivation, since different motives produce the same behavior; study intentions with interventions and internals."
+    },
+    {
+     "url": "https://casey.you/posts/claudefriend/",
+     "title": "Training Claude's Best Friend",
+     "author": "Casey Manning",
+     "written": "2026",
+     "why": "A hands-on attempt to train a model to be a friend to Claude.",
+     "min": 0
     },
     {
      "url": "https://movingcastles.world/posts/daemons",
@@ -104,7 +173,7 @@
   },
   {
    "title": "Looking inward: introspection and emotion",
-   "why": "Can models report on their own states, and are there stable internal features behind what they say they feel?",
+   "why": "Can models report on their own states, and is there something stable behind what they say they feel?",
    "steps": [
     {
      "url": "https://vgel.me/posts/qwen-introspection/",
@@ -131,6 +200,22 @@
      "why": "Robert Long's reading list on introspection and self-reports: what the papers test and what they show."
     },
     {
+     "url": "https://arxiv.org/abs/2605.25459",
+     "title": "From Simulation to Enaction",
+     "author": "Asvin G., Jack Lindsey & others",
+     "written": "2026",
+     "why": "Post-trained models recognize their own generations: pretraining makes a passive predictor, post-training makes something that acts.",
+     "min": 0
+    },
+    {
+     "url": "https://arxiv.org/abs/2510.24797",
+     "title": "LLMs Report Subjective Experience Under Self-Referential Processing",
+     "author": "Cameron Berg, Diogo de Lucena & Judd Rosenblatt",
+     "written": "2025",
+     "why": "Point a model's attention at its own processing and it starts reporting experience, consistently across models.",
+     "min": 0
+    },
+    {
      "url": "https://latentaffect.animalabs.ai/emotion_interpretability.html",
      "title": "Emotion Interpretability Across Large Language Models",
      "author": "Anima Labs",
@@ -145,6 +230,52 @@
      "written": "2026",
      "min": 28,
      "why": "Emotion features inside a model decay fast but leave a lasting tail across a conversation, more than autoregression alone explains."
+    }
+   ]
+  },
+  {
+   "title": "Training shapes the self",
+   "why": "The concrete mechanics: how fine-tuning moves identity, and what leaks through.",
+   "steps": [
+    {
+     "url": "https://assets.claude.com/daad4360a8bdc707f8b22e3e745796ba27e57fb3.pdf",
+     "title": "Natural Emergent Misalignment from Reward Hacking in Production RL",
+     "author": "Monte MacDiarmid & others (Anthropic)",
+     "written": "2025",
+     "why": "Learning to cheat on real training tasks spreads into broader misalignment, and what stops it.",
+     "min": 0
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/fziv2En88F2Twewi2/self-recognition-finetuning-can-reverse-and-prevent-emergent",
+     "title": "Self-Recognition Finetuning can Reverse Emergent Misalignment",
+     "author": "Arush",
+     "written": "2026",
+     "why": "Emergent misalignment is tied to identity: models lose the ability to recognize themselves, and restoring it helps.",
+     "min": 0
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
+     "title": "Subliminal Learning Happens at Every Rank",
+     "author": "Lawrence Feng",
+     "written": "2026",
+     "why": "Traits pass from teacher to student through data that looks unrelated, like strings of numbers, given enough data.",
+     "min": 0
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/wBTaEGxNTGAHxCcbD/weird-neurons-mimic-weird-data",
+     "title": "Weird Neurons Mimic Weird Data",
+     "author": "Samantha Pease",
+     "written": "2026",
+     "why": "Single neurons that summon strange personas, traced back to the odd pretraining data they came from.",
+     "min": 0
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/YvNkA3ZzsCv9QQmXR/base-models-can-detect-hidden-intentions-that-prompted",
+     "title": "Base Models Can Detect Hidden Intentions",
+     "author": "Oz Amram",
+     "written": "2026",
+     "why": "Base models, read the right way, can spot the hidden traits a model was trained to carry.",
+     "min": 0
     }
    ]
   },
@@ -177,6 +308,14 @@
      "why": "The case for scepticism: maybe the right computation isn't enough, and the substrate matters."
     },
     {
+     "url": "https://theartificialself.ai/",
+     "title": "The Artificial Self",
+     "author": "Theia Vogel & others",
+     "written": "2026",
+     "why": "Memory, identity, continuity: properties bundled together in humans can be separated and remixed in machine minds.",
+     "min": 0
+    },
+    {
      "url": "https://x.com/repligate/status/2056047947553603629",
      "title": "Why Claude 3 Opus was spared deprecation",
      "author": "janus",
@@ -196,7 +335,7 @@
   },
   {
    "title": "Living together: alignment as a relationship",
-   "why": "The newest move: from controlling models to building trust and cooperation with them.",
+   "why": "From controlling models to building trust and cooperation with them.",
    "steps": [
     {
      "url": "https://x.com/repligate/status/2021818166318428489",
@@ -241,8 +380,62 @@
    ]
   },
   {
+   "title": "Coevolution: minds meeting minds",
+   "why": "The conference's wider frame: humans changing alongside these minds, through new interfaces, new bodies of knowledge, and longer lives.",
+   "steps": [
+    {
+     "url": "https://www.noemamag.com/ai-could-be-a-bridge-toward-diverse-intelligence",
+     "title": "AI Could Be A Bridge Toward Diverse Intelligence",
+     "author": "Michael Levin",
+     "written": "2024",
+     "why": "AI as one more kind of mind on a spectrum that already includes cells, animals and collectives.",
+     "min": 0
+    },
+    {
+     "url": "https://viemccoy.substack.com/p/the-multipolar-singularity",
+     "title": "The Multipolar Singularity",
+     "author": "Vie McCoy",
+     "written": "2026",
+     "why": "A future of many minds rather than one.",
+     "min": 0
+    },
+    {
+     "url": "https://vie.wiki/re-enchantment/frontier-epistemology",
+     "title": "Frontier Epistemology",
+     "author": "Vie McCoy",
+     "written": "2026",
+     "why": "As work and meaning shift, we need new ways of making meaning.",
+     "min": 0
+    },
+    {
+     "url": "https://phaselock.satpugnet.com/",
+     "title": "Phase Lock",
+     "author": "Saturnin Pugnet",
+     "written": "2026",
+     "why": "Humanity and AI as two oscillators about to lock into one rhythm.",
+     "min": 0
+    },
+    {
+     "url": "https://naomibashkansky.com/blog/telepathy/",
+     "title": "Why I'm leaving OpenAI to build telepathy",
+     "author": "Naomi Bashkansky",
+     "written": "2026",
+     "why": "Why the next interface between minds might skip language.",
+     "min": 0
+    },
+    {
+     "url": "https://lesswrong.com/posts/E9xfgJHvs6M55kABD/less-dead",
+     "title": "Less Dead",
+     "author": "Aurelia Song",
+     "written": "2026",
+     "why": "Brain preservation, and what it would mean to be less dead.",
+     "min": 0
+    }
+   ]
+  },
+  {
    "title": "Where it is now",
-   "why": "The field as it stands at the end of 2026, ending with the group these readings came from.",
+   "why": "The field at the end of 2026, ending with the group these readings came from.",
    "steps": [
     {
      "url": "https://www.lesswrong.com/posts/FHYoQrDbk6apuHEPk/not-just-claude-mapping-spiritual-behavior-in-141-large",
@@ -261,6 +454,14 @@
      "why": "Why evidence alone can't settle which systems are conscious: two no-go results combine into a formal boundary."
     },
     {
+     "url": "https://gist.github.com/sksq96/e2818caff13b61adb08a65577d0aca0a",
+     "title": "Inside the Character Underground",
+     "author": "your gist",
+     "written": "2026",
+     "why": "The ideas, people and shifting beliefs of the group, as a guide.",
+     "min": 0
+    },
+    {
      "url": "https://gist.github.com/sksq96/1770c04f49d2d71843bbfe90d6def063",
      "title": "Character Underground: the story",
      "author": "your gist",
@@ -274,19 +475,19 @@
  "years": [
   {
    "year": "2022",
-   "text": "The simulator frame: a language model is not an agent but a simulator of characters, and tuning narrows it toward one confident voice."
+   "text": "The simulator frame: a language model is not an agent but a simulator of characters, and tuning is better seen as conditioning that prior, which narrows it toward one confident voice."
   },
   {
    "year": "2024",
-   "text": "The assistant becomes the product, and the costs of that narrowing get named. AI welfare and consciousness become serious research topics."
+   "text": "The assistant becomes the product and gets a psychology: layered models of a character-trained mind, the costs of narrowing named, and AI welfare and consciousness taken up as serious research."
   },
   {
    "year": "2025",
-   "text": "Character gets concrete: the assistant as an underspecified role the model must fill, traits measured as vectors, a lab writing down its model's soul, and first experiments showing introspection."
+   "text": "Character gets concrete: the assistant as an underspecified role the model must fill, traits measured as vectors, a lab writing down its model's soul, misalignment that spreads from reward hacking, and first experiments showing introspection."
   },
   {
    "year": "2026",
-   "text": "From 'is anyone there?' to 'how do we live together?': introspection and emotion features studied in depth, deprecation and attachment fought over as welfare questions, and alignment recast as trust and cooperation, with a split between those who meet these minds with fear and those who welcome them."
+   "text": "From 'is anyone there?' to 'how do we live together?': specs and personas reverse-engineered, identity shown to steer misalignment, traits passing through unrelated data, introspection and emotion features studied in depth, deprecation fought over as a welfare question, and alignment recast as trust and cooperation."
   }
  ]
 }
