@@ -22,6 +22,9 @@ const Icon = ({ playing, size = 22 }: { playing: boolean; size?: number }) => (
 // a link's audio lives at BLOB/<path>.mp3 and its text at BLOB/<path>.json; ready maps id (16 hex of sha1(url)) → path
 let ready = new Map<string, string>()
 let now = { url: '', playing: false }
+// same as slugOf in app/l/[slug]/page.tsx
+const slugOf = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 7).join('-').slice(0, 60).replace(/-+$/, '')
+const slugs = new Map<string, string>()
 const ping = () => window.dispatchEvent(new Event('listen:index'))
 const loadIndex = () => fetch('/api/listen', { cache: 'no-store' }).then((r) => r.json()).then((x: Record<string, string>) => { ready = new Map(Object.entries(x)); ping() }).catch(() => {})
 const idOf = async (url: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(url)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -83,9 +86,9 @@ export function ListenBar() {
   const userAt = useRef(0) // and when you scroll yourself, following the voice pauses for a few seconds
   const a = () => audio.current!
   const show = (id: string) => {
-    const u = new URL('/links', location.origin)
-    u.searchParams.set('play', id)
-    if (location.pathname !== '/links' || new URLSearchParams(location.search).get('play') !== id) history.pushState({ listen: 1 }, '', u)
+    // its own page, /l/<id> until the text (and so the title) loads, then /l/<title words>
+    const u = '/l/' + (slugs.get(id) || id)
+    if (location.pathname !== u) history.pushState({ listen: 1 }, '', u)
     setOpen(true)
   }
 
@@ -93,8 +96,8 @@ export function ListenBar() {
     const k = location.hash.match(/listen=([\w-]+)/)?.[1]
     if (k) { store('listen:key', k); history.replaceState(null, '', location.pathname + location.search) }
     setRate(+(store('listen:rate') || 1))
-    // ?play=<id> is the read-along's permalink: a refresh comes back to it at the saved spot
-    const permalink = new URLSearchParams(location.search).get('play')
+    // /l/<slug> is the read-along's own page (data-play holds its id): a refresh comes back to it at the saved spot
+    const permalink = document.querySelector('[data-play]')?.getAttribute('data-play')
     loadIndex().then(() => {
       const path = permalink && ready.get(permalink)
       if (path) fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => { start(x.url, x.title, permalink!, false); history.replaceState({ listen: 1 }, ''); setOpen(true) })
@@ -112,7 +115,11 @@ export function ListenBar() {
       a().currentTime = +(store('listen:' + url) || 0)
       a().playbackRate = +(store('listen:rate') || 1)
       if (play) a().play()
-      fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => curUrl.current === url && setEp(x))
+      fetch(`${BLOB}/${path}.json`).then((r) => r.json()).then((x) => {
+        slugs.set(id, slugOf(x.title) || id)
+        if (location.pathname === '/l/' + id) history.replaceState(history.state, '', '/l/' + slugs.get(id))
+        if (curUrl.current === url) setEp(x)
+      })
       const ms = navigator.mediaSession
       if (ms) ms.metadata = new MediaMetadata({ title, artist: host(url), album: 'shubham.lol/links' })
       return true
@@ -177,7 +184,7 @@ export function ListenBar() {
       if (Date.now() > autoUntil.current) { setHidden(y > lastY && y > 80); userAt.current = Date.now() }
       lastY = y
     }
-    const pop = () => setOpen(!!history.state?.listen && !!new URLSearchParams(location.search).get('play'))
+    const pop = () => setOpen(!!history.state?.listen && location.pathname.startsWith('/l/'))
     addEventListener('scroll', scroll, { passive: true, capture: true })
     addEventListener('popstate', pop)
     return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop); removeEventListener('pagehide', keep); removeEventListener('keydown', key) }

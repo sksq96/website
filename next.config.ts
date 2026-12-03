@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // /projects moved into /work as a tab; keep old links working
     return [
+      // a narrated essay's old permalink → its own page
+      { source: '/links', has: [{ type: 'query', key: 'play', value: '(?<play>[0-9a-f]{16})' }], destination: '/l/:play', permanent: true },
       { source: '/projects', destination: '/work#projects', permanent: false },
       { source: '/feed', missing: [{ type: 'host', value: '(?:feed\\.shubham\\.lol|shubham-feed\\.vercel\\.app)' }], destination: '/', permanent: false },
     ]
