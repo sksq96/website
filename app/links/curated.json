@@ -94,7 +94,7 @@
      "title": "The Assistant Axis",
      "author": "Christina Lu & others",
      "written": "2026",
-     "min": 0,
+     "min": 51,
      "why": "The default assistant is one direction among many personas; find it, and you can hold the model on it when it starts to drift."
     },
     {
@@ -330,7 +330,7 @@
      "title": "Persona Cartography",
      "author": "Baines & others",
      "written": "2026",
-     "min": 0,
+     "min": 34,
      "why": "Personality traits trained as LoRAs and charted in weight space."
     },
     {
