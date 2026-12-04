@@ -4,9 +4,11 @@ import { list } from '@vercel/blob'
 import { unstable_cache } from 'next/cache'
 import { baseUrl } from '../../sitemap'
 
+const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+
 // a narrated essay's own page: shubham.lol/l/<first words of its title>. The read-along (ListenBar, in the layout)
 // opens over it from data-play. /l/<16-hex id> and the old /links?play=<id> land here and redirect to the words.
-type Ep = { title: string; author?: string; url: string; duration?: number; sections?: { tldr?: string }[]; paras?: { text?: string }[] }
+type Ep = { title: string; author?: string; card?: { name?: string; date?: string }; url: string; duration?: number; sections?: { tldr?: string }[]; paras?: { text?: string }[] }
 
 // same as slugOf in app/links/listen.tsx
 const slugOf = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').slice(0, 7).join('-').slice(0, 60).replace(/-+$/, '')
@@ -51,10 +53,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { ep } = f, s = slugOf(ep.title) || f.id
   const root = baseUrl.replace(/\/$/, '')
   const mins = ep.duration ? String(Math.max(1, Math.round(ep.duration / 60))) : ''
-  const sub = [ep.author, host(ep.url)].filter(Boolean).join(' · ')
+  const sub = [ep.author || ep.card?.name, ep.card?.date && day(ep.card.date), host(ep.url)].filter(Boolean).join(' · ')
   const raw = ep.sections?.[0]?.tldr || ep.paras?.find((p) => p.text && !p.text.startsWith('![') && !p.text.startsWith('#'))?.text || ''
   const excerpt = raw.length > 165 ? raw.slice(0, 162).replace(/\s+\S*$/, '') + '…' : raw
-  const og = `${root}/og?${new URLSearchParams({ kicker: 'SHUBHAM.LOL · LISTEN', title: ep.title, ...(sub && { sub }), ...(excerpt && { excerpt }), ...(mins && { mins }) })}`
+  const og = `${root}/og?${new URLSearchParams({ kicker: 'SHUBHAM.LOL · LISTEN', title: ep.title, ...(sub && { sub }), ...(mins && { mins }) })}`
   const description = [mins && `${mins} min listen`, sub, excerpt].filter(Boolean).join(' — ')
   return {
     title: ep.title,
@@ -75,7 +77,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <section data-play={f.id} className="max-w-[40rem] mx-auto">
       <h1 className={`text-center italic font-extrabold ${f.ep.title.length > 60 ? 'text-[clamp(28px,4vw,44px)] leading-[1.1]' : 'text-[clamp(40px,7vw,96px)] leading-[.9]'} [overflow-wrap:anywhere] tracking-[-.03em] text-balance`}>{f.ep.title}</h1>
       <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
-        {f.ep.author && <>by {f.ep.author} · </>}<a href={f.ep.url} className="underline">{host(f.ep.url)}</a> · <a href="/links" className="underline">all links</a>
+        {(f.ep.author || f.ep.card?.name) && <>by {f.ep.author || f.ep.card?.name} · </>}{f.ep.card?.date && <>{day(f.ep.card.date)} · </>}<a href={f.ep.url} className="underline">{host(f.ep.url)}</a> · <a href="/links" className="underline">all links</a>
       </p>
       {f.ep.sections?.[0]?.tldr && <p className="text-[18px] leading-[1.5]">{f.ep.sections[0].tldr}</p>}
     </section>

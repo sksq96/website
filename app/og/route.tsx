@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   if (italicData) fonts.push({ name: 'Alegreya', data: italicData, weight: 800, style: 'italic' })
   if (regData) fonts.push({ name: 'Alegreya', data: regData, weight: 400, style: 'normal' })
 
-  const titleSize = title.length > 70 ? 48 : title.length > 42 ? 58 : title.length > 24 ? 68 : 78
+  const titleSize = title.length > 70 ? 62 : title.length > 42 ? 74 : title.length > 24 ? 86 : 100
 
   return new ImageResponse(
     (
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
-              fontSize: '20px',
+              fontSize: '26px',
               letterSpacing: '0.16em',
               color: '#8e8a82',
               textTransform: 'uppercase',
@@ -64,7 +64,7 @@ export async function GET(request: Request) {
             <div
               style={{
                 display: 'flex',
-                fontSize: '21px',
+                fontSize: '28px',
                 color: '#a8a49c',
                 border: '1px solid #2e2e2e',
                 borderRadius: '999px',
@@ -92,14 +92,14 @@ export async function GET(request: Request) {
             {title}
           </div>
           {sub ? (
-            <div style={{ fontSize: '26px', color: '#9e9a91', display: 'flex' }}>
+            <div style={{ fontSize: '36px', color: '#b5b1a8', display: 'flex' }}>
               {sub}
             </div>
           ) : null}
           {excerpt ? (
             <div
               style={{
-                fontSize: '25px',
+                fontSize: '32px',
                 lineHeight: 1.42,
                 color: '#c9c5bc',
                 marginTop: '4px',
@@ -169,7 +169,7 @@ export async function GET(request: Request) {
                 }}
               />
             </div>
-            <div style={{ fontSize: '20px', color: '#8e8a82', display: 'flex' }}>
+            <div style={{ fontSize: '26px', color: '#8e8a82', display: 'flex' }}>
               read &amp; listen · shubham.lol
             </div>
           </div>
@@ -181,7 +181,7 @@ export async function GET(request: Request) {
               alignItems: 'center',
               paddingTop: '22px',
               borderTop: '1px solid #282828',
-              fontSize: '21px',
+              fontSize: '26px',
               color: '#8e8a82',
               width: '100%',
             }}

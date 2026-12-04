@@ -4,11 +4,12 @@
 // Owner unlock: open /links#listen=<LISTEN_KEY> once; then ▶ shows on every link and makes audio for new ones.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Dot } from '../components/header'
 import 'katex/dist/katex.min.css'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
 const VOICES = ['eve', 'rex', 'sal', 'ara', 'leo'] // grok: his picks eve (female) and rex (male), sal neutral, then the others
-type Ep = { url: string; title: string; author?: string; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string; w?: number[] }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[]; cuts?: { p: number; c: number; k: string }[] }
+type Ep = { url: string; title: string; author?: string; card?: { name?: string; date?: string }; voice?: string; audio: string; duration: number; paras: { t: number; d: number; text: string; w?: number[] }[]; sections?: { at: number; title: string; tldr: string }[]; blocks?: { at: number; label: string }[]; links?: { p: number; text: string; href: string }[]; fmt?: { p: number; c: number; n?: number; k: string; m?: string }[]; cuts?: { p: number; c: number; k: string }[] }
 
 const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75]
 const SLEEPS = [0, 15, 30, 45, 60]
@@ -48,6 +49,9 @@ function linkRanges(ws: { text: string }[], links: { text: string; href: string 
   }
   return at
 }
+
+// when it was published, e.g. Aug 7, 2026
+export const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
 export function ListenButton({ url, title }: { url: string; title: string }) {
   const { id, path } = useListen(url)
@@ -286,11 +290,14 @@ export function ListenBar() {
         <div className="listen-sheet px-5 md:px-6 pt-10 md:pt-14 pb-56">
           <div className="max-w-[40rem] mx-auto">
             {/* back to the links: the way it came if it came from there, else straight to /links (playback carries on) */}
-            <a href="/links" onClick={(e) => { e.preventDefault(); if (history.state?.back) history.back(); else { router.push('/links'); leave() } }}
-              className="block -mt-4 md:-mt-8 mb-6 text-[15px] text-neutral-500 hover:text-[var(--fg)]">← links</a>
+            <div className="flex justify-between items-center -mt-4 md:-mt-8 mb-6">
+              <a href="/links" onClick={(e) => { e.preventDefault(); if (history.state?.back) history.back(); else { router.push('/links'); leave() } }}
+                className="text-[15px] text-neutral-500 hover:text-[var(--fg)]">← links</a>
+              <Dot />
+            </div>
             <h2 className={`text-center italic font-extrabold ${cur.title.length > 60 ? 'text-[clamp(28px,4vw,44px)] leading-[1.1]' : 'text-[clamp(40px,7vw,96px)] leading-[.9]'} [overflow-wrap:anywhere] tracking-[-.03em] pb-[.12em] text-balance`}>{cur.title}</h2>
             <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
-              {ep?.author && <>by {ep.author} · </>}<a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
+              {(ep?.author || ep?.card?.name) && <>by {ep.author || ep.card!.name} · </>}{ep?.card?.date && <>{day(ep.card.date)} · </>}<a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min listen` : ''}
             </p>
             {ep && store('listen:key') && (
               <p className="text-center text-[14px] text-neutral-500 -mt-7 mb-10 space-x-3">

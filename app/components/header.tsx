@@ -1,14 +1,19 @@
 'use client'
 import Link from 'next/link'
 
+// the black dot: light/dark (also on the read-along page, app/links/listen.tsx)
+export const toggle = () => {
+  const el = document.documentElement
+  el.classList.toggle('dark')
+  try {
+    localStorage.setItem('theme', el.classList.contains('dark') ? 'dark' : 'light')
+  } catch {}
+}
+export const Dot = () => (
+  <button onClick={toggle} aria-label="toggle black and white theme" className="w-3.5 h-3.5 md:w-4 md:h-4 mt-px rounded-full border border-current bg-current cursor-pointer" />
+)
+
 export default function Header() {
-  const toggle = () => {
-    const el = document.documentElement
-    el.classList.toggle('dark')
-    try {
-      localStorage.setItem('theme', el.classList.contains('dark') ? 'dark' : 'light')
-    } catch {}
-  }
 
   // Link (client-side nav) keeps the listen bar playing between pages; /photos and /vibes are static pages
   return (
@@ -21,11 +26,7 @@ export default function Header() {
         <Link href="/work" className="underline">work</Link>
         <Link href="/reading" className="underline">reading</Link>
         <a href="/vibes" className="underline">vibes</a>
-        <button
-          onClick={toggle}
-          aria-label="toggle black and white theme"
-          className="w-3.5 h-3.5 md:w-4 md:h-4 mt-px rounded-full border border-current bg-current cursor-pointer"
-        />
+        <Dot />
       </nav>
     </header>
   )
