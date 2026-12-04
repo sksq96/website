@@ -81,6 +81,8 @@ async function reader(url: string, raw = false, html = ''): Promise<string> {
     const head = t.article?.title || text.split(/(?<=[.!?])\s|\n/)[0]
     return `Title: ${head.length > 90 ? head.slice(0, 87).replace(/\s\S*$/, '') + '…' : head}\n\nMarkdown Content:\nBy ${t.author.name} (@${t.author.screen_name}), ${t.created_at}. Bio: ${t.author.description || ''}\n\n${text.split(/\n+/).join('\n\n')}\n\n${img(t.media).join('\n\n')}\n\n${q || ''}`
   }
+  // a PDF in a GitHub repo: its page is a viewer, the file itself is on raw.githubusercontent.com
+  url = url.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+\.pdf)$/i, 'https://raw.githubusercontent.com/$1/$2')
   const u = new URL(url) // tracking params only get in the reader's way
   for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|gclid|ref_src)/.test(k)) u.searchParams.delete(k)
   url = u.toString()
