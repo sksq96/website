@@ -3,6 +3,7 @@
 // The bar lives in the root layout, so playback keeps going across the Next pages.
 // Owner unlock: open /links#listen=<LISTEN_KEY> once; then ▶ shows on every link and makes audio for new ones.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import 'katex/dist/katex.min.css'
 
 const BLOB = 'https://4bftvqgl7hgk7ca8.public.blob.vercel-storage.com'
@@ -87,10 +88,16 @@ export function ListenBar() {
   const autoUntil = useRef(0) // our own scrollIntoView shouldn't hide the bar
   const userAt = useRef(0) // and when you scroll yourself, following the voice pauses for a few seconds
   const a = () => audio.current!
+  const router = useRouter()
+  // closing the read-along: with nothing playing, the bar goes too (playing, it stays to keep listening)
+  const leave = () => {
+    setOpen(false)
+    if (a().paused && curUrl.current) { store('listen:' + curUrl.current, String(a().currentTime)); curUrl.current = ''; setCur(null) }
+  }
   const show = (id: string) => {
     // its own page, /l/<id> until the text (and so the title) loads, then /l/<title words>
     const u = '/l/' + (slugs.get(id) || id)
-    if (location.pathname !== u) history.pushState({ listen: 1 }, '', u)
+    if (location.pathname !== u) history.pushState({ listen: 1, back: !location.pathname.startsWith('/l/') }, '', u)
     setOpen(true)
   }
 
@@ -186,12 +193,7 @@ export function ListenBar() {
       if (Date.now() > autoUntil.current) { setHidden(y > lastY && y > 80); userAt.current = Date.now() }
       lastY = y
     }
-    // leaving the read-along with nothing playing takes the bar away too (playing, it stays to keep listening)
-    const pop = () => {
-      const o = !!history.state?.listen && location.pathname.startsWith('/l/')
-      setOpen(o)
-      if (!o && a().paused && curUrl.current) { store('listen:' + curUrl.current, String(a().currentTime)); curUrl.current = ''; setCur(null) }
-    }
+    const pop = () => (history.state?.listen && location.pathname.startsWith('/l/') ? setOpen(true) : leave())
     addEventListener('scroll', scroll, { passive: true, capture: true })
     addEventListener('popstate', pop)
     return () => { window.removeEventListener('listen:play', onPlay); a().removeEventListener('timeupdate', time); removeEventListener('scroll', scroll, { capture: true }); removeEventListener('popstate', pop); removeEventListener('pagehide', keep); removeEventListener('keydown', key) }
@@ -283,6 +285,9 @@ export function ListenBar() {
       {open && cur && (
         <div className="listen-sheet px-5 md:px-6 pt-10 md:pt-14 pb-56">
           <div className="max-w-[40rem] mx-auto">
+            {/* back to the links: the way it came if it came from there, else straight to /links (playback carries on) */}
+            <a href="/links" onClick={(e) => { e.preventDefault(); if (history.state?.back) history.back(); else { router.push('/links'); leave() } }}
+              className="block -mt-4 md:-mt-8 mb-6 text-[15px] text-neutral-500 hover:text-[var(--fg)]">← links</a>
             <h2 className={`text-center italic font-extrabold ${cur.title.length > 60 ? 'text-[clamp(28px,4vw,44px)] leading-[1.1]' : 'text-[clamp(40px,7vw,96px)] leading-[.9]'} [overflow-wrap:anywhere] tracking-[-.03em] pb-[.12em] text-balance`}>{cur.title}</h2>
             <p className="text-center text-[14px] text-neutral-500 mt-3 mb-10">
               {ep?.author && <>by {ep.author} · </>}<a href={cur.url} target="_blank" rel="noopener noreferrer" className="underline">{host(cur.url)}</a>{dur ? ` · ${Math.round(dur / 60)} min` : ''}
