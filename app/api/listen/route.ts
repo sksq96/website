@@ -57,7 +57,17 @@ const seconds = (b: Buffer) => { if (!b.length) return 0; const i = b.indexOf(0x
 async function reader(url: string, raw = false, html = ''): Promise<string> {
   // arXiv: the full paper (its html version, or the pdf when it has none), not the abstract page
   const ax = !raw && url.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d+\.\d+)/)
-  if (ax) { const md = await reader(`https://arxiv.org/html/${ax[1]}`, true); return /returned error 4\d\d/.test(md) ? reader(`https://arxiv.org/pdf/${ax[1]}`, true) : md }
+  if (ax) {
+    const md = await reader(`https://arxiv.org/html/${ax[1]}`, true).catch(() => '')
+    if (md && !/returned error 4\d\d/.test(md)) return md
+    // the reader is sometimes blocked from arXiv (others' traffic): read the html version's headings and paragraphs ourselves
+    const r = await fetch(`https://arxiv.org/html/${ax[1]}`)
+    if (!r.ok) return reader(`https://arxiv.org/pdf/${ax[1]}`, true)
+    const h = (await r.text()).split(/class="ltx_bibliography/)[0]
+    const txt = (s: string) => s.replace(/<math[\s\S]*?<\/math>/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+    const body = [...h.matchAll(/<(h[2-4]|p)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(([, t, s]) => txt(s) && (t[0] === 'h' ? '## ' : '') + txt(s)).filter((x) => x && !x.startsWith('Content selection saved'))
+    return `Title: ${txt(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '')}\n\nMarkdown Content:\n${body.join('\n\n')}`
+  }
   // a post on X: the reader gets a login wall, so read it through FxTwitter (free, public): the full text of long posts
   // and X articles, the quoted post, and its images
   const xs = url.match(/^https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/\w+\/status\/(\d+)/)
