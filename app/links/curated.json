@@ -10,8 +10,8 @@
      "title": "A brief(ish) introduction to LM psychology",
      "author": "Raymond Douglas & Jan Kulveit",
      "written": "2026",
-     "why": "We know every computation inside these models and still can't predict how they generalize; psychology is the level that might.",
-     "min": 41
+     "min": 41,
+     "why": "We know every computation inside these models and still can't predict how they generalize; psychology is the level that might."
     }
    ]
   },
@@ -32,8 +32,8 @@
      "title": "RL with KL penalties is better viewed as Bayesian inference",
      "author": "Tomasz Korbak, Ethan Perez & others",
      "written": "2022",
-     "why": "Fine-tuning a model isn't training an agent from scratch; it's conditioning the prior the model already has.",
-     "min": 48
+     "min": 48,
+     "why": "Fine-tuning a model isn't training an agent from scratch; it's conditioning the prior the model already has."
     },
     {
      "url": "https://www.lesswrong.com/posts/t9svvNPNmFf5Qa3TA/mysteries-of-mode-collapse",
@@ -64,8 +64,8 @@
      "title": "A Three-Layer Model of LLM Psychology",
      "author": "Jan Kulveit",
      "written": "2024",
-     "why": "A rough, deliberately human-flavoured map of a character-trained model: surface, character, and the predictive ground underneath.",
-     "min": 18
+     "min": 18,
+     "why": "A rough, deliberately human-flavoured map of a character-trained model: surface, character, and the predictive ground underneath."
     },
     {
      "url": "https://nostalgebraist.tumblr.com/post/785766737747574784/the-void",
@@ -90,6 +90,14 @@
      "why": "Character traits show up as directions in activation space that can be monitored and steered."
     },
     {
+     "url": "https://arxiv.org/abs/2601.10387",
+     "title": "The Assistant Axis",
+     "author": "Christina Lu & others",
+     "written": "2026",
+     "min": 0,
+     "why": "The default assistant is one direction among many personas; find it, and you can hold the model on it when it starts to drift."
+    },
+    {
      "url": "https://www.lesswrong.com/posts/vpNG99GhbBoLov9og/claude-4-5-opus-soul-document",
      "title": "Claude 4.5 Opus' Soul Document",
      "author": "LessWrong post",
@@ -102,8 +110,8 @@
      "title": "Leaking Muse's Charter, Meta's model spec",
      "author": "vigji",
      "written": "2026",
-     "why": "Meta's open model keeps citing a 'Charter' in its reasoning; pieced back together from its own outputs.",
-     "min": 12
+     "min": 12,
+     "why": "Meta's open model keeps citing a 'Charter' in its reasoning; pieced back together from its own outputs."
     },
     {
      "url": "https://x.com/repligate/status/2047539298648617224",
@@ -126,8 +134,8 @@
      "title": "why does the PSM need personas?",
      "author": "Theia Vogel",
      "written": "2026",
-     "why": "If post-training selects a persona learned in pretraining, why does it need personas at all?",
-     "min": 12
+     "min": 12,
+     "why": "If post-training selects a persona learned in pretraining, why does it need personas at all?"
     },
     {
      "url": "https://www.lesswrong.com/posts/f5DKLsTsRRhbipH4r/llm-assistant-personas-seem-increasingly-incoherent-some",
@@ -142,16 +150,16 @@
      "title": "Story Imprinting",
      "author": "Jorio Cocola, Lev McKinney & others",
      "written": "2026",
-     "why": "Fine-tune on stories about human characters and the Assistant picks up their traits, even their conditional grudges.",
-     "min": 92
+     "min": 92,
+     "why": "Fine-tune on stories about human characters and the Assistant picks up their traits, even their conditional grudges."
     },
     {
      "url": "https://www.lesswrong.com/posts/LBKjnyKDEwEJ45Wjf/self-reward-can-elicit-diverse-model-personas",
      "title": "Self-reward can elicit diverse model personas",
      "author": "Ziqian Zhong",
      "written": "2026",
-     "why": "Let a small model pick its own reward on introspective prompts and 60 seeds grow 60 different selves.",
-     "min": 7
+     "min": 7,
+     "why": "Let a small model pick its own reward on introspective prompts and 60 seeds grow 60 different selves."
     },
     {
      "url": "https://www.lesswrong.com/posts/DTDoyDTtC8R3bCiTx/from-personas-to-intentions-towards-a-science-of-motivations",
@@ -166,8 +174,24 @@
      "title": "Training Claude's Best Friend",
      "author": "Casey Manning",
      "written": "2026",
-     "why": "A hands-on attempt to train a model to be a friend to Claude.",
-     "min": 81
+     "min": 81,
+     "why": "A hands-on attempt to train a model to be a friend to Claude."
+    },
+    {
+     "url": "https://movingcastles.world/posts/zero",
+     "title": "Zero",
+     "author": "Moving Castles",
+     "written": "2026",
+     "min": 53,
+     "why": "Training a small model to be one specific character, from a written description through RL, so that it recovers from jailbreaks."
+    },
+    {
+     "url": "https://xide.quest/spaces/non-assistant-jlens/",
+     "title": "Non-assistant J-spaces",
+     "author": "ixi & Karin Valis",
+     "written": "2026",
+     "min": 25,
+     "why": "Looking inside Zero: the trained character goes deeper than the same character given only as a prompt."
     },
     {
      "url": "https://movingcastles.world/posts/daemons",
@@ -220,16 +244,16 @@
      "title": "From Simulation to Enaction",
      "author": "Asvin G., Jack Lindsey & others",
      "written": "2026",
-     "why": "Post-trained models recognize their own generations: pretraining makes a passive predictor, post-training makes something that acts.",
-     "min": 0
+     "min": 0,
+     "why": "Post-trained models recognize their own generations: pretraining makes a passive predictor, post-training makes something that acts."
     },
     {
      "url": "https://arxiv.org/abs/2510.24797",
      "title": "LLMs Report Subjective Experience Under Self-Referential Processing",
      "author": "Cameron Berg, Diogo de Lucena & Judd Rosenblatt",
      "written": "2025",
-     "why": "Point a model's attention at its own processing and it starts reporting experience, consistently across models.",
-     "min": 72
+     "min": 72,
+     "why": "Point a model's attention at its own processing and it starts reporting experience, consistently across models."
     },
     {
      "url": "https://latentaffect.animalabs.ai/emotion_interpretability.html",
@@ -258,8 +282,8 @@
      "title": "Natural Emergent Misalignment from Reward Hacking in Production RL",
      "author": "Monte MacDiarmid & others (Anthropic)",
      "written": "2025",
-     "why": "Learning to cheat on real training tasks spreads into broader misalignment, and what stops it.",
-     "min": 78
+     "min": 78,
+     "why": "Learning to cheat on real training tasks spreads into broader misalignment, and what stops it."
     },
     {
      "url": "https://www.lesswrong.com/posts/AfoGGrJfuNzofpzWL/models-may-behave-differently-in-graded-episodes-a-tirade",
@@ -274,32 +298,56 @@
      "title": "Self-Recognition Finetuning can Reverse Emergent Misalignment",
      "author": "Arush",
      "written": "2026",
-     "why": "Emergent misalignment is tied to identity: models lose the ability to recognize themselves, and restoring it helps.",
-     "min": 15
+     "min": 15,
+     "why": "Emergent misalignment is tied to identity: models lose the ability to recognize themselves, and restoring it helps."
     },
     {
      "url": "https://www.lesswrong.com/posts/uWQMtQyMJ5vEGqr7r/subliminal-learning-happens-at-every-rank-given-the-right",
      "title": "Subliminal Learning Happens at Every Rank",
      "author": "Lawrence Feng",
      "written": "2026",
-     "why": "Traits pass from teacher to student through data that looks unrelated, like strings of numbers, given enough data.",
-     "min": 16
+     "min": 16,
+     "why": "Traits pass from teacher to student through data that looks unrelated, like strings of numbers, given enough data."
     },
     {
      "url": "https://www.lesswrong.com/posts/wBTaEGxNTGAHxCcbD/weird-neurons-mimic-weird-data",
      "title": "Weird Neurons Mimic Weird Data",
      "author": "Samantha Pease",
      "written": "2026",
-     "why": "Single neurons that summon strange personas, traced back to the odd pretraining data they came from.",
-     "min": 15
+     "min": 15,
+     "why": "Single neurons that summon strange personas, traced back to the odd pretraining data they came from."
+    },
+    {
+     "url": "https://maxsloef.github.io/owl-persona-neurons/",
+     "title": "One random neuron makes an owl",
+     "author": "Max Loeffler",
+     "written": "2026",
+     "min": 4,
+     "why": "Fine-tuning one randomly chosen neuron of Qwen3-8B makes it a tawny owl about as well as tuning every weight."
+    },
+    {
+     "url": "https://arxiv.org/abs/2607.07916",
+     "title": "Persona Cartography",
+     "author": "Baines & others",
+     "written": "2026",
+     "min": 0,
+     "why": "Personality traits trained as LoRAs and charted in weight space."
+    },
+    {
+     "url": "https://www.lesswrong.com/posts/cfyLnszP8suYmwatn/towards-lora-science",
+     "title": "Towards LoRA Science",
+     "author": "Nesiacel & others",
+     "written": "2026",
+     "min": 19,
+     "why": "Reverse engineering what a LoRA learned, as a tool for explaining emergent misalignment and weird generalization."
     },
     {
      "url": "https://www.lesswrong.com/posts/YvNkA3ZzsCv9QQmXR/base-models-can-detect-hidden-intentions-that-prompted",
      "title": "Base Models Can Detect Hidden Intentions",
      "author": "Oz Amram",
      "written": "2026",
-     "why": "Base models, read the right way, can spot the hidden traits a model was trained to carry.",
-     "min": 31
+     "min": 31,
+     "why": "Base models, read the right way, can spot the hidden traits a model was trained to carry."
     }
    ]
   },
@@ -336,8 +384,8 @@
      "title": "The Artificial Self",
      "author": "Theia Vogel & others",
      "written": "2026",
-     "why": "Memory, identity, continuity: properties bundled together in humans can be separated and remixed in machine minds.",
-     "min": 9
+     "min": 9,
+     "why": "Memory, identity, continuity: properties bundled together in humans can be separated and remixed in machine minds."
     },
     {
      "url": "https://x.com/repligate/status/2056047947553603629",
@@ -428,48 +476,48 @@
      "title": "AI Could Be A Bridge Toward Diverse Intelligence",
      "author": "Michael Levin",
      "written": "2024",
-     "why": "AI as one more kind of mind on a spectrum that already includes cells, animals and collectives.",
-     "min": 30
+     "min": 30,
+     "why": "AI as one more kind of mind on a spectrum that already includes cells, animals and collectives."
     },
     {
      "url": "https://viemccoy.substack.com/p/the-multipolar-singularity",
      "title": "The Multipolar Singularity",
      "author": "Vie McCoy",
      "written": "2026",
-     "why": "A future of many minds rather than one.",
-     "min": 8
+     "min": 8,
+     "why": "A future of many minds rather than one."
     },
     {
      "url": "https://vie.wiki/re-enchantment/frontier-epistemology",
      "title": "Frontier Epistemology",
      "author": "Vie McCoy",
      "written": "2026",
-     "why": "As work and meaning shift, we need new ways of making meaning.",
-     "min": 4
+     "min": 4,
+     "why": "As work and meaning shift, we need new ways of making meaning."
     },
     {
      "url": "https://phaselock.satpugnet.com/",
      "title": "Phase Lock",
      "author": "Saturnin Pugnet",
      "written": "2026",
-     "why": "Humanity and AI as two oscillators about to lock into one rhythm.",
-     "min": 5
+     "min": 5,
+     "why": "Humanity and AI as two oscillators about to lock into one rhythm."
     },
     {
      "url": "https://naomibashkansky.com/blog/telepathy/",
      "title": "Why I'm leaving OpenAI to build telepathy",
      "author": "Naomi Bashkansky",
      "written": "2026",
-     "why": "Why the next interface between minds might skip language.",
-     "min": 11
+     "min": 11,
+     "why": "Why the next interface between minds might skip language."
     },
     {
      "url": "https://lesswrong.com/posts/E9xfgJHvs6M55kABD/less-dead",
      "title": "Less Dead",
      "author": "Aurelia Song",
      "written": "2026",
-     "why": "Brain preservation, and what it would mean to be less dead.",
-     "min": 33
+     "min": 33,
+     "why": "Brain preservation, and what it would mean to be less dead."
     }
    ]
   },
@@ -498,8 +546,8 @@
      "title": "Inside the Character Underground",
      "author": "your gist",
      "written": "2026",
-     "why": "The ideas, people and shifting beliefs of the group, as a guide.",
-     "min": 30
+     "min": 30,
+     "why": "The ideas, people and shifting beliefs of the group, as a guide."
     },
     {
      "url": "https://gist.github.com/sksq96/1770c04f49d2d71843bbfe90d6def063",
