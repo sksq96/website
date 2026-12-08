@@ -32,9 +32,19 @@ async function latest() {
 const index = unstable_cache(async () => {
   const eps = await Promise.all([...(await latest())].map(([id, b]) => fetch(b.url).then((r) => r.json()).then((e: Ep) => [id, e] as const).catch(() => null)))
   const byId: Record<string, Ep> = {}, bySlug: Record<string, string> = {}
-  for (const x of eps) if (x?.[1].title) { byId[x[0]] = { ...x[1], paras: x[1].paras?.slice(0, 8) }; bySlug[slugOf(x[1].title)] = x[0] }
+  // only what the page's header and share card use: the whole episodes are over the cache's 2 MB, and an uncached index
+  // (every episode's json fetched again) made each visit take seconds
+  for (const x of eps) if (x?.[1].title) {
+    const { title, author, card, url, duration, sections, paras } = x[1]
+    byId[x[0]] = { title, author, card: card && { name: card.name, date: card.date }, url, duration, sections: sections?.slice(0, 1).map((s) => ({ tldr: s.tldr })), paras: paras?.filter((p) => p.text && !p.text.startsWith('![') && !p.text.startsWith('#')).slice(0, 1).map((p) => ({ text: p.text })) }
+    bySlug[slugOf(title)] = x[0]
+  }
   return { byId, bySlug }
 }, ['listen-index'], { revalidate: 300 })
+
+// each page is built on its first visit and then served from the CDN (rebuilt in the background at most every 5 minutes)
+export const revalidate = 300
+export const generateStaticParams = async () => []
 
 async function find(slug: string) {
   const { byId, bySlug } = await index()
