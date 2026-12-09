@@ -230,6 +230,8 @@ function start() {
   setTimeout(function () { document.documentElement.classList.add("still"); }, 2000);
   var stage = $("stage"), board = $("board"), lb = $("lb"), frame = $("lb-frame");
   var S = { kind: "All", cols: 0, cur: 3, view: "grid", scale: 1, px: 0, py: 0, order: VIBES.slice() };
+  /* vibes opens a little zoomed in (bigger tiles) and freshly shuffled on every visit; photos stay in date order */
+  if (!PHOTOS) mix();
   var shown = [], moved = false;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function big(u) { return u.replace("name=small", "name=large").replace(/\/photos\/thumbs\/(.*)\.webp/, "/photos/full/$1.jpg"); }
@@ -324,7 +326,7 @@ function start() {
     if (S.view === "grid") {
       board.style.width = "";
       var W = board.clientWidth; g = W < 700 ? 8 : 14;
-      cols = S.cols || clamp(Math.round(W / 290), 2, 6); S.cur = cols;
+      cols = S.cols || clamp(Math.round(W / (PHOTOS ? 290 : 380)), 2, 6); S.cur = cols;
       cw = (W - g * (cols - 1)) / cols; hs = []; for (var c = 0; c < cols; c++) hs.push(0);
       shown.forEach(function (v) {
         var c = hs.indexOf(Math.min.apply(null, hs)), h = cw / ratio(v);
@@ -355,11 +357,8 @@ function start() {
   var rt; addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { layout(false); if (!lb.hidden) size(); }, 120); });
 
   /* shuffle and size */
-  $("shuffle").addEventListener("click", function () {
-    var o = S.order;
-    for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
-    layout(true);
-  });
+  function mix() { var o = S.order; for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; } }
+  $("shuffle").addEventListener("click", function () { mix(); layout(true); });
   function zoom(dir) {
     if (S.view === "grid") { S.cols = clamp(S.cur - dir, 1, 8); layout(false); }
     else { zoomAt(innerWidth / 2, innerHeight / 2, dir > 0 ? 1.25 : 0.8); pan(true); }
