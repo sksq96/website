@@ -98,6 +98,13 @@ async function reader(url: string, raw = false, html = ''): Promise<string> {
     if (r.ok) md = await r.text(); else await new Promise((s) => setTimeout(s, 4000 * (tries + 1)))
   }
   if (!md) throw new Error('reader failed')
+  // the reader's article-finder sometimes leaves the figures out (anthropic.com's): when the whole page has clearly more
+  // images, take the whole page; the cleanup drops its menus and footers
+  if (html) {
+    const all = await (await fetch('https://r.jina.ai/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-respond-with': 'markdown' }, body: JSON.stringify({ url, html }) })).text().catch(() => '')
+    const n = (s: string) => s.split('![').length
+    if (n(all) > n(md) + 2) md = all
+  }
   return md
 }
 
