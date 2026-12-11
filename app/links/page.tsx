@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { PageHeading } from 'app/components/page-heading'
 import LinksClient from './links-client'
 import Curated from './curated'
+import ForYou from './for-you'
 import Tabs from '../components/tabs'
 import { CenteredContent } from '../components/sidebar'
 import { baseUrl } from '../sitemap'
@@ -41,6 +42,7 @@ export default async function Page() {
         <Tabs
           tabs={[
             { id: 'all', panel: <LinksClient /> },
+            { id: 'for-you', label: 'for you', panel: <ForYou /> },
             { id: 'minds', panel: <Curated /> },
           ]}
         />

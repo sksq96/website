@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-type Tab = { id: string; panel: React.ReactNode }
+type Tab = { id: string; label?: string; panel: React.ReactNode }
 
 // First tab is the default and owns the bare URL; the others are addressable
 // as #<id> (e.g. /links#curated, /work#projects).
@@ -30,7 +30,7 @@ export default function Tabs({ tabs }: { tabs: Tab[] }) {
             onClick={() => select(t.id)}
             className={t.id === active ? 'underline' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'}
           >
-            {t.id}
+            {t.label || t.id}
           </button>
         ))}
       </div>
