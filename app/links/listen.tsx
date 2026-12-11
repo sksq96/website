@@ -53,8 +53,28 @@ function linkRanges(ws: { text: string }[], links: { text: string; href: string 
 // when it was published, e.g. Aug 7, 2026
 export const day = (d: string) => new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
+// YouTube links play the video itself, voices and all, in a small player pinned bottom-right (YouTube won't give this
+// server captions or audio, so there's no read-along for them yet)
+const ytId = (u: string) => u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)?.[1]
+function tv(v: string) {
+  document.getElementById('tv')?.remove()
+  const d = document.createElement('div')
+  d.id = 'tv'
+  d.className = 'fixed bottom-4 right-4 z-50 w-[min(420px,calc(100vw-2rem))] aspect-video rounded-lg overflow-hidden shadow-2xl bg-black'
+  d.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen class="w-full h-full"></iframe><button aria-label="close" class="absolute top-1 left-1 w-7 h-7 rounded-full bg-black/70 text-white text-[16px] leading-none cursor-pointer">×</button>`
+  d.querySelector('button')!.onclick = () => d.remove()
+  document.body.append(d)
+}
+
 export function ListenButton({ url, title }: { url: string; title: string }) {
   const { id, path } = useListen(url)
+  const v = ytId(url)
+  if (v) return (
+    <button onClick={() => tv(v)} aria-label={`play ${title}`} title="play the video"
+      className="shrink-0 mt-0.5 w-8 h-8 rounded-full grid place-items-center cursor-pointer transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:scale-110 active:scale-90 bg-[var(--fg)] text-[var(--bg)]">
+      <Icon playing={false} size={12} />
+    </button>
+  )
   const has = !!path
   if (!id || (!has && !store('listen:key'))) return null
   // the listening time sits under the button, read from the path (…-40m) without opening the file
