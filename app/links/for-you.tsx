@@ -45,7 +45,7 @@ const Row = ({ l, note }: { l: L; note: string }) => (
     <div className="min-w-0 flex-1">
       <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-[17px] leading-snug underline decoration-neutral-400 dark:decoration-neutral-600 hover:decoration-current line-clamp-2 break-words">{l.title}</a>
       <div className="text-[15px] text-neutral-500 leading-snug truncate">{note} · {host(l.url)}</div>
-      {l.because && <p className="mt-1 text-[15px] leading-snug">{l.because}</p>}
+      {l.because && <p className="mt-1 text-[15px] leading-snug text-neutral-500">{l.because}</p>}
     </div>
     <ListenButton url={l.url} title={l.title} />
   </div>
