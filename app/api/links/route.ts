@@ -1,9 +1,24 @@
 import titles from '../../links/titles.json'
 import written from '../../links/written.json'
+import youtube from '../../links/youtube.json'
 
 const CONVEX_URL = 'https://pleasant-bobcat-119.convex.cloud'
 // links saved with no title (the url stood in) get the page's real title, fetched once into titles.json
 const TITLES: Record<string, string> = titles
+// YouTube saves come in as the bare url or "- YouTube" with no description: a backfilled title (t) and one-liner (d) per url,
+// and newer ones get the video's own title and channel from YouTube's oEmbed at request time
+const YT: Record<string, { t?: string; d?: string }> = youtube
+const bad = (t: string) => !t || t.startsWith('http') || /^[\s-]*youtube$/i.test(t)
+async function tube(l: { url: string; title: string; description: string }) {
+  if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(new URL(l.url).hostname)) return l
+  const y = YT[l.url] || {}
+  let t = bad(l.title) ? y.t : '', d = !l.description || l.description.startsWith('Enjoy the videos') ? y.d || '' : l.description
+  if (bad(l.title) && !t || !d) {
+    const o = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(l.url)}&format=json`, { next: { revalidate: 604800 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    t ||= o?.title; d ||= o?.author_name ? `a video from ${o.author_name}` : ''
+  }
+  return { ...l, title: t || l.title, description: d }
+}
 // when a link was written (not saved): exact from the url where it says (X post ids, arXiv ids, /2024/06/ paths),
 // else from written.json, filled once from each page's published-date metadata
 const WRITTEN: Record<string, string> = written
@@ -37,7 +52,7 @@ async function page(cursor: string | null) {
       // a page that claims to be written after it was saved is showing today's date, not its own
       written: ((w) => (w && w.slice(0, 10) <= (l.ogdate || '9').slice(0, 10) ? w : ''))(writtenOf(l.link)),
     }))
-  return { links, cursor: data.value.done ? null : (data.value.cursor as string) }
+  return { links: await Promise.all(links.map(tube)), cursor: data.value.done ? null : (data.value.cursor as string) }
 }
 
 // ?all=1: every link in one response, walked here next to Convex and cached at the edge (the browser used to walk

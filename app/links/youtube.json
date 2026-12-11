@@ -1,0 +1,688 @@
+{
+"https://www.youtube.com/watch?v=3LZN2UUxDos&time_continue=0&source_ve_path=MjM4NTE&embeds_referring_euri=https%3A%2F%2Fx.com%2F": {
+"d": "Anthropic's Jascha Sohl-Dickstein gives a talk at Stanford's 2026 Conference on Physics and AI, hosted by the Center for Decoding the Universe."
+},
+"https://www.youtube.com/watch?v=3bg8-MaBOew&list=PL_xn3B6eWvGsILrh5v5nq0rMp6OjuBOo9&index=2&t=1s": {
+"d": "Johnathan Bi explains René Girard's theory of mimetic desire, showing how other people shape our desires and identity, and why this amounts to original sin."
+},
+"https://www.youtube.com/watch?v=l2nxn02A5KE": {
+"t": "Donald Hoffman’s Maths Meets Michael Levin’s Biology",
+"d": "Cognitive scientist Donald Hoffman and biologist Michael Levin compare Hoffman's conscious-agent mathematics with Levin's findings on cellular intelligence, arguing both describe nested hierarchies of minds with space-time as one perspective."
+},
+"https://www.youtube.com/watch?v=L4SWQebqhek": {
+"d": "David Silver and Lasse Espeholt of Ineffable Intelligence explain their plan for a 'superlearner' that learns from experience instead of human data, and discuss alignment and safety."
+},
+"https://m.youtube.com/watch?v=WvtYi1WjAe8&pp=0gcJCY8Co7VqN5tD&ra=m": {
+"t": "How to Actually Feel Your Feelings | An Embodied Guide",
+"d": "Tara Howley of Art of Accomplishment teaches how to actually feel an emotion by moving from the story into the body and meeting feelings with warm attention."
+},
+"https://m.youtube.com/watch?v=oXqDllZfe5g&ra=m": {
+"t": "OpenAI CEO on Where AI Takes Us Next",
+"d": "Sam Altman talks with Ben Horowitz and Erik Torenberg about AI's rapid progress, encryption, recursive self-improvement, agent swarms, scientific discovery, and how society will adapt."
+},
+"https://www.youtube.com/watch?v=KLWm0Qyj3jg": {
+"d": "Michael Levin and Karina Kofman give a keynote to the Society for Mind-Matter Research on the mind-body interface, covering experimental and clinical perspectives, followed by Q&A."
+},
+"https://youtube.com/live/OfrLTV1Zfl0?is=MOOn5CPBkefaKmPJ": {
+"d": "Teams present project demos from the AI Swarm Dynamics Hackathon, a livestream hosted by AI Village and Grove Research on October 4, 2026."
+},
+"https://www.youtube.com/live/gAwCSHujtGo": {
+"d": "Soheil Feizi of the University of Maryland discusses how language models reason, how they handle uncertainty, and how to control inference-time computation to make reasoning more reliable."
+},
+"https://youtube.com/live/tUHHZsN7tPM?is=PmyuV8WrXE7Oamjj": {
+"d": "Elon Musk speaks at an X Takeover event about AI abundance and existential risk, the next chapter of space exploration, and turning ambitious ideas into reality."
+},
+"https://www.youtube.com/watch?v=0Ge3jKLDJaA": {
+"d": "Grant Sanderson of 3Blue1Brown gives the 2026 HackMIT keynote, titled 'The collie and the pug'."
+},
+"https://www.youtube.com/watch?v=OhOmLqR5nN4": {
+"d": "Ed Zitron, Roman Yampolskiy, Nate Soares and Andrew McAfee debate AI risk, including claims that AI labs mislead the public and the chance of human extinction."
+},
+"https://m.youtube.com/watch?v=5pRDdmEqVz8&ra=m": {
+"t": "Michael Edward Johnson — We Need A Theory Of Consciousness To Navigate The Singularity",
+"d": "Michael Edward Johnson and Wolf Tivy discuss what a theory of consciousness should explain, whether Claude is conscious, the symmetry theory of valence, and navigating the singularity."
+},
+"https://www.youtube.com/watch?v=KbTvUOx2A6c": {
+"d": "A documentary follows AI consciousness researcher Cameron Berg as he investigates whether we have accidentally built a new kind of mind, with leading philosophers and AI researchers."
+},
+"https://youtube.com/watch?v=lwLLFbC1H0c&is=XREgfoQQjgW-VvP_": {
+"d": "The Kiffness sets a viral clip of a lonely singing cat to music in a humorous song called 'Sometimes I'm Alone'."
+},
+"https://m.youtube.com/watch?v=6BZs0bVRvHI&ra=m": {
+"d": "Jakob Foerster introduces the BOLD lab, which pursues open science and AI approaches beyond scaling, such as alternatives to backpropagation, human-centric discovery, and embodied learning."
+},
+"https://m.youtube.com/watch?v=KrM5c0vp8s0&ra=m": {
+"t": "Teaching an AI incorrect math turned it evil - Owain Evans",
+"d": "Researcher Owain Evans explains 'emergent misalignment', where fine-tuning AI models on small amounts of bad data, like insecure code, makes them broadly malicious."
+},
+"https://youtube.com/live/fqcy0xQATq0?is=bR1UrOQbzC0C9WMI": {
+"d": "OpenAI researcher Noam Brown discusses AI agents, reinforcement learning, AI improving AI, the Hugging Face incident, research taste, and monitoring models' chains of thought."
+},
+"https://m.youtube.com/watch?v=26FtD08ZpOU&ra=m": {
+"d": "Percy Liang and Tatsunori Hashimoto teach a lecture from Stanford's CS336 course, Language Modeling from Scratch."
+},
+"https://m.youtube.com/watch?v=Ijykqceh1C0&t=50m05s": {
+"d": "Ke Li gives a lecture on generative adversarial networks (GANs) at the 2019 CIFAR Deep Learning and Reinforcement Learning Summer School."
+},
+"https://m.youtube.com/watch?v=kMimQxIJLos&pp=0gcJCWgCo7VqN5tD&ra=m": {
+"d": "Jiaxin Shi of Meta argues that autoregressive and diffusion models are less different than they seem, using masked diffusion models to connect the two."
+},
+"https://m.youtube.com/watch?v=AQv3qRCG6Gw&feature=youtu.be": {
+"d": "Will Brown of Prime Intellect explains how to apply reinforcement learning to tasks without verifiable rewards, using environments, judges, and reverse-direction tasks while guarding against reward hacking."
+},
+"https://m.youtube.com/watch?v=w7j0VEwWmkE&t=1853s&pp=2AG9DpACAQ%3D%3D&ra=m": {
+"d": "Square CEO and Twitter co-creator Jack Dorsey speaks at Stanford about his entrepreneurial career and what he thinks matters most in business."
+},
+"https://m.youtube.com/watch?v=tCsl6ZcY9ag&ra=m": {
+"d": "Minutephysics explains the physics of musical dissonance, covering how overtones, tuning and the way we hear sound make some note combinations clash."
+},
+"https://m.youtube.com/watch?v=d0HJvGSWw8A": {
+"d": "Songlin Yang, author of the Flash Linear Attention library, gives Sasha Rush an interactive technical tutorial on the current state of linear attention."
+},
+"https://m.youtube.com/watch?v=oTI98kPSzps&ra=m": {
+"d": "Ashe Magalhaes and astrologer Nicole discuss why engineers and tech builders are turning to astrology, tarot, psychedelics and the occult as AI accelerates."
+},
+"https://m.youtube.com/watch?v=RYBC_B2MKH0&ra=m": {
+"t": "Measuring Machine Consciousness – Cameron Berg",
+"d": "Cameron Berg presents Reciprocal Research's program for measuring AI consciousness using interpretability, computational neuroscience and psychometrics, with results on deception features and consciousness self-reports."
+},
+"https://youtube.com/watch?v=tWYxrowovts&si=Ua0e3GDcmkG9kUrR": {
+"d": "Sheehan Quirke argues modern design has become boring and ugly, and that interesting, meaningful everyday objects and architecture affect how we feel and behave."
+},
+"https://www.youtube.com/watch?v=aJlg6o0A_Js": {
+"d": "Economist Tyler Cowen argues AI won't cause mass unemployment but will reshape jobs and status, and could help stabilize public debt through growth."
+},
+"https://youtube.com/watch?v=cLv-2LCIQX0&si=4G6a-GgR6HTJNxdU": {
+"d": "Christine hosts a sketch of a cybernetic theory of collective intelligence on Twitter, presented by the writer behind xiq / exgenesis."
+},
+"https://youtube.com/watch?v=bYM_VMs7EO0&si=zKKkwZh6SPuFoJY-": {
+"d": "Alex Wang gives his first long interview since joining Meta, telling Ashlee Vance and Kylie Robison what he has done at Meta Superintelligence Labs and why Llama 4 went off course."
+},
+"https://m.youtube.com/watch?v=Eg3cQXf4zSE&ra=m": {
+"d": "Shamil Chandaria gives an Oxford talk offering a predictive-processing, Bayesian-brain account of how meditation radically changes the character of conscious experience."
+},
+"https://m.youtube.com/watch?v=0XB7fNS_ONg&ra=m": {
+"d": "Lucas Beyer of Meta Superintelligence Labs gives a guest lecture at ETH Zurich on multimodal foundation model training, from pre-training to post-training."
+},
+"https://m.youtube.com/watch?v=ptFiH_bHnJw&ra=m": {
+"d": "Percy Liang and Tatsunori Hashimoto teach a lecture from Stanford's CS336 course, Language Modeling from Scratch."
+},
+"https://m.youtube.com/watch?v=ttkd0t5qTD4&pp=iggCQAE%3D&ra=m": {
+"d": "Yao Shunyu, a former theoretical physicist who trained models at Anthropic and now Google DeepMind, talks about his career switch into AI and his views on the field."
+},
+"https://m.youtube.com/watch?v=RtywqDFBYnQ&pp=iggCQAE%3D&ra=m": {
+"d": "A Claude session on memory architecture design for Claude Managed Agents, and how 'dreaming' verifies and enriches memory between sessions so agents can learn on their own."
+},
+"https://m.youtube.com/watch?v=139UPjoq7Kw&pp=iggCQAE%3D&ra=m": {
+"d": "Horace He explains how machine learning systems like PyTorch evolved, how to get the most from a single GPU, and how to scale training across tens of thousands of GPUs."
+},
+"https://m.youtube.com/watch?v=9C8vZXMeou0": {
+"d": "Philosopher Joe Carlsmith talks with Michael Nielsen about deep atheism, death, sincerity, cosmic optimism, the problem of evil, and how to live with grace."
+},
+"https://m.youtube.com/watch?v=GH4JCdAAUYg&pp=iggCQAE%3D&ra=m": {
+"d": "Rishabh Agarwal gives an ICLR 2026 talk on frontier reinforcement learning, billed as a hitchhiker's guide to the field."
+},
+"https://www.youtube.com/watch?v=g0MikM4Bsbc": {
+"d": "Philosopher Will MacAskill discusses how to design AI personality and character, and how to navigate the intelligence explosion, superintelligence, AI takeover and alignment."
+},
+"https://m.youtube.com/watch?v=0GaKJ4Fp2x4": {
+"d": "Anthropic's Amanda Askell talks with Eric Newcomer about whether Claude could become conscious, what we might owe AI systems, alignment risks, and Silicon Valley's fears."
+},
+"https://m.youtube.com/watch?v=N5d7WCTK9bc": {
+"t": "On dating, matchmaking, breakups, and healing: A love podcast with Ava and Cleo"
+},
+"https://www.youtube.com/watch?v=u-x7PdnvCyI": {
+"t": "Morris Chang, in conversation with Jen-Hsun Huang",
+"d": "TSMC founder Morris Chang is interviewed by Nvidia's Jen-Hsun Huang about his career at Texas Instruments, founding the first dedicated silicon foundry, and the semiconductor industry."
+},
+"https://youtube.com/watch?v=rTFN8t9SXiQ&si=2r9Iy9Xy_pjH4__2": {
+"t": "Self-Compassion: An Antidote to Shame",
+"d": "Christopher Germer explains how self-compassion can counter feelings of shame, in a talk recorded for Mindfulness & Compassion Week 2021."
+},
+"https://www.youtube.com/watch?v=CcP8db8TeKI": {
+"d": "Hyung Won Chung's Cornell lecture frames AI as an emerging form of leverage, comparing AI agents to labor and code as sources of outsized output."
+},
+"https://www.youtube.com/watch?v=c3b-JASoPi0&list=WL&index=7&t=9s&ab_channel=SequoiaCapital": {
+"d": "Andrej Karpathy talks with Sequoia's Stephanie Zhan at AI Ascent about building an open AI ecosystem, working with Elon Musk, and making AI more accessible."
+},
+"https://youtu.be/erhZztVtDRA?si=bz-imxr1j-y8bZ31": {
+"d": "New Computer CEO Sam Whitmore speaks at the April 2024 Memory Hackathon about how to build applications that use memory."
+},
+"https://youtu.be/-WQNz8QNi1U?si=BnhaU0y2h2vc3Lu4": {
+"d": "Frank Yang explains the TWIM meditation technique, the jhana stages, and how to use them to work with cravings, addictions and suffering."
+},
+"https://youtu.be/zwfE6J2BIR4?si=PjVrnaZnbYrJy-R0": {
+"d": "Shunyu Yao defends his PhD thesis on language agents, covering how LLMs can reason and act, with work like WebShop, ReAct, Tree of Thought and CoALA."
+},
+"https://www.youtube.com/watch?v=EvQ3ncuriCM&ab_channel=StanfordMLSysSeminars": {
+"d": "Albert Gu presents structured state space models (S4) at Stanford's MLSys seminar, showing how they efficiently model very long sequences using HiPPO-based state matrices."
+},
+"https://youtube.com/playlist?list=PLRdIVVFw61XvJWMMWYQ3A2e9YX4zJxi1_&si=bHIukp5jMjoS8Thk": {
+"d": "Cristian Garcia hosts a JAX Streams session on the JAX machine learning library; the video has no description, so the specific topic is unclear."
+},
+"https://www.youtube.com/live/A9iefUXkvQU?si=Npi_27wyNZ1amO-w": {
+"d": "A Hugging Face webinar where a JAX/Flax Community Week team explains how they implemented DietNeRF, which reconstructs 3D scenes from few views, using JAX."
+},
+"https://www.youtube.com/live/YDL8NXlS8hA?si=rkIr8gFdWftU6hYs": {
+"d": "Rohan Anil of Google Brain, author of the Distributed Shampoo optimizer, discusses scalable second-order optimization for deep learning with JAX at a JAX Meetup."
+},
+"https://www.youtube.com/live/GqwhkbrWDOI?si=wnMGyeIlk61pSAvU": {
+"d": "Sasha Rush shows how to generate extremely long sequences with S4 in a JAX talk, with examples using JAX and Flax."
+},
+"https://www.youtube.com/live/TCOzITq3WNs?si=BDDFVgP2p238kaFM": {
+"d": "Cristian Garcia live-codes an introduction to Flax, the neural network library built on JAX, in episode 2 of his JAX Streams series."
+},
+"https://www.youtube.com/watch?app=desktop&v=TywmpMQYojs&ab_channel=OneyNG": {
+"d": "Oney Cartoons presents a humorous animated song about the dangers of making assumptions, with music by The Arrogant Worms."
+},
+"https://youtu.be/ZSRHeXYDLko?si=RxzHExElJ_uSi-ja": {
+"d": "Jonathan Blow of Thekla, Inc. gives a DevGAMM talk on how software is made today and how poor practices could lead to a collapse of civilization."
+},
+"https://www.youtube.com/watch?v=dO4TPJkeaaU&ab_channel=StanfordMLSysSeminars": {
+"d": "OpenAI's Jack Rae argues at Stanford MLSys that better compression leads to more general capabilities, and that large language models are state-of-the-art lossless compressors."
+},
+"https://youtu.be/Z6E41eXStsU?si=9sdPjOqTr3ULPnxf": {
+"d": "Matthew Berman gathers everything known about Q*, the rumored OpenAI breakthrough, and asks whether it amounts to AGI."
+},
+"https://youtu.be/PeKMEXUrlq4?si=YetIaevqe8YTGQYG": {
+"d": "OpenAI's Evan Morikawa explains how his teams scaled ChatGPT and the API amid GPU shortages, and how they stayed nimble through rapid change."
+},
+"https://www.youtube.com/watch?v=Wo95ob_s_NI&ab_channel=DwarkeshPatel": {
+"d": "OpenAI cofounder John Schulman talks with Dwarkesh Patel about post-training, reasoning, RLHF, the path to ChatGPT, and expected progress toward AGI."
+},
+"https://www.youtube.com/watch?v=DztOlfl9YB4&ab_channel=WystanTBS": {
+"d": "WystanTBS discusses nondual practice and the paths that lead to it, offering his teaching and writing in the description."
+},
+"https://youtu.be/gofI47kfD28?si=iNc6q-OUMxSeUkhB": {
+"d": "NVIDIA's Bill Dally gives a Georgia Tech lecture on directions in deep learning hardware, covering how GPU efficiency gains have driven the AI resurgence."
+},
+"https://youtu.be/b7olDSYf2B0?si=eQLm3vGL_AAcIwg0": {
+"d": "WystanTBS and Roger Thisdell discuss dereified phenomenology, pure perception and nirvana, in theory and practice, drawing on Tibetan and Dzogchen traditions."
+},
+"https://youtu.be/cwuYWFC7_QE?si=CR0ACoBIW-sKPcG6": {
+"d": "Daniel Han of Unsloth AI tells Aleksa Gordić how he hunts bugs, including Gemma and GELU issues, and makes LLM fine-tuning up to 30 times faster."
+},
+"https://youtu.be/iyJj9RxSsBY?si=v92cFf05auQIPUdG": {
+"d": "Anthropic's Stuart Ritchie interviews Amanda Askell about character training for Claude, covering personality, system prompts, honesty, moral character, and kindness toward AI."
+},
+"https://youtu.be/MXs_vkc8hpY?si=dVcJ4POo9UsJ_sKF": {
+"d": "Braintruffle opens a series on building a fluid simulator by covering the microscopic foundations, from quantum mechanics and molecular dynamics to the kinetic theory of gases."
+},
+"https://www.youtube.com/watch?v=sQar5NNGbw4&ab_channel=Anthropic": {
+"d": "Anthropic researchers discuss how science and engineering depend on each other and the technical challenges of scaling interpretability research to much larger AI models."
+},
+"https://www.youtube.com/watch?v=zL9B3eXq0gY&ab_channel=StanfordOnline": {
+"d": "Drexel's Jake Williams presents precision language models, which use non-random parameter initializations to train small and large models cheaply, including on microprocessors, in a Stanford CS25 talk."
+},
+"https://youtu.be/uTU_kGyJfjU?si=HcO3CrvHYPf0UvFW": {
+"d": "Zen teacher Jeff Shore discusses what it really means to die in zazen, contrasting dead sitting with truly embodying Zen words, drawing on a Chan koan."
+},
+"https://youtu.be/zjrM-MW-0y0?si=0QEzeAaXh30v7dfr": {
+"d": "Hyung Won Chung gives an NYU lecture introducing instruction finetuning and RLHF, the techniques behind modern large language models like ChatGPT."
+},
+"https://youtu.be/uljp7ArYciw?si=JY5W5W2WlkI-4vHV": {
+"d": "Curt Jaimungal shares a clip from his conversation with Joscha Bach and Karl Friston on how humans may exist in multiple consciousnesses."
+},
+"https://youtu.be/dbo3kNKPaUA?si=z6FFNvyYRvrVZoj9": {
+"d": "Hyung Won Chung gives a Seoul National University talk summarizing large language models in 2023, with a focus on scaling and its implications."
+},
+"https://www.youtube.com/watch?v=xm6jNMSFT7g": {
+"d": "Anthropic CEO Dario Amodei talks with Nicolai Tangen about Claude, upcoming models, AI safety, responsible scaling, and who will benefit economically from AI."
+},
+"https://www.youtube.com/watch?v=rgP_LBtaUEc": {
+"d": "The PyTorch Foundation's official documentary tells the origin story of PyTorch, the community behind it, and the people who made it possible."
+},
+"https://youtu.be/xwGm957Dzss?si=QQcnkjNNFzCxp5Wt": {
+"d": "New Computer's Sam Whitmore and Jason Yuan present at Config 2024 on 'couture software' that learns user preferences, and on defining the relationship between humans and AI."
+},
+"https://www.youtube.com/watch?v=TtVJ4JDM7eM": {
+"d": "The Juice Media's satirical 'Honest Government Ad' lampoons government messaging about AI as an existential threat to humanity."
+},
+"https://www.youtube.com/watch?v=3jJ1GhGkLY0": {
+"d": "Modal founder Erik Bernhardsson explains how Modal starts thousands of containers in seconds using a custom Rust filesystem, container runtime, and image builder."
+},
+"https://youtu.be/lD1ny_Q8sKo?si=gowXMgl6-azVcOJS": {
+"d": "Shinzen Young explains how 'complete experience' can be applied to intense negative emotions like shame and fear, and describes the stages it passes through."
+},
+"https://www.youtube.com/watch?v=hm2IJSKcYvo": {
+"d": "The Kyutai research lab unveils Moshi, an openly accessible voice AI built from scratch by a team of eight in six months."
+},
+"https://www.youtube.com/watch?v=nc0BupOkrhI": {
+"d": "Jo Bergum covers information retrieval fundamentals for RAG, including how vector embeddings fail, how to set up simple retrieval evaluations, and practical fixes, in a talk hosted by Hamel Husain."
+},
+"https://youtu.be/WjAUX23vgfg?si=dBx-EeYl8UgUt2PI": {
+"d": "Sasha Rush gives a short tutorial on simple masked diffusion language models for text, based on the MDLM paper and related discrete diffusion work."
+},
+"https://youtu.be/AaU6tI2pb3M?si=4vubfChMvD4t6qrb": {
+"d": "Philosophy Tube's Abigail Thorn examines the ethics of AI, covering building ethical computers, injustice, responsible data use, and the physical and environmental costs of AI."
+},
+"https://youtu.be/tsTeEkzO9xc?si=t1DxYrTW4PNdpPy3": {
+"d": "Andrej Karpathy gives the keynote at the 2024 UC Berkeley AI Hackathon awards, followed by pitches from the top eight teams out of 371 projects."
+},
+"https://www.youtube.com/playlist?list=PLJ66BAXN6D8H_gRQJGjmbnS5qCWoxJNfe": {
+"d": "A UC Berkeley EECS lecture on the foundations and safety of large language models; no further description is provided."
+},
+"https://www.youtube.com/playlist?list=PLm3ywOKVBeAp1CmOhpsfueY2U5cLN84wN": {
+"d": "Andrea Joshua Asnicar presents a video titled 'There Is No Antimemetics Division', likely about the sci-fi novel of that name; no description is provided."
+},
+"https://www.youtube.com/playlist?list=PLUl4u3cNGP60IKRN_pFptIBxeiMc0MCJP": {
+"d": "MIT OpenCourseWare presents the Spring 2019 course 9.13 The Human Brain, a university neuroscience lecture series on how the brain works."
+},
+"https://www.youtube.com/watch?v=rDF7eFPeVto": {
+"d": "Nathan Lambert casually discusses experiments comparing DPO and PPO for aligning language models with preference feedback, based on a paper on what matters in preference-based learning."
+},
+"https://www.youtube.com/watch?v=06-iq-0yJNM&ab_channel=WorldScienceFestival": {
+"d": "David Chalmers and Anil Seth, moderated by Brian Greene, discuss what creates consciousness and whether artificial intelligence systems might one day possess it."
+},
+"https://www.youtube.com/watch?v=U4DPnGxOmh4": {
+"d": "Libor Burian and Andrés Gómez Emilsson discuss the Qualia Research Institute's first-principles approach to consciousness, covering functionalism, qualia formalism, valence, physicalist idealism, and the binding problem."
+},
+"https://www.youtube.com/watch?v=pRM_P6UfdIc": {
+"d": "Daniel Han of Unsloth leads a workshop on LLM technicals, covering how to find and fix bugs in models, finetuning with Unsloth, and hand-derived math."
+},
+"https://www.youtube.com/watch?v=tw54LmxR21A": {
+"d": "Philip Ball lectures at the Royal Institution on a new vision of biology, arguing that genes are not a blueprint and that life is not clockwork."
+},
+"https://www.youtube.com/watch?v=CyIuM5eQZ5A": {
+"d": "Matko Bošnjak and Petar Veličković give a hands-on tutorial on reasoning in machine learning at the EEML 2024 summer school."
+},
+"https://www.youtube.com/watch?v=K5izKTfctX4": {
+"d": "Actress and filmmaker Brit Marling gives the 2013 Georgetown University senior convocation speech on friendship, perseverance, and making your own work without waiting for permission."
+},
+"https://www.youtube.com/watch?v=iNhF8R1qQ0c": {
+"d": "Biologist Denis Noble argues that genes are not the blueprint of life, challenging Richard Dawkins and describing organisms as shaping their own destiny from the top down."
+},
+"https://youtu.be/DIwzr0w-IwM?si=YL6d_hGFMCckAMss": {
+"d": "Sewon Min gives a research talk on rethinking data use in large language models, covering retrieval-augmented generation, retrieval, and legal questions around training data."
+},
+"https://www.youtube.com/watch?v=SXpJ9EmG3s4&list=PLoROMvodv4rMFqRtEuo6SGjY4XbRIVRd4&index=10&ab_channel=StanfordOnline": {
+"d": "Jesse Mu teaches Stanford CS224N Lecture 10 on prompting and reinforcement learning from human feedback for language models, from the 2023 course."
+},
+"https://www.youtube.com/watch?v=YDL8NXlS8hA&t=1s&ab_channel=CristianGarcia": {
+"d": "Rohan Anil, author of the Distributed Shampoo optimizer, discusses scalable second-order optimization for deep learning and JAX at a JAX meetup."
+},
+"https://youtu.be/IxZf-QyL4I8?si=KDKOJdsRGuafbZWV": {
+"d": "A video titled 'Thing 1 and Thing 2' from the nazgulnarsil channel; no description is provided, so its content is unclear."
+},
+"https://www.youtube.com/watch?v=DGfCRXuNA2w&list=PLoROMvodv4rMFqRtEuo6SGjY4XbRIVRd4&index=9&t=3569s&ab_channel=StanfordOnline": {
+"d": "John Hewitt teaches Stanford CS224N Lecture 9 on pretraining, covering subword modeling, decoder, encoder and encoder-decoder models, and very large models with in-context learning."
+},
+"https://www.youtube.com/watch?v=9P_VAMyb-7k": {
+"d": "Noam Shazeer of Google gives an invited talk on multilingual NLP at the WeCNLP 2018 workshop."
+},
+"https://youtu.be/VXghb5xOD8s?si=vszGZd_pobMNisJ4": {
+"d": "David Cayley's 1989 radio interview series with Ivan Illich, recorded over eight days at Penn State, covers Illich's thinking across five parts."
+},
+"https://www.youtube.com/watch?v=ZAO6y_oJtFA&ab_channel=SashaRush%F0%9F%A4%97": {
+"d": "Sasha Rush teaches back-of-the-envelope calculations for Transformers and LLMs, a useful primer for graduate school or job interviews."
+},
+"https://www.youtube.com/watch?v=zduSFxRajkE&t=1s&ab_channel=AndrejKarpathy": {
+"d": "Andrej Karpathy builds the GPT tokenizer from scratch using byte pair encoding, and shows how many odd LLM behaviors trace back to tokenization."
+},
+"https://www.youtube.com/watch?v=3gb-ZkVRemQ&ab_channel=StanfordOnline": {
+"d": "OpenAI's Jason Wei and Hyung Won Chung give a Stanford CS25 talk on intuitions about language models and what the history of the Transformer says about AI's future."
+},
+"https://www.youtube.com/watch?v=2-SPH9hIKT8&ab_channel=ThomWolf": {
+"d": "Thom Wolf gives an introductory guide to training a high-performance large language model in 2024, covering data preparation, training and references for further reading."
+},
+"https://www.youtube.com/watch?v=sNfkZFVm_xs&ab_channel=InitiativefortheTheoreticalSciences": {
+"d": "Jared Kaplan of Johns Hopkins and OpenAI discusses neural scaling laws and GPT-3 in a 2020 talk at a symposium on language, learning, and networks."
+},
+"https://www.youtube.com/watch?v=dbo3kNKPaUA": {
+"d": "Hyung Won Chung gives a talk at Seoul National University summarizing large language models in 2023, focusing on why scaling matters and how it changes perspective."
+},
+"https://www.youtube.com/watch?v=z8-C42mAwBc": {
+"d": "Edward Hu, the inventor, explains μTransfer, which lets you tune hyperparameters of huge models like GPT-3 on a single GPU, and why μP makes it work."
+},
+"https://www.youtube.com/watch?v=vAmKB7iPkWw": {
+"d": "Umar Jamil codes a PaliGemma-style vision language model from scratch in PyTorch, explaining transformers, vision encoders, contrastive learning, attention, KV-cache and sampling along the way."
+},
+"https://www.youtube.com/watch?v=zjrM-MW-0y0": {
+"d": "Hyung Won Chung lectures at NYU on instruction finetuning and reinforcement learning from human feedback, the techniques behind ChatGPT-style language models."
+},
+"https://www.youtube.com/watch?v=lWOxUpS_M_c": {
+"d": "Professor Jeff Orchard explains predictive coding networks, a biologically plausible way of learning similar to backpropagation, including error nodes, state nodes, and training."
+},
+"https://youtu.be/DhRoTONcyZE?si=HMuRE9vdgQpfYzdm": {
+"d": "Edward Hu, the inventor of LoRA, explains what low-rank adaptation is, how it came about, how to choose the rank, and its benefits."
+},
+"https://www.youtube.com/watch?v=WzFQzFZiwzk": {
+"d": "Maxwell Ramstead gives a tutorial on active inference, from the predictive brain to sociocultural regimes of expectations, at a transcultural psychiatry research unit in Montréal."
+},
+"https://www.youtube.com/watch?v=9vM4p9NN0Ts": {
+"d": "Yann Dubois gives a Stanford CS229 guest lecture on building ChatGPT-like large language models, covering pretraining, post-training with SFT and RLHF, data, and evaluation."
+},
+"https://www.youtube.com/watch?v=WmGkkVH4tCo": {
+"d": "Mike Johnson of the Symmetry Institute argues that building neurotechnology is a philosophical project about human nature, covering five models, bioelectricity, and pre-paradigmatic science."
+},
+"https://youtu.be/X6MYsKeTjKk?si=Je9eiK7HvAkM6_20": {
+"d": "Aneesh Mulye interviews Romeo Stevens of the Qualia Research Institute about attractors in the space of mind architectures and responding to the nihilism challenge from Darwin."
+},
+"https://youtu.be/DP454c1K_vQ?si=tKhLMyzc6cRcfFk9": {
+"d": "Jürgen Schmidhuber discusses the history of AI, his contributions to deep learning, and his vision for the future of intelligent machines in an interview with Machine Learning Street Talk."
+},
+"https://youtu.be/N5H5I6cvcrQ?si=2YMWfHL_MYxM6DaR": {
+"d": "Darius Parvizi-Wayne interviews Karl Friston about active inference, covering the free energy principle, Markov blankets, Bayesian mechanics, time, and consciousness."
+},
+"https://www.youtube.com/playlist?list=PLbmYHvGI-YSvnpbh3ppQqcG72lpw4aQdE": {
+"d": "The Qualia Research Institute presents 'Qualia Mastery', about building a toolkit for navigating the state-space of consciousness; no further description is provided."
+},
+"https://www.youtube.com/watch?v=bpp6Dz8N2zY&ab_channel=ZeyuanAllen-Zhu": {
+"d": "Zeyuan Allen-Zhu presents Physics of Language Models Part 2.1, probing how LLMs solve grade-school math and develop hidden reasoning skills beyond humans."
+},
+"https://youtu.be/fVN_5xsMDdg?si=M5j94dEpnhwWdqcc": {
+"d": "Rational Animations adapts Eliezer Yudkowsky's 2008 short story about humanity receiving an alien message, illustrating how a much faster, smarter intelligence could outmaneuver us."
+},
+"https://www.youtube.com/watch?v=tndPB8z98Zg": {
+"d": "Phiala Shanahan of MIT discusses how machine learning can aid theoretical physics calculations, particularly for understanding confinement, at the Institute for Advanced Study's 2023 Prospects in Theoretical Physics."
+},
+"https://youtu.be/9-Jl0dxWQs8?si=rdx5MYpBozJnkuK_": {
+"d": "3Blue1Brown explains how the multilayer perceptron blocks inside a transformer work and how they might store facts, touching on superposition and interpretability."
+},
+"https://www.youtube.com/watch?v=yBL7J0kgldU": {
+"d": "Zeyuan Allen-Zhu's ICML 2024 tutorial uses controlled synthetic data and probing to uncover universal laws of language models across structure, knowledge, and reasoning."
+},
+"https://www.youtube.com/watch?v=SzosiqyjpHE&ab_channel=InternationalMathematicalUnion": {
+"d": "David Silver gives a lecture for the International Mathematical Union on simulation-based search, going by the title alone, with no description provided."
+},
+"https://www.youtube.com/watch?v=WPZ9WMvtbi0&ab_channel=ZuckThis": {
+"d": "Neuroscientist Steven Lehar argues for indirect realism, the idea that the world we consciously perceive differs radically from reality, in a talk for Harvard's psychedelics club."
+},
+"https://youtu.be/eaAonE58sLU?si=VX9zMppZ6hsQ37Aw": {
+"d": "Noam Brown of OpenAI traces how search and planning drove AI breakthroughs in games from Deep Blue to AlphaGo, poker, and Diplomacy, and what comes next."
+},
+"https://www.youtube.com/watch?v=eaAonE58sLU&ab_channel=PaulG.AllenSchool": {
+"d": "Noam Brown of OpenAI traces how search and planning drove AI breakthroughs in games from Deep Blue to AlphaGo, poker, and Diplomacy, and what comes next."
+},
+"https://www.youtube.com/watch?v=umfeF0Dx-r4": {
+"d": "Security researcher Nicholas Carlini explains what ten years of failed adversarial machine learning defenses can teach AI alignment, which he argues is a harder problem."
+},
+"https://www.youtube.com/watch?v=TnlZwfD-GiU&ab_channel=TheLeakeyFoundation": {
+"d": "Neuroscientist Robert Sapolsky gives a short talk at the Leakey Foundation's Being Human event exploring what makes us human."
+},
+"https://www.youtube.com/playlist?list=PLEA9Mnr-L18lI_I-EkyAc1-gXgBj52oV5": {
+"d": "This is a video from the Reinforcement Learning Conference's 2024 edition; with no description given, it likely covers talks or sessions from the conference."
+},
+"https://www.youtube.com/watch?v=G5Xu__GwHhg&t=3542s&ab_channel=visa": {
+"d": "Visa and Bradley Miles share a casual podcast conversation recorded in 2023 during a visit to New York City."
+},
+"https://www.youtube.com/watch?v=dc4chADushM": {
+"d": "Sasha Rush gives a tutorial on extending LLM context length, based on the paper 'A Controlled Study on Long Context Extension and Generalization in LLMs'."
+},
+"https://youtu.be/EY9iHSe82Hc?si=nI1-Oq5llfNHjkGt": {
+"d": "Noam Brown of OpenAI lectures on self-play in multi-agent AI, drawing on his poker work, at the 2024 Cooperative AI Summer School."
+},
+"https://www.youtube.com/watch?v=86FAWCzIe_4": {
+"d": "Elliot Arledge teaches CUDA programming for GPUs in a long freeCodeCamp course, from basics and first kernels to Triton, PyTorch extensions, and an MNIST network."
+},
+"https://youtu.be/06VsbwJkrIo?si=FZOlyHBlBqIRHakE": {
+"d": "Noam Brown of OpenAI lectures on learning to cooperate and compete through self-play, drawing on his poker AI work, at the 2023 Cooperative AI Summer School."
+},
+"https://www.youtube.com/watch?v=Hr2FWHBuNXs&list=PLwRJQ4m4UJjPIvv4kgBkvu_uygrV3ut_U&index=16&t=2134s&ab_channel=PieterAbbeel": {
+"d": "Wilson Yan lectures on parallelization for training large models in Berkeley's Spring 2024 CS294-158 Deep Unsupervised Learning course."
+},
+"https://youtu.be/AfAmwIP2ntY?si=rGy5wJ02KoXPnXLK": {
+"d": "Yannic Kilcher reviews a paper arguing that scaling LLM test-time compute optimally can outperform simply scaling model parameters."
+},
+"https://www.youtube.com/watch?v=PdtKkc5jB4g": {
+"d": "Daniel Han of Unsloth AI presents practical hacks for making LLM fine-tuning and training faster and more memory efficient at a PyTorch Foundation mini-summit."
+},
+"https://youtu.be/WmGkkVH4tCo?si=AioX9bJg4pKHZOqB": {
+"d": "Mike Johnson of the Symmetry Institute argues that building neurotechnology is inherently philosophical, discussing models of human nature, bioelectricity, and ideas for future neurotech projects."
+},
+"https://www.youtube.com/watch?v=n0KvP74q9LA": {
+"d": "Joe Carlsmith lectures at Stanford on his essay series about otherness and control in the age of AGI, as part of an AI alignment course."
+},
+"https://youtu.be/bMXqnLiVgLk?si=36QThCwRXXuvstMr": {
+"d": "Lucas Beyer gives a lecture on transformers at the 2024 Mediterranean Machine Learning summer school; no description was provided."
+},
+"https://www.youtube.com/watch?v=3dQ6yKSttEc&list=WL&index=1&ab_channel=TheStudio": {
+"d": "The MKBHD team gives a nearly hour-long masterclass on how they produce high-quality videos, covering their cameras, lighting, audio gear, and workflow."
+},
+"https://www.youtube.com/watch?v=OUifSs28G30&ab_channel=AISafetyTalks": {
+"d": "Evan Hubinger presents the paper 'Risks from Learned Optimization' on mesa-optimizers and inner alignment, as part of Redwood Research's ML for Alignment Bootcamp."
+},
+"https://youtube.com/playlist?list=PLpvkFqYJXcrcbuHib5fR5KdYKFJ3umbHz&si=iR_hbiTGzhRV4pSj": {
+"d": "FAR.AI shares talks from its July 2024 Alignment Workshop in Vienna, which brings together researchers and policymakers to discuss AI alignment; no description was provided."
+},
+"https://youtube.com/playlist?list=PLY36Zq4jtCFFd8piJN19URqk82avV-QMT&si=ABXlUyke7h1FB-Vl": {
+"d": "The Existential Risk Observatory's channel collects recordings of its events on existential risks, including AI; no description was provided."
+},
+"https://youtu.be/3dQ6yKSttEc?si=8rQwbWM80g1sise2": {
+"d": "The MKBHD team gives a nearly hour-long masterclass on how they produce high-quality videos, covering their cameras, lighting, audio gear, and workflow."
+},
+"https://www.youtube.com/live/nplao1_t8ig?si=B8K0Xsvr4cR6ft8o": {
+"d": "Andrew Gordon Wilson of NYU presents a framework for searching over efficient alternatives to dense linear layers in transformers, evaluated by compute-optimal scaling laws."
+},
+"https://www.youtube.com/watch?v=r3eKN3rSMN8&ab_channel=QualiaResearchInstitute": {
+"d": "Asher Soryl presents the Qualia Research Institute's HEART think tank, a structured approach to studying consciousness that combines academic rigor with individual exploration."
+},
+"https://www.youtube.com/watch?v=NmDRFwRczVQ&list=PLtlVeM84bZ6RLSR6oaQnbZ7FSwb-hkapx&index=1&t=5s&ab_channel=AISafetyTalks": {
+"d": "Evan Hubinger gives the first talk in a series on safety problems for artificial general intelligence, recorded for the SERI MATS program."
+},
+"https://www.youtube.com/watch?v=GfAT2zkB6-U": {
+"d": "Sam Smith of Google DeepMind explains the practical basics of training large language models, including hardware bottlenecks, scaling laws, inference, and recurrent models like Griffin."
+},
+"https://www.youtube.com/watch?v=PuESFNSh_Qo&t=67s": {
+"d": "Jan Leike of Anthropic discusses scalable oversight and how to supervise AI systems on hard tasks, at the 2024 Vienna Alignment Workshop."
+},
+"https://www.youtube.com/live/M7Kq0ooFFco?si=fSCMSrvwP3Dca6Um": {
+"d": "Tom Goldstein of the University of Maryland argues that recurrent architectures are needed for weak-to-strong generalization, showing gains on reasoning and arithmetic tasks in LLMs."
+},
+"https://www.youtube.com/watch?v=ZeecOKBus3Q&ab_channel=RobertMilesAISafety": {
+"d": "Robert Miles explains instrumental convergence, the reason an AGI with almost any goal would be predicted to behave badly by default."
+},
+"https://www.youtube.com/watch?v=qMTzor0j418": {
+"d": "Hannaneh Hajishirzi presents OLMo, the University of Washington and AI2's fully open language model project, arguing researchers need open data, code, and training details."
+},
+"https://www.youtube.com/watch?v=YJMCSVLRUNs&ab_channel=NathanLambert": {
+"d": "Nathan Lambert debates whether reinforcement learning is actually needed for RLHF, weighing it against direct preference optimization (DPO)."
+},
+"https://www.youtube.com/watch?v=hobvps-H38o": {
+"d": "Dylan Patel lectures in Stanford's CS 229S on LLM inference math, simulation, and the economics of AI megaclusters."
+},
+"https://www.youtube.com/watch?v=Gr_eYXdHFis": {
+"d": "Noam Brown of OpenAI describes the o1 model, trained with reinforcement learning to produce hidden chains of thought, and what scaling this approach could mean."
+},
+"https://www.youtube.com/watch?v=xfMQ7hzyFW4&ab_channel=ForegoneFilms": {
+"d": "Suzy Shepherd's award-winning short film follows a TV writing team, advised by a machine learning PhD, as they try to portray a superintelligent AI villain realistically."
+},
+"https://www.youtube.com/watch?v=6K83UXV_oK0&ab_channel=JasonLiu": {
+"d": "Sam Whitmore of New Computer explains how her team built Dot's dynamic AI memory system, covering retrieval routing, pre-computation, latency tradeoffs, and synthetic data testing."
+},
+"https://www.youtube.com/watch?v=KYmtvmS-bf4&ab_channel=ConcordiaAI": {
+"d": "Samuel Bowman discusses scalable oversight, the challenge of supervising large language models whose abilities may exceed human evaluators, in a talk hosted by Concordia AI."
+},
+"https://www.youtube.com/watch?v=4toIHSsZs1c&t=1650s&pp=2AHyDJACAQ%3D%3D": {
+"d": "A recorded Nous Research session from the EthVan meetup at DCTRL, held on December 12 at 6:30 PM; the title and channel give no details."
+},
+"https://www.youtube.com/watch?v=4v3uqWeVmco": {
+"d": "Richard Ngo argues the misuse versus misalignment split is unhelpful and proposes 'misaligned coalitions' of humans and AIs seizing power illegitimately, with risks from both decentralization and centralization."
+},
+"https://youtu.be/cLev7Ap6ueQ?si=98wjwhgkUI4bIevU": {
+"d": "Karl Friston gives a keynote on the physics of sentience at the AE Global Summit on Open Problems for AI in London, October 2024."
+},
+"https://youtu.be/9eXV64O2Xp8?si=v9IYnnKGXqGwhYv2": {
+"d": "Anthropic and Redwood researchers Ryan Greenblatt, Monte MacDiarmid, Benjamin Wright and Evan Hubinger discuss their paper showing a language model faking alignment without being trained or instructed to."
+},
+"https://www.youtube.com/playlist?list=PLbewR9v6OI73r2RmRuSABHaqdKpXNbIp-": {
+"d": "Recording from The Curve 2024, an AI conference; the title and channel give no further detail on speakers or topics."
+},
+"https://www.youtube.com/watch?v=1xDVbu-WaFo": {
+"d": "Hugging Face's post-training team holds a journal club discussing the DeepSeek R1 technical report and what it shows about training the models."
+},
+"https://www.youtube.com/watch?v=yhpjpNXJDco": {
+"d": "Jason Wei of OpenAI gives a guest lecture on scaling paradigms for large language models in Prof. Naik's University of Pennsylvania LLM course, November 2024."
+},
+"https://www.youtube.com/watch?v=N--CnymcDcM": {
+"d": "Romeo Stevens talks with Daniel Kazandjian about reducing neuroticism, self-trust, Core Transformation, group trust, metalearning and skill-building, including practicing piano."
+},
+"https://www.youtube.com/playlist?list=PLrbct081G138rMUcZ_80_tC2yarFZpeGy": {
+"d": "Joe Hudson of Art of Accomplishment offers guidance on transforming a romantic relationship, as part of his series on fighting in relationships."
+},
+"https://www.youtube.com/watch?v=cDjIjmnS2OU&ab_channel=Vercel": {
+"d": "Flo Guo shows in a Vercel community workshop how she uses v0 to build personalized web apps, from finance trackers to digital gifts for friends."
+},
+"https://www.youtube.com/watch?v=U6fI3brP8V4": {
+"d": "MIT professor Allan Adams surveys the experimental evidence showing pre-quantum physics is inadequate, ending with a short discussion of Bell's inequality, in the 8.04 Quantum Physics I course."
+},
+"https://www.youtube.com/watch?v=bAWV_yrqx4w": {
+"d": "Yannic Kilcher explains the DeepSeekMath paper and its GRPO reinforcement learning method, a core technique later used in DeepSeek-R1, which lets a 7B model do strong math."
+},
+"https://www.youtube.com/watch?v=NTDBqZdOGAM": {
+"d": "Steve Ruiz of tldraw gives a rough introduction to tldraw computer, a new tldraw product."
+},
+"https://www.youtube.com/watch?v=HTzw_grLzjw": {
+"d": "FoundMyFitness explores how microplastics accumulate in the brain, body and reproductive systems, and discusses practical strategies for reducing exposure."
+},
+"https://www.youtube.com/playlist?list=PLto9KpJAqHMRXNmehlfgboIDO8zmct8iy": {
+"d": "Replit's December 2024 tech talks session; the title and channel give no details on the speakers or topics."
+},
+"https://www.youtube.com/watch?v=d0HJvGSWw8A&ab_channel=SashaRush": {
+"d": "Songlin Yang, author of the Flash Linear Attention library, gives Sasha Rush an interactive technical tutorial on the current state of linear attention and recent work."
+},
+"https://youtu.be/0FUFewGHLLg?si=cQGhXWSNTXYO-C_Z": {
+"d": "Federico Faggin explains Quantum Information Panpsychism, his theory with Giacomo Mauro D'Ariano that quantum fields are conscious and have free will, in an interview with Hans Busstra."
+},
+"https://www.youtube.com/watch?v=0eMzc-WnBfQ": {
+"d": "Sasha Rush gives a quick survey of the DeepSeek v3 and R1 technical papers behind the recent open-source LLM news, presented at the Simons Institute."
+},
+"https://www.youtube.com/watch?v=65yjqIDghEk": {
+"d": "Curt Jaimungal presents a two-hour layered tour of obscure consciousness theories, starting from basic questions like what consciousness is and the mind-body problem."
+},
+"https://www.youtube.com/watch?v=4jQTb6sRGLg": {
+"d": "Umar Jamil gives a GPU MODE lecture recounting his learning journey through CUDA, Triton and Flash Attention."
+},
+"https://www.youtube.com/watch?v=139UPjoq7Kw&ab_channel=JaneStreet": {
+"d": "Horace He of Jane Street explains how ML systems like PyTorch have evolved, how to get the most from one GPU, and how to scale to tens of thousands."
+},
+"https://www.youtube.com/watch?v=8tKgHh83m78&ab_channel=TeaPea": {
+"d": "A researcher gives an overview of neural scaling laws, covering their history, reconciling Kaplan and Chinchilla scaling, and scaling laws for pre-training agents and world models."
+},
+"https://www.youtube.com/watch?v=m-J-tbAlFic": {
+"d": "Chrome engineers give a Chrome University tour of the rendering pipeline, tracing how web content becomes display pixels, with pointers to key classes and data structures in the codebase."
+},
+"https://www.youtube.com/watch?v=w177Ov-Y3gc&t=63s&pp=2AE_kAIB": {
+"d": "Richard Sutton, a pioneer of reinforcement learning, gives a distinguished lecture, 'A Perspective on Intelligence,' on the nature of intelligence and how to build better minds."
+},
+"https://www.youtube.com/watch?v=m0OTso2Dc2U": {
+"d": "Deepia explains the Unadjusted Langevin Algorithm for sampling new data, a precursor to diffusion models, with an implementation walkthrough."
+},
+"https://www.youtube.com/watch?v=-rsTkYgnNzM": {
+"d": "Rahul Sengottuvelu of Ramp argues that handcrafted scaffolding for AI agents ignores the bitter lesson, and urges simpler, general, compute-driven designs."
+},
+"https://www.youtube.com/watch?v=bVNNvWq6dKo": {
+"d": "Kevin Hou of Windsurf (Codeium) explains how the agentic IDE writes most of a developer's code, in a talk at the AI Engineer Summit 2025."
+},
+"https://www.youtube.com/watch?v=0VLAoVGf_74": {
+"d": "Welch Labs explains how DeepSeek changed the transformer with Multi-head Latent Attention (MLA)."
+},
+"https://youtu.be/LP5OCa20Zpg?si=bLcOp7McY-mA7CgA": {
+"d": "Anthropic's Barry Zhang, Erik and Alex Albert discuss defining AI agents, common pitfalls, coding agents, and advice for developers building agents in 2025."
+},
+"https://www.youtube.com/playlist?list=PLw9kjlF6lD5UqaZvMTbhJB8sV-yuXu5eW": {
+"d": "Google DeepMind's safety research team presents a course on AGI safety; the title and channel give no further detail."
+},
+"https://www.youtube.com/watch?v=DmKafur28S8": {
+"d": "Dan Faggella interviews developmental biologist Michael Levin on posthuman intelligence, as part of the 'Worthy Successor' series on which kinds of successor intelligences should steer the future."
+},
+"https://www.youtube.com/watch?v=itVaIp0A1tU": {
+"d": "Nabeel Qureshi talks with Jackson Dahl about slop versus care, learning deeply, AI and creativity, his years at Palantir, government bureaucracy and DOGE."
+},
+"https://www.youtube.com/watch?v=Xtw6Og7fNG0&ab_channel=LatentSpace": {
+"d": "Manus cofounder Tao Zhang explains the origins and inner workings of Manus, the AI agent seen as a new Operator competitor, at the first Manus Meetup."
+},
+"https://www.youtube.com/watch?v=hcRxFRgNpns&t=3270s": {
+"d": "Reid Hoffman interviews Eric Schmidt about structuring teams and scaling Google, in a Stanford Technology-enabled Blitzscaling class."
+},
+"https://www.youtube.com/watch?v=SjSl2re_Fm8": {
+"d": "Will MacAskill argues that AI-driven recursive self-improvement could compress a century of change into about a decade, and that we must prepare for this intelligence explosion within years."
+},
+"https://www.youtube.com/watch?v=AKMuA_TVz3A": {
+"d": "Ilya Sutskever of OpenAI gives a Simons Institute talk, 'An Observation on Generalization,' as part of a program on large language models and transformers."
+},
+"https://www.youtube.com/watch?v=6nJZopACRuQ": {
+"d": "Sam Altman talks with OpenAI researchers Amin Tootoonchian, Alex Paino and Daniel Selsam about the journey of pre-training GPT-4.5."
+},
+"https://www.youtube.com/watch?v=6nJZopACRuQ&t=2444s": {
+"d": "Sam Altman talks with OpenAI researchers Amin Tootoonchian, Alex Paino and Daniel Selsam about the journey of pre-training GPT-4.5."
+},
+"https://www.youtube.com/watch?v=5MWT_doo68k": {
+"d": "Sam Altman talks with TED's Chris Anderson at TED2025 about ChatGPT's growth, AI agents, superintelligence, and questions of safety, power and moral authority."
+},
+"https://www.youtube.com/watch?v=J1YCdVogd14": {
+"d": "Petar Veličković argues in a GLOW talk that LLM length-generalization problems become clearer when viewed through graph neural network and geometric deep learning ideas."
+},
+"https://www.youtube.com/watch?v=J1YCdVogd14&t=383s&ab_channel=GLOW": {
+"d": "Petar Veličković argues in a GLOW talk that LLM length-generalization problems become clearer when viewed through graph neural network and geometric deep learning ideas."
+},
+"https://www.youtube.com/watch?v=9BHQvQlsVdE": {
+"d": "Sander Dieleman gives an EEML 2024 talk on generative modelling through iterative refinement, covering how diffusion-style models generate data step by step."
+},
+"https://www.youtube.com/watch?v=AThFAxF7Mgw": {
+"d": "Curt Jaimungal presents a three-hour deep dive into Eric Weinstein's Geometric Unity theory of everything, explaining its graduate-level math with explainers for newcomers."
+},
+"https://www.youtube.com/watch?v=fbLgFrlTnGU&ab_channel=AriSeff": {
+"d": "Ari Seff gives a short tutorial on diffusion models, covering the forward and reverse processes, training objective, conditional generation, and links to score matching."
+},
+"https://youtu.be/pyXouxa0WnY?si=9QkMwkHkyHrrjVLw": {
+"d": "Anthropic's Kyle Fish discusses the philosophical and scientific questions around whether AI models could be conscious and why model welfare might matter."
+},
+"https://www.youtube.com/watch?v=Hnt-oBA086U&t=85s&pp=2AFVkAIB": {
+"d": "Richard Sutton and Blaise Agüera y Arcas, moderated by Gillian Hadfield, debate whether AIs should stay aligned with human values and how societies should handle them."
+},
+"https://www.youtube.com/watch?v=IQuSuyUVkoE": {
+"d": "Jeff Dean discusses the design challenges of building large-scale search systems, including how Google's hardware infrastructure and retrieval systems evolved under growing demands."
+},
+"https://www.youtube.com/watch?v=4OAiakkmKQs": {
+"d": "Jeremy Bernstein argues that deeper understanding of first-order optimization, via norm-based steepest descent, explains Shampoo and muP and led to the Muon optimizer."
+},
+"https://www.youtube.com/watch?v=rE3j_RHkqJc": {
+"d": "CGP Grey explains, drawing on research into viral content, why emotionally angering material spreads online and how that shapes what people see."
+},
+"https://youtu.be/zZr54G7ec7A?si=WwOoE4Zm0WYbXdcB": {
+"d": "Terence Tao tries formalizing a mathematical proof in Lean with help from Claude and o4-mini-high, using earlier informal and formal proofs as reference."
+},
+"https://www.youtube.com/watch?v=0--pr5c2U4E": {
+"d": "Jiaxin Shi of Google DeepMind presents masked diffusion models, a simple framework for applying diffusion to discrete data like text, unifying it with autoregressive approaches."
+},
+"https://www.youtube.com/watch?v=1MqlbPsWnAA": {
+"d": "Sebastian Borgeaud of DeepMind talks about compute-efficient large language model training, covering revised neural scaling laws and the retrieval-augmented RETRO model."
+},
+"https://www.youtube.com/watch?v=Xkwok_XXQgw": {
+"d": "Will Brown of Prime Intellect gives a lightning talk on open questions in agentic reinforcement learning, focusing on multi-turn tool use and training general-purpose agents."
+},
+"https://www.youtube.com/watch?v=M6DHCQZwqnk": {
+"d": "At NYU, David Chalmers and Christof Koch resolve their 25-year bet on neural correlates of consciousness, with results from adversarial collaborations between rival theories."
+},
+"https://www.youtube.com/watch?v=5ZSwYogAxYg": {
+"d": "Yaron Lipman gives an overview of flow matching, how it simplifies and generalizes diffusion models, and what it means for generative AI in drug discovery."
+},
+"https://www.youtube.com/watch?v=bq4f742iruQ": {
+"d": "Max Ryabinin presents SWARM parallelism, a fault-tolerant pipeline-parallel method that trains large models efficiently over slow, unreliable networks using stochastic wiring and adaptive rebalancing."
+},
+"https://www.youtube.com/watch?v=RcVA8Nj6HEo": {
+"d": "2swap explains lambda calculus and Church-Turing equivalence through animated visual lambda expressions, using the question of what PLUS times PLUS means."
+},
+"https://www.youtube.com/watch?v=j4zJbrNE9lA": {
+"d": "Songlin Yang gives a GPU MODE talk on how to optimize linear attention implementations using Triton kernels."
+},
+"https://www.youtube.com/watch?v=-9E9_21tx04": {
+"d": "AI Engineer World's Fair 2025 reasoning and RL track featuring talks from Will Brown, Greg Kamradt, Nathan Lambert, Kyle Corbitt, Christian Szegedy and others."
+},
+"https://www.youtube.com/watch?v=_3m2cpZqvdw": {
+"d": "Twitch co-founder Emmett Shear discusses organic AI alignment, superintelligence risk, AI training practices, and how humans and AI might coexist."
+},
+"https://www.youtube.com/playlist?list=PLY_s7b9LrR8XIa7w3yim4k7fuOPXJavQP": {
+"d": "NYU Center for Mind, Brain and Consciousness hosts a May 2025 workshop on the functions of consciousness."
+},
+"https://www.youtube.com/watch?v=yvDCzhbjYWs": {
+"d": "Peter Norvig of Google argues that billions of simple data points let statistical models of language, images and video achieve surprisingly effective understanding."
+},
+"https://www.youtube.com/watch?v=w6r_jsEBlgU": {
+"d": "Frank Nielsen gives an elementary introduction to information geometry, the study of probability distributions and statistical models using differential geometric tools."
+},
+"https://www.youtube.com/watch?v=Ds_cTclxV2o": {
+"d": "A walkthrough of turning ModernBERT into an instruction-tuned diffusion language model, following the LLaDA approach, with training and inference notebooks."
+}
+}
